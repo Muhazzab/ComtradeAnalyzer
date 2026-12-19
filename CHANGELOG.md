@@ -2,6 +2,15 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.48.1] - 2026-12-19
+
+### Fixed
+- Keyboard: a blue ring now shows which button, box or menu has the keyboard focus (it was invisible everywhere). Mouse clicks on buttons don't show it.
+- Pop-up windows (Fault Analysis, Export, Help and the rest) are announced as dialogs to screen readers; the keyboard moves into the pop-up when it opens, Tab stays inside it, and closing it returns to the button that opened it.
+- Toolbar on screens narrower than about 1720 px (most laptops): it now uses two rows, settings on top and buttons with T1, T2, ΔT, Help and Theme below, instead of pushing T2, Help and Theme off the right edge. Wide screens and phones are unchanged.
+- Light theme: cursor times, C1 / C2 / C1−C2 column heads, SOE High / Low and cursor columns, blue section titles and grey labels use darker shades so the text is readable on white (light-theme contrast failures went from 449 to 42; the rest are channel colours, kept to match their traces). The chart lines keep their colours.
+- The toolbar setting names (Methodology, AFC Source, RMS Win, FFT Win, Ref Angle, Phase Seq, ROCOF Win) are linked to their boxes for screen readers.
+
 ## [1.48.0] - 2026-12-19
 
 ### Added
