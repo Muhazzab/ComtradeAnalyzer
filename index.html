@@ -409,24 +409,29 @@
         #faultSummary .fs-btns button { flex: 1; padding: 6px 8px; font-size: 0.95em; }
         @media screen and (max-width: 768px) { #faultSummary { top: auto; bottom: calc(112px + env(safe-area-inset-bottom)); right: 8px; left: 8px; width: auto; max-width: none; max-height: 50vh; overflow-y: auto; } }
         @media print { #faultSummary { display: none !important; } }
-        /* Events headsup (1.49.0): binary signals on at cursor C1, a movable and resizable pop-up */
-        #eventsHeadsup { box-sizing: border-box; position: fixed; top: calc(45px + var(--cp-h)); left: 16px; z-index: 949; width: 400px; height: 320px; min-width: 240px; min-height: 140px; display: flex; flex-direction: column; background: var(--surface-color); color: var(--text-main); border: 1px solid #f59e0b; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); font-size: 0.86em; }
-        #eventsHeadsup .eh-head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--border-color); cursor: move; user-select: none; -webkit-user-select: none; touch-action: none; }
-        #eventsHeadsup .eh-head b { font-size: 1.05em; }
-        #eventsHeadsup .eh-c1 { flex: 1; color: var(--c1-txt); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        #eventsHeadsup .eh-head .close-btn { font-size: 1.4em; line-height: 1; padding: 0 4px; cursor: pointer; }
-        #eventsHeadsup .eh-sub { padding: 4px 12px; color: var(--text-muted); }
-        #eventsHeadsup .eh-body { flex: 1; overflow: auto; min-height: 0; }
-        #eventsHeadsup table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-        #eventsHeadsup th { position: sticky; top: 0; background: var(--surface-color); color: var(--text-muted); font-weight: 600; text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
-        #eventsHeadsup td { padding: 3px 8px; border: 0; border-bottom: 1px solid var(--border-color); vertical-align: top; }
-        #eventsHeadsup td.eh-t span, #eventsHeadsup td.eh-for { white-space: nowrap; }
-        #eventsHeadsup td.eh-for { text-align: right; }
-        #eventsHeadsup td:first-child { overflow-wrap: anywhere; }
-        @media screen and (max-width: 768px) { #eventsHeadsup th, #eventsHeadsup td { padding: 3px 5px; } }
-        #eventsHeadsup tr.eh-sel td { font-weight: 700; }
+        /* Events headsup (1.49.0): binary signals high at cursor C1. Docked on the right by default; the title bar drags
+           it out to float (corner grip resizes), the left edge sets the docked width, ⇥ docks it again */
+        #eventsHeadsup { box-sizing: border-box; position: fixed; top: calc(45px + var(--cp-h)); left: 16px; z-index: 949; width: 400px; height: 320px; min-width: 240px; min-height: 140px; display: flex; flex-direction: column; background: var(--surface-color); color: var(--text-main); border: 1px solid var(--primary-text); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); font-size: 0.86em; }
+        #eventsHeadsup.eh-docked { top: calc(37px + var(--cp-h)); right: 0; bottom: 0; left: auto !important; height: auto !important; border: 0; border-left: 3px solid var(--primary-text); border-radius: 0; box-shadow: -6px 0 20px rgba(0,0,0,0.35); }
+        #eventsHeadsup .eh-head { display: flex; align-items: center; gap: 6px; padding: 6px 6px 4px 12px; cursor: move; user-select: none; -webkit-user-select: none; touch-action: none; }
+        #eventsHeadsup .eh-head b { flex: 1; font-size: 1.05em; }
+        #eventsHeadsup .eh-head button { background: none; border: 0; color: var(--text-muted); font-size: 1.4em; line-height: 1; padding: 0 4px; cursor: pointer; }
+        #eventsHeadsup .eh-head button:hover { color: var(--text-main); }
+        #eventsHeadsup .eh-head .eh-dock { font-size: 1.1em; }
+        #eventsHeadsup.eh-docked .eh-dock { display: none; }
+        #eventsHeadsup .eh-sub { padding: 0 12px 6px; color: var(--text-muted); font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--border-color); }
+        #eventsHeadsup .eh-sub .eh-c1 { color: var(--c1-txt); }
+        #eventsHeadsup .eh-body { flex: 1; overflow: auto; min-height: 0; padding: 4px 0; }
+        #eventsHeadsup .eh-row { display: flex; align-items: baseline; gap: 12px; padding: 3px 12px; }
+        #eventsHeadsup .eh-row:hover { background: var(--border-color); }
+        #eventsHeadsup .eh-name { flex: 1; min-width: 0; color: var(--lo-txt); font-weight: 600; overflow-wrap: anywhere; }
+        #eventsHeadsup .eh-row.eh-sel .eh-name { text-decoration: underline; }
+        #eventsHeadsup .eh-since { flex: none; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
         #eventsHeadsup .eh-empty, #eventsHeadsup .eh-note { padding: 8px 12px; color: var(--text-muted); }
         #eventsHeadsup .eh-grip { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 50%, var(--text-muted) 50%, var(--text-muted) 58%, transparent 58%, transparent 70%, var(--text-muted) 70%, var(--text-muted) 78%, transparent 78%); border-bottom-right-radius: 8px; opacity: 0.7; }
+        #eventsHeadsup.eh-docked .eh-grip { display: none; }
+        #eventsHeadsup .eh-edge { display: none; position: absolute; left: -5px; top: 0; bottom: 0; width: 9px; cursor: ew-resize; touch-action: none; }
+        #eventsHeadsup.eh-docked .eh-edge { display: block; }
         @media print { #eventsHeadsup { display: none !important; } }
         /* About: version, release date and credits at the bottom of the page */
         .about-footer { border-top: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-muted); font-size: 0.82em; padding: 10px 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; text-align: center; }
@@ -1426,7 +1431,7 @@
 <li><b>Open a saved configuration:</b> drop a <code>.json</code> made with <i>Save Configuration</i> together with (or after) the record to get back groups, math traces, colours, cursors and views. A JSON that is not such a configuration, or that was saved for a record with other channels, is not loaded, and a message says why.</li>
 <li><b>Refresh keeps the record:</b> the open record and the view (cursors, zoom, sections, settings) are kept in this browser tab, so a page refresh brings you back to the same place. <b>Home</b> closes the record.</li>
 <li><b>Fault headsup:</b> when a record is opened, a card at the top right gives the fault type, the inception (time of day and ms from the trigger), fault current, faulted voltage, distance (once the line parameters are entered in Fault Analysis) and the faulty loop. Then, each on its own line: <b>Relay trip</b> (inception to the first trip signal), <b>CB opening</b> (trip to breaker open, or to the end of the fault current, marked *), <b>Fault clearing</b> (inception to the end of the fault current) and <b>Autoreclose</b> (dead time from breaker open to the close command, and successful / unsuccessful from the 79 signals or a trip after reclosing; the line is shown only when the autoreclose started or a reclosing happened). Without 79 / breaker signals (or without a breaker-open time) the dead time comes from the analog signals: the line voltage disappears (under 20 %) or the line current stops when the breaker opens, and the voltage (back over 80 %) or current comes back when it recloses; a fault current again after reclosing means unsuccessful. A close signal, voltage or current back within 100 ms of the breaker opening or the line going dead is not taken as a reclosure. Signals are found by channel name; hover a time for its signal. <b>Possible CT saturation</b> is added when it is clear. For a transformer record it shows the transformer verdicts instead. <b>Copy</b> copies it as text; <b>Fault Analysis</b> opens the full results; &times; closes it; <b>View &rarr; Fault headsup</b> (F8) shows it again.</li>
-<li><b>Events headsup:</b> <b>View &rarr; Events headsup</b> (F4) opens a small window that lists every binary (digital) signal that is on at cursor C1. Each line gives the signal, when it last switched on before C1 (time of day, and time from the trigger; hover for the date) and how long it has been on at C1. The list follows C1 as you move it. A signal already on at the start of the record is marked *, as its real activation is earlier. Drag the title bar to move the window and the bottom-right corner to resize it (a finger works too); its place and size are remembered. &times; or F4 closes it.</li>
+<li><b>Events headsup:</b> <b>View &rarr; Events headsup</b> (F4) opens a panel on the right that lists every binary (digital) signal that is high at cursor C1. Its top line gives the C1 time and how many signals are high (for example <i>C1 103.018 ms &middot; 12 of 134 high</i>); then one line per signal, in channel order: the name in green and <i>since</i> the time it last went high before C1 (ms from the trigger). Hover a line for the time of day and how long it has been high. A signal already high at the start of the record shows <i>since &le;</i>, as it went high earlier. The list follows C1 as you move it. Drag the panel&rsquo;s left edge to make it wider; drag its title bar to take it off the side and move it anywhere (then the bottom-right corner resizes it, and &#8677; docks it on the right again). A finger works too; its place and size are remembered. &times; or F4 closes it.</li>
 <li><b>Escape</b> closes the top pop-up and cancels box zoom.</li>
 <li>Every panel title has a small <span class="help-q-demo">?</span> that opens this guide at the part for that panel. The <span class="help-q-demo">?</span> in the header opens the whole guide.</li>
 </ul>
@@ -4387,51 +4392,72 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     }
     const APP_VERSION = '1.49.0', APP_RELEASE = '19 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
-    // ---- Events headsup (1.49.0, Nahid): a pop-up listing the binary signals that are on (1) at cursor C1, each with
-    // the time it last switched on (its last 0 → 1 change at or before C1) and how long it has been on at C1. It follows
-    // C1 as it moves. Moved by its title bar, resized by the corner grip (mouse or touch); its place and size are kept
-    // in the browser, and it opens again after a refresh if it was open. View → Events headsup or F4.
-    const EH_BOX_KEY = 'comtradeAnalyzer.eventsHeadsupBox', EH_OPEN_KEY = 'comtradeAnalyzer.eventsHeadsupOpen';
+    // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
+    // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
+    // Laid out as Nahid's sample: docked on the right, "C1 … · n of N high", then one line per signal (name in green,
+    // "since … ms" on the right). Dragging the title bar floats it (the corner grip resizes it); the left edge sets the
+    // docked width; ⇥ docks it again. Place and size are kept in the browser, and it opens again after a refresh if it
+    // was open. View → Events headsup or F4. Phones: a floating panel under the menu bar.
+    const EH_BOX_KEY = 'comtradeAnalyzer.eventsHeadsupBox', EH_DOCK_KEY = 'comtradeAnalyzer.eventsHeadsupDockW', EH_OPEN_KEY = 'comtradeAnalyzer.eventsHeadsupOpen';
     let ehRestoreChecked = false;
-    const ehEdgeCache = new WeakMap();   // digital sample array → indices where the signal switches on (0 if on from the start)
+    const ehEdgeCache = new WeakMap();   // digital sample array → indices where the signal goes high (0 if high from the start)
     function ehRisingEdges(arr) {
         let e = ehEdgeCache.get(arr); if (e && e.len === arr.length) return e.idx;
         const idx = []; for (let k = 0; k < arr.length; k++) if (arr[k] === 1 && (k === 0 || arr[k - 1] !== 1)) idx.push(k);
         ehEdgeCache.set(arr, { len: arr.length, idx }); return idx;
     }
     function ehClamp(el) {
-        const W = window.innerWidth, H = window.innerHeight, w = Math.min(el.offsetWidth, W - 8), h = Math.min(el.offsetHeight, H - 8);
+        const W = window.innerWidth, H = window.innerHeight;
+        if (el.classList.contains('eh-docked')) { el.style.width = Math.max(240, Math.min(el.offsetWidth, W - 40)) + 'px'; return; }
+        const w = Math.min(el.offsetWidth, W - 8), h = Math.min(el.offsetHeight, H - 8);
         el.style.width = w + 'px'; el.style.height = h + 'px';
         el.style.left = Math.max(0, Math.min(el.offsetLeft, W - w)) + 'px'; el.style.top = Math.max(0, Math.min(el.offsetTop, H - h)) + 'px';
     }
-    function ehSaveBox(el) { try { localStorage.setItem(EH_BOX_KEY, JSON.stringify({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight })); } catch (e) {} }
+    function ehSaveBox(el) {
+        try {
+            if (el.classList.contains('eh-docked')) { localStorage.removeItem(EH_BOX_KEY); localStorage.setItem(EH_DOCK_KEY, String(el.offsetWidth)); }
+            else localStorage.setItem(EH_BOX_KEY, JSON.stringify({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }));
+        } catch (e) {}
+    }
+    function ehDock(el) {
+        el.classList.add('eh-docked'); el.style.left = ''; el.style.top = ''; el.style.height = '';
+        let w = 460; try { w = parseInt(localStorage.getItem(EH_DOCK_KEY), 10) || 460; } catch (e) {}
+        el.style.width = w + 'px'; ehClamp(el);
+    }
     function hideEventsHeadsup() { const el = document.getElementById('eventsHeadsup'); if (el) el.remove(); try { sessionStorage.removeItem(EH_OPEN_KEY); } catch (e) {} }
     function toggleEventsHeadsup() { if (document.getElementById('eventsHeadsup')) hideEventsHeadsup(); else showEventsHeadsup(); }
     function showEventsHeadsup() {
         if (!cfgData || document.getElementById('eventsHeadsup')) return;
         const el = document.createElement('div'); el.id = 'eventsHeadsup'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Events headsup');
-        el.innerHTML = '<div class="eh-head" title="Drag to move"><b>Events headsup</b><span class="eh-c1"></span><button type="button" class="close-btn" title="Close (F4)" aria-label="Close the events headsup">&times;</button></div>'
-            + '<div class="eh-sub"></div><div class="eh-body"></div><div class="eh-grip" title="Drag to resize"></div>';
+        el.innerHTML = '<div class="eh-head" title="Drag to move"><b>Events headsup</b><button type="button" class="eh-dock" title="Dock on the right" aria-label="Dock on the right">&#8677;</button><button type="button" class="close-btn" title="Close (F4)" aria-label="Close the events headsup">&times;</button></div>'
+            + '<div class="eh-sub"></div><div class="eh-body"></div><div class="eh-grip" title="Drag to resize"></div><div class="eh-edge" title="Drag to change the width"></div>';
         document.body.appendChild(el);
         let box = null; try { box = JSON.parse(localStorage.getItem(EH_BOX_KEY)); } catch (e) {}
-        if (box && isFinite(box.x) && isFinite(box.y) && box.w > 0 && box.h > 0) { el.style.left = box.x + 'px'; el.style.top = box.y + 'px'; el.style.width = box.w + 'px'; el.style.height = box.h + 'px'; }
-        else if (isPhoneLayout()) { el.style.left = '8px'; el.style.width = (window.innerWidth - 16) + 'px'; el.style.height = Math.round(window.innerHeight * 0.4) + 'px'; }
-        ehClamp(el);
+        if (box && isFinite(box.x) && isFinite(box.y) && box.w > 0 && box.h > 0) { el.style.left = box.x + 'px'; el.style.top = box.y + 'px'; el.style.width = box.w + 'px'; el.style.height = box.h + 'px'; ehClamp(el); }
+        else if (isPhoneLayout()) { el.style.left = '8px'; el.style.width = (window.innerWidth - 16) + 'px'; el.style.height = Math.round(window.innerHeight * 0.4) + 'px'; ehClamp(el); }
+        else ehDock(el);
         el.querySelector('.close-btn').addEventListener('click', hideEventsHeadsup);
-        // move by the title bar, resize by the corner grip; pointer events, so a finger works as well as a mouse
-        const grab = (handle, resize) => handle.addEventListener('pointerdown', (e) => {
+        el.querySelector('.eh-dock').addEventListener('click', () => { ehDock(el); ehSaveBox(el); });
+        // title bar moves (and undocks), corner grip resizes, left edge sets the docked width; pointer events, so a finger works too
+        const grab = (handle, mode) => handle.addEventListener('pointerdown', (e) => {
             if (e.button !== 0 || e.target.closest('button')) return;
             e.preventDefault(); handle.setPointerCapture(e.pointerId);
-            const sx = e.clientX, sy = e.clientY, x0 = el.offsetLeft, y0 = el.offsetTop, w0 = el.offsetWidth, h0 = el.offsetHeight;
+            const sx = e.clientX, sy = e.clientY, x0 = el.offsetLeft, y0 = el.offsetTop, w0 = el.offsetWidth; let h0 = el.offsetHeight;
             const move = (ev) => {
                 const dx = ev.clientX - sx, dy = ev.clientY - sy;
-                if (resize) { el.style.width = Math.max(240, Math.min(w0 + dx, window.innerWidth - x0)) + 'px'; el.style.height = Math.max(140, Math.min(h0 + dy, window.innerHeight - y0)) + 'px'; }
-                else { el.style.left = Math.max(0, Math.min(x0 + dx, window.innerWidth - w0)) + 'px'; el.style.top = Math.max(0, Math.min(y0 + dy, window.innerHeight - h0)) + 'px'; }
+                if (mode === 'edge') { el.style.width = Math.max(240, Math.min(w0 - dx, window.innerWidth - 40)) + 'px'; return; }
+                if (mode === 'grip') { el.style.width = Math.max(240, Math.min(w0 + dx, window.innerWidth - x0)) + 'px'; el.style.height = Math.max(140, Math.min(h0 + dy, window.innerHeight - y0)) + 'px'; return; }
+                if (el.classList.contains('eh-docked')) {   // pulled off the dock: float from the same place, at most 70 % of the window high
+                    if (Math.hypot(dx, dy) < 6) return;
+                    h0 = Math.min(h0, Math.round(window.innerHeight * 0.7)); el.classList.remove('eh-docked');
+                    el.style.left = x0 + 'px'; el.style.top = y0 + 'px'; el.style.width = w0 + 'px'; el.style.height = h0 + 'px';
+                }
+                el.style.left = Math.max(0, Math.min(x0 + dx, window.innerWidth - w0)) + 'px'; el.style.top = Math.max(0, Math.min(y0 + dy, window.innerHeight - h0)) + 'px';
             };
             const up = () => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); ehClamp(el); ehSaveBox(el); };
             handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
         });
-        grab(el.querySelector('.eh-head'), false); grab(el.querySelector('.eh-grip'), true);
+        grab(el.querySelector('.eh-head'), 'move'); grab(el.querySelector('.eh-grip'), 'grip'); grab(el.querySelector('.eh-edge'), 'edge');
         try { sessionStorage.setItem(EH_OPEN_KEY, '1'); } catch (e) {}
         updateEventsHeadsup();
     }
@@ -4440,31 +4466,28 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!ehRestoreChecked && cfgData) { ehRestoreChecked = true; let open = null; try { open = sessionStorage.getItem(EH_OPEN_KEY); } catch (e) {} if (open && !document.getElementById('eventsHeadsup')) { showEventsHeadsup(); return; } }
         const el = document.getElementById('eventsHeadsup'); if (!el) return;
         if (!cfgData) { el.remove(); return; }
-        const c1 = el.querySelector('.eh-c1'), sub = el.querySelector('.eh-sub'), body = el.querySelector('.eh-body');
+        const sub = el.querySelector('.eh-sub'), body = el.querySelector('.eh-body');
         const nD = (cfgData.digitals || []).length, idx = getIndexForTime(cursor1);
-        if (!nD) { c1.textContent = ''; sub.textContent = ''; body.innerHTML = '<div class="eh-empty">This record has no binary (digital) signals.</div>'; return; }
-        if (cursor1 === null || idx < 0) { c1.textContent = ''; sub.textContent = ''; body.innerHTML = '<div class="eh-empty">Place cursor C1 on a chart.</div>'; return; }
-        const u = timeUnit, msF = u === 'ms' ? 1 : 1000, tC1 = timeData[idx];
-        c1.textContent = `at C1 = ${tC1.toFixed(3)} ${u}`;
+        if (!nD) { sub.textContent = ''; body.innerHTML = '<div class="eh-empty">This record has no binary (digital) signals.</div>'; return; }
+        if (cursor1 === null || idx < 0) { sub.textContent = ''; body.innerHTML = '<div class="eh-empty">Place cursor C1 on a chart.</div>'; return; }
+        const msF = timeUnit === 'ms' ? 1 : 1000, tC1 = timeData[idx];
         const rows = [];
         cfgData.digitals.forEach((d, ch) => {
             const a = digitalData[ch]; if (!a || a[idx] !== 1) return;
-            const ed = ehRisingEdges(a); let lo = 0, hi = ed.length - 1, k = -1;   // last switch-on at or before C1
+            const ed = ehRisingEdges(a); let lo = 0, hi = ed.length - 1, k = -1;   // last time it went high at or before C1
             while (lo <= hi) { const m = (lo + hi) >> 1; if (ed[m] <= idx) { k = ed[m]; lo = m + 1; } else hi = m - 1; }
             if (k < 0) return;
             rows.push({ ch, name: d.name || 'D' + (ch + 1), k, fromStart: k === 0 });
         });
-        rows.sort((p, q) => p.k - q.k || p.ch - q.ch);
-        sub.textContent = `${rows.length} of ${nD} binary signal${nD === 1 ? '' : 's'} on at C1`;
-        if (!rows.length) { body.innerHTML = '<div class="eh-empty">No binary signal is on at C1.</div>'; return; }
+        sub.innerHTML = `<span class="eh-c1">C1 ${(tC1 * msF).toFixed(3)} ms</span> · ${rows.length} of ${nD} high`;
+        if (!rows.length) { body.innerHTML = '<div class="eh-empty">No binary signal is high at C1.</div>'; return; }
         const sel = window.clickedDigitalSignalIndex;
-        body.innerHTML = `<table><thead><tr><th>Signal</th><th title="When the signal last switched on (0 → 1) at or before C1: time of day, and time from the trigger">Last activated</th><th title="C1 minus the last activation time">On for</th></tr></thead><tbody>`
-            + rows.map(r => {
-                const t = timeData[r.k], abs = getAbsoluteTimeStr(cfgData.triggerTimeStr, t * msF), rel = `${t.toFixed(3)} ${u}`, mark = r.fromStart ? '*' : '';
-                const when = abs === '--' ? `<span>${rel}${mark}</span>` : `<span title="${escapeHtml(abs)}">${escapeHtml(abs.split(' ')[1] || abs)}</span> <span>(${rel})${mark}</span>`;
-                return `<tr${r.ch === sel ? ' class="eh-sel"' : ''}><td>${escapeHtml(r.name)}</td><td class="eh-t">${when}</td><td class="eh-for">${(tC1 - t).toFixed(3)} ${u}</td></tr>`;
-            }).join('') + '</tbody></table>'
-            + (rows.some(r => r.fromStart) ? '<div class="eh-note">* on from the start of the record, so the real activation is earlier.</div>' : '');
+        body.innerHTML = rows.map(r => {
+            const tms = timeData[r.k] * msF, abs = getAbsoluteTimeStr(cfgData.triggerTimeStr, tms), onFor = (tC1 - timeData[r.k]) * msF;
+            const tip = `${r.fromStart ? 'High from the start of the record (it went high earlier)' : 'Went high'}${abs === '--' ? '' : ' at ' + abs}; high for ${onFor.toFixed(3)} ms at C1`;
+            return `<div class="eh-row${r.ch === sel ? ' eh-sel' : ''}" title="${escapeHtml(tip)}"><span class="eh-name">${escapeHtml(r.name)}</span><span class="eh-since">since ${r.fromStart ? '≤ ' : ''}${tms.toFixed(3)} ms</span></div>`;
+        }).join('')
+            + (rows.some(r => r.fromStart) ? '<div class="eh-note">≤ : high from the start of the record, so it went high earlier.</div>' : '');
     }
 
     function hideFaultSummary() { const el = document.getElementById('faultSummary'); if (el) el.remove(); }
