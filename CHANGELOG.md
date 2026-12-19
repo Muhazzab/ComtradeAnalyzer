@@ -2,6 +2,11 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.49.0] - 2026-12-19
+
+### Added
+- **Events headsup** (View → Events headsup, or F4): a window that lists every binary (digital) signal that is on at cursor C1, each with the time it last switched on before C1 (time of day and time from the trigger; hover for the date) and how long it has been on at C1. It follows C1 as it moves. A signal already on at the start of the record is marked *, because its real activation is earlier. Drag the title bar to move it and the bottom-right corner to resize it (mouse or finger); its place and size are remembered in the browser, and it opens again after a refresh if it was open. × or F4 closes it. The Help guide and the keyboard shortcut list include it.
+
 ## [1.48.1] - 2026-12-19
 
 ### Fixed

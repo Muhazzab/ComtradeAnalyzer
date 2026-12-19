@@ -66,7 +66,7 @@ These change how every value in the app is calculated.
 The menu bar holds every toolbar action in words, with the same icons. View → Canvas order… (also a header button) sets the order of the sections: select a section and move it with ▲ / ▼, or drag it (print follows it) (on phones the toolbar icons are hidden and the menu bar is used; the settings open from the settings icon at its right end):
 
 - **File:** open, recent records, record information, save/load configuration, export, print, close.
-- **View:** show or hide each section (a section switched off is removed from the page and from printing), presets (*Fault study*, *Timing*, *Show everything*), signals and groups, reset zoom, light/dark theme, fault headsup (F8).
+- **View:** show or hide each section (a section switched off is removed from the page and from printing), presets (*Fault study*, *Timing*, *Show everything*), signals and groups, reset zoom, light/dark theme, fault headsup (F8), events headsup (F4: the binary signals on at cursor C1 with their last activation time, in a window you can move and resize).
 - **Tools:** group signals, transformed / scaled / math traces, sequence components, adjust trigger time, box zoom.
 - **Analysis:** Fault Analysis, fault summary, zone characteristics, transformer analysis, remote record and synchronisation.
 - **Report:** HTML event report, print, copy the headsup.
@@ -186,6 +186,7 @@ Set **Record type → Transformer** at the top of Fault Analysis (it is guessed 
 | Ctrl+I | Record information |
 | F1 | User guide |
 | F2 | Fault Analysis |
+| F4 | Events headsup |
 | F8 | Fault headsup |
 | F9 | Event report |
 | Esc | Close the top pop-up / cancel box zoom |
