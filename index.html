@@ -71,6 +71,9 @@
         .mb-item em { margin-left: auto; padding-left: 18px; font-style: normal; color: var(--text-muted); font-size: 0.9em; }
         .mb-sep { height: 1px; background: var(--border-color); margin: 4px 0; }
         .rocof-win { height: 28px; padding: 2px 4px; font-size: 0.8em; max-width: 90px; }
+        .ext-dt-lab { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8em; color: var(--text-muted); white-space: nowrap; }
+        .action-box input.ext-dt { width: 60px; height: 28px; padding: 2px 4px; font-size: 1em; box-sizing: border-box; }
+        @media print { .ext-dt-lab { display: none !important; } }
         .fa-modal.fa-xf .fa-grid > section:not(.fa-xf-box) { display: none; }
         .fa-modal:not(.fa-xf) .fa-xf-box { display: none; }
         .fa-rt label { font-size: 0.72em; padding: 3px 10px; }
@@ -1009,6 +1012,25 @@
 </footer>
 
 <!-- Modal: Missing Companion File Warning -->
+<div class="modal" id="configWarningModal" style="z-index: 1200;">
+    <div class="modal-content" style="max-width: 520px;">
+        <div class="modal-header">
+            <h3 style="margin: 0; color: #ef4444; display:flex; align-items:center; gap:8px;">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <span>Configuration not loaded</span>
+            </h3>
+            <button class="close-btn" onclick="document.getElementById('configWarningModal').style.display='none'">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p id="configWarningFile" style="margin: 0 0 6px; color: var(--text-muted); font-size: 0.9em; word-break: break-all;"></p>
+            <p id="configWarningMessage" style="font-size: 1.05em; line-height: 1.4; margin: 0 0 20px;"></p>
+            <div style="display: flex; justify-content: flex-end;">
+                <button class="btn-action" onclick="document.getElementById('configWarningModal').style.display='none'">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="modal" id="fileWarningModal">
     <div class="modal-content">
         <div class="modal-header">
@@ -1259,10 +1281,8 @@
                 <input type="file" id="extInPick" multiple accept=".cfg,.dat,.cff,.CFG,.DAT,.CFF" style="display: none;" onchange="pickExtIn(this.files); this.value='';"></div>
             <div id="extInRest">
                 <div class="modal-field"><label>Current channel (IN of the parallel line):</label><select id="extInCh" onchange="extInfo()"></select></div>
-                <div class="modal-field"><label>Extra time offset (ms, + moves the other record later):</label><input type="number" step="any" id="extInOffset" value="0" oninput="extInfo()"></div>
                 <small id="extInSync" style="color: var(--text-muted); display: block; margin: 4px 0 10px;"></small>
                 <div class="modal-field"><label>New channel name:</label><input type="text" id="extInName" maxlength="40" oninput="this.dataset.typed = 1"></div>
-                <small style="color: var(--text-muted); display: block;">The other record is only read, not opened. Its samples are lined up by fault inception, resampled to this record's sample times and added as a new analog channel (primary values, the other record's CT ratio). Fault Analysis takes it as the parallel line IN. It is kept with this record and in a saved configuration; delete it like any other trace.</small>
                 <div style="display: flex; gap: 10px; margin-top: 16px;"><button id="extInAdd" class="btn-seq" style="flex: 1;" onclick="addExtIn()">Add channel</button></div>
             </div>
         </div>
@@ -1602,7 +1622,7 @@ kr  = RE/RL = (R0 &minus; R1) / (3&middot;R1)    kx = XE/XL = (X0 &minus; X1) / 
 <h3>Parallel line effect (mutual compensation)</h3>
 <p>On a double-circuit line, the zero-sequence current of the parallel line (INp) induces a voltage in the faulted line. With the switch on, a parallel line IN channel chosen (invert it if its CT points the other way) and R0M / X0M set, the ground loops add k0M&middot;INp to the loop current.</p>
 <p>The compensation is used only while |IN| / |INp| &times; 100 is at least the set ratio (default 80 %). This blocks it for faults on the parallel line, where it would make the healthy line over-reach (as relays do). The status line shows if it is active or blocked.</p>
-<p>When the parallel line's IN is in another record (its own relay or recorder), press <b>From another record&hellip;</b> and choose that record's CFG and DAT (or CFF). It is only read, not opened. Pick its current channel; the two records are lined up by fault inception (the first one-cycle change of the currents in each, as in Fault timing), with an extra offset in ms if needed, and the current is resampled to this record's sample times and added as a new analog channel in primary values with that record's CT ratio. Fault Analysis takes it as the parallel line IN. It stays with the record (refresh, saved configuration) and is deleted like any trace.</p>
+<p>When the parallel line's IN is in another record (its own relay or recorder), press <b>From another record&hellip;</b> and choose that record's CFG and DAT (or CFF). It is only read, not opened. Pick its current channel; the new channel is named <b>INp</b> by default. The two records are lined up by their fault current inception (the first one-cycle change of the currents in each, as in Fault timing), not by their trigger times; the triggers are used only when an inception is not found. The current is resampled to this record's sample times and added as a new analog channel in primary values with that record's CT ratio. Fault Analysis takes it as the parallel line IN. A manual time correction is set afterwards in the <b>&Delta;t ms</b> box on the new channel's chart (+ moves it later); Fault Analysis follows it. It stays with the record (refresh, saved configuration) and is deleted like any trace.</p>
 </section>
 
 <section id="help-fa-algorithms" data-toc="Algorithms" class="help-sub">
@@ -1619,7 +1639,6 @@ kr  = RE/RL = (R0 &minus; R1) / (3&middot;R1)    kx = XE/XL = (X0 &minus; X1) / 
 <p><b>Location (distance to fault)</b>, single-ended, d in km:</p>
 <dl>
 <dt>Reactance</dt><dd>d = X<sub>loop</sub> / X1. Correct for a solid fault; fault resistance with infeed from the other end adds an error.</dd>
-<dt>Impedance magnitude</dt><dd>d = |Z<sub>loop</sub>| / |Z1|. Simple but sensitive to fault resistance.</dd>
 <dt>Takagi</dt><dd>Uses the superimposed loop current &Delta;I<sub>loop</sub> (fault minus pre-fault) as the reference for the fault current, which removes the effect of load flow.</dd>
 <dt>Modified Takagi</dt><dd>As Takagi with the residual current IN (3I0) as reference; better for ground faults on loaded lines where pre-fault data are poor.</dd>
 <dt>Negative-sequence Takagi</dt><dd>Reference = the loop's negative-sequence current I2; not affected by load or zero-sequence mutual coupling. A three-phase fault has no I2, so plain Takagi is used for it (with a warning).</dd>
@@ -1659,6 +1678,7 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <li><b>d</b>: the fault distance from this bus. Empty (Auto): from the travelling waves (the first and next fronts of the Clarke alpha current change, against the noise before the fault; the beta mode where alpha shows no front, as in a B&ndash;C fault); if no front is found, the two-ended impedance result (double-ended, both records open), else the Fault Analysis distance. Type a value to draw any other distance.</li>
 <li><b>v</b>: wave velocity in km/ms (default 294, about 0.98 of light, for overhead lines; cables about 150 to 180). <b>Span</b>: the time shown, in line transit times L/v.</li>
 </ul>
+<p><b>Example records:</b> simulated local / remote travelling-wave records (200 kHz, 100 km line, several fault types and distances) are in the <a href="https://github.com/saungram/ComtradeAnalyzer/tree/main/examples/travelling-wave" target="_blank" rel="noopener">examples/travelling-wave</a> folder of the app's GitHub repository, with a README that gives the line data and the true fault distances.</p>
 </section>
 
 <section id="help-tabs" data-toc="Two-ended analysis (L/R)">
@@ -2598,6 +2618,31 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         if (typeof vs.data !== 'string') return null;
         try { const b = atob(vs.data), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Float32Array(u.buffer.slice(0, u.length - u.length % 4)); } catch (e) { return null; }
     }
+    // 1.48.0: the samples of an 'ext' channel on this record's time grid. The other record's samples (vs.src, times vs.t0 + k·vs.dt or
+    // vs.srcT, seconds from its trigger) are taken at t + shift, shift = inception shift − manual Δt (vs.offsetMs, + moves it later).
+    // A channel added by 1.47.0 has only vs.data (already on this grid, shifted); Δt then moves that data.
+    function extResample(vs) {
+        const n = timeData.length, f = timeUnit === 'ms' ? 1000 : 1, out = new Float32Array(n), off = (parseFloat(vs.offsetMs) || 0) / 1000;
+        let src, tAt, m, shift;
+        if (typeof vs.src === 'string') {
+            src = extSignalSamples({ data: vs.src }); if (!src) return { arr: null, outside: 0 };
+            const st = typeof vs.srcT === 'string' ? extSignalSamples({ data: vs.srcT }) : null;
+            m = st ? Math.min(st.length, src.length) : src.length; tAt = st ? (j) => st[j] : (j) => vs.t0 + j * vs.dt; shift = (parseFloat(vs.shiftMs) || 0) / 1000 - off;
+        } else {
+            src = extSignalSamples(vs); if (!src || src.length !== n) return { arr: null, outside: 0 };
+            if (!off) return { arr: src, outside: 0 };
+            m = n; tAt = (j) => timeData[j] / f; shift = -off;
+        }
+        if (m < 2) return { arr: null, outside: 0 };
+        let j = 0, outside = 0; const tFirst = tAt(0), tLast = tAt(m - 1);
+        for (let k = 0; k < n; k++) {
+            const tk = timeData[k] / f + shift;   // the other record's time that lines up with this sample
+            if (tk < tFirst || tk > tLast) { out[k] = 0; outside++; continue; }
+            while (j < m - 2 && tAt(j + 1) <= tk) j++;
+            const t0 = tAt(j), sp = tAt(j + 1) - t0, w = sp > 0 ? Math.min(Math.max((tk - t0) / sp, 0), 1) : 0; out[k] = src[j] + (src[j + 1] - src[j]) * w;
+        }
+        return { arr: out, outside };
+    }
     // the CFG header and the decoded DAT of a record that is not on screen (the decoder of the open record is borrowed)
     function readOtherRecord(cfgText, datBuf) {
         const L = cfgText.split('\n').map(l => l.trim().replace(/\r/g, '')); { const p = cfgProblem(L); if (p) throw new RecordFileError(p); }
@@ -2651,18 +2696,19 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         const curr = r.analogs.map((a, k) => k).filter(k => isCurrentUnit(r.analogs[k].units));
         const k0 = extInception(curr.map(k => r.val[k]), N), tOther = k0 >= 0 ? r.t[k0] : null, tThis = thisRecordInception();
         r.tOther = tOther; r.tThis = tThis;
-        const extra = parseFloat(m.querySelector('#extInOffset').value) || 0, fmt = (x) => x === null ? 'not found' : (x * 1000).toFixed(1) + ' ms';
-        r.shift = (tThis !== null && tOther !== null ? tOther - tThis : 0) - extra / 1000;
-        m.querySelector('#extInSync').innerHTML = `Fault inception: this record <b>${fmt(tThis)}</b>, other record <b>${fmt(tOther)}</b> (from each trigger).` +
-            (tThis === null || tOther === null ? ' <b>One inception was not found: the triggers are lined up instead.</b>' : '') +
-            ` The other record is moved by <b>${(-r.shift * 1000).toFixed(1)} ms</b>.`;
-        if (!m.querySelector('#extInName').dataset.typed) m.querySelector('#extInName').value = getUniqueName(`IN ${r.stationName}`.replace(/\(\s*\)/g, '').replace(/CH\d+/ig, '').trim().slice(0, 40));
+        const fmt = (x) => x === null ? 'not found' : (x * 1000).toFixed(1) + ' ms';
+        // 1.48.0 (RKS 29.29b, c): lined up by the fault current inception of each record only; the manual offset is set on the
+        // new channel's chart afterwards (Δt box), not here
+        r.shift = tThis !== null && tOther !== null ? tOther - tThis : 0;
+        m.querySelector('#extInSync').innerHTML = `Fault current inception: this record <b>${fmt(tThis)}</b>, other record <b>${fmt(tOther)}</b> (time from each record's own trigger).` +
+            (tThis === null || tOther === null ? ' <b>One inception was not found: the triggers are lined up instead. Set the offset on the new chart (Δt).</b>' : ` The two inceptions are lined up: the other record is moved by <b>${(-r.shift * 1000).toFixed(1)} ms</b>. A manual correction can be set later with the Δt box on the new chart.`);
+        if (!m.querySelector('#extInName').dataset.typed) m.querySelector('#extInName').value = getUniqueName('INp');   // 1.48.0 (RKS 29.29a)
         m.querySelector('#extInAdd').disabled = !(i >= 0);
     }
     function openExtIn() {
         if (!cfgData) return; const m = document.getElementById('extInModal'); extRec = null;
         m.querySelector('#extInFile').textContent = 'No record chosen'; m.querySelector('#extInRest').style.display = 'none';
-        m.querySelector('#extInOffset').value = '0'; delete m.querySelector('#extInName').dataset.typed; m.style.display = 'flex';
+        delete m.querySelector('#extInName').dataset.typed; m.style.display = 'flex';
     }
     function pickExtIn(files) {
         const m = document.getElementById('extInModal'); files = [...files];
@@ -2687,16 +2733,15 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         const i = parseInt(m.querySelector('#extInCh').value), name = m.querySelector('#extInName').value.trim();
         if (!name) { alert('Enter a name for the new channel.'); return; }
         if (isNameTaken(name)) { alert('Name already in use. Please choose a unique name.'); return; }
-        const src = r.val[i], t = r.t, n = timeData.length, out = new Float32Array(n), f = timeUnit === 'ms' ? 1000 : 1; let j = 0, outside = 0;
-        for (let k = 0; k < n; k++) {
-            const tk = timeData[k] / f + r.shift;   // the other record's time that lines up with this sample
-            if (tk < t[0] || tk > t[t.length - 1]) { out[k] = 0; outside++; continue; }
-            while (j < t.length - 2 && t[j + 1] <= tk) j++;
-            const sp = t[j + 1] - t[j], w = sp > 0 ? Math.min(Math.max((tk - t[j]) / sp, 0), 1) : 0; out[k] = src[j] + (src[j + 1] - src[j]) * w;
-        }
-        const a = r.analogs[i];
-        virtualSignals.push({ type: 'ext', id: 'vs_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5), name, unit: a.units, primary: a.primary, secondary: a.secondary, ps: 'P',
-            from: `${r.stationName} · ${a.name}`, shiftMs: +(r.shift * 1000).toFixed(3), data: extB64(out) });
+        const src = r.val[i], t = r.t, a = r.analogs[i];
+        // 1.48.0: the other record's own samples and times are kept, so the manual Δt on the chart can move them again later
+        const dt = t.length > 1 ? (t[t.length - 1] - t[0]) / (t.length - 1) : 0; let uniform = dt > 0;
+        for (let k = 1; uniform && k < t.length; k++) if (Math.abs(t[k] - t[0] - k * dt) > dt * 1e-3) uniform = false;
+        const vs = { type: 'ext', id: 'vs_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5), name, unit: a.units, primary: a.primary, secondary: a.secondary, ps: 'P',
+            from: `${r.stationName} · ${a.name}`, shiftMs: +(r.shift * 1000).toFixed(6), offsetMs: 0, src: extB64(Float32Array.from(src)) };
+        if (uniform) { vs.t0 = t[0]; vs.dt = dt; } else vs.srcT = extB64(Float32Array.from(t));
+        const outside = extResample(vs).outside;
+        virtualSignals.push(vs);
         faState.ip = name.replace(/\(\s*\)/g, '').replace(/CH\d+/i, '').trim();   // Fault Analysis takes it as the parallel line IN
         m.style.display = 'none'; extRec = null; processDataAndRender(true); saveViewState();
         const fm = document.getElementById('faultModal'); if (fm && fm.style.display === 'flex') openFaultAnalysis();
@@ -2800,19 +2845,26 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         if (srcBad) return 'its traces refer to channels this record does not have.';
         return '';
     }
+    // 1.48.0 (RKS 56.8): the reason a JSON was not loaded, in the app's own warning pop-up (was a browser alert)
+    function showConfigWarning(file, why) {
+        const m = document.getElementById('configWarningModal');
+        m.querySelector('#configWarningFile').textContent = file && file.name ? file.name : '';
+        m.querySelector('#configWarningMessage').textContent = 'This JSON file was not loaded: ' + why;
+        m.style.display = 'flex'; setTimeout(() => { const b = m.querySelector('.btn-action'); if (b) b.focus(); }, 0);
+    }
     function loadConfig(file) {
         const reader = new FileReader();
         reader.onload = (e) => {
             try {
                 const config = JSON.parse(e.target.result);
                 // 1.47.0 (sheet SN 56.8): only a configuration saved by this app, and only for a record with the same channels
-                const bad = configProblem(config); if (bad) { alert('This JSON file was not loaded: ' + bad); return; }
+                const bad = configProblem(config); if (bad) { showConfigWarning(file, bad); return; }
                 virtualSignals = config.virtualSignals || []; customGroups = config.customGroups || []; colorMap = config.colorMap || {}; digitalVisible = true;   // digital events are no longer in the Visibility list (fold the chart instead)
                 globalIsComplexMap = config.globalIsComplexMap || {};
                 if (config.hiddenAnalogs && cfgData) { config.hiddenAnalogs.forEach((h, i) => { if (cfgData.analogs[i]) cfgData.analogs[i].hidden = h; if (cfgData.originalAnalogs[i]) cfgData.originalAnalogs[i].hidden = h; }); }
                 if (config.deletedAnalogs && cfgData) { config.deletedAnalogs.forEach((d, i) => { if (cfgData.originalAnalogs[i]) cfgData.originalAnalogs[i].deleted = d; }); }
                 processDataAndRender(true);
-            } catch (err) { alert("Invalid Configuration File."); }
+            } catch (err) { console.error(err); showConfigWarning(file, err instanceof SyntaxError ? 'it is not valid JSON text.' : 'it could not be applied to this record.'); }
         };
         reader.readAsText(file);
     }
@@ -4225,7 +4277,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // ---- Automatic fault summary: a card at the top right after a record is opened (not on a refresh or tab
     // switch), from the Fault Analysis calculation with its current settings; Fault Analysis opens the details.
     // version and release date shown in the About footer (keep in step with CHANGELOG.md)
-    const APP_VERSION = '1.47.1', APP_RELEASE = '18 Dec 2026';
+    const APP_VERSION = '1.48.0', APP_RELEASE = '19 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     function hideFaultSummary() { const el = document.getElementById('faultSummary'); if (el) el.remove(); }
     function faultSummaryData() {
@@ -4708,7 +4760,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             else if (vs.type === 'ext') {
                 // 1.47.0 (sheet SN 29.29): a current taken from another record (Fault Analysis, Parallel Line Effect); its samples
                 // are kept in primary amperes on this record's time grid, already shifted to line up the two fault inceptions
-                const arr = extSignalSamples(vs); if (!arr || arr.length !== timeData.length) return;
+                const arr = extResample(vs).arr; if (!arr || arr.length !== timeData.length) return;
                 if (document.querySelector('input[name="scalingMode"]:checked').value === 'S') { const f = (vs.secondary || 1) / (vs.primary || 1); for (let i = 0; i < arr.length; i++) arr[i] *= f; }
                 const newIdx = signalData.length; signalData.push(arr); channelMetadata.push({ unit: vs.unit, maxAbs: 0 });
                 cfgData.analogs.push({ index: newIdx + 1, name: vs.name, units: vs.unit, a: 1, b: 0, primary: vs.primary, secondary: vs.secondary, ps: 'P',
@@ -5359,6 +5411,15 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             ws.title = 'ROCOF window in power cycles: df/dt over this many cycles';
             ws.addEventListener('change', () => { hs.value = ws.value; processDataAndRender(true); });
             actionBox.appendChild(ws);
+        }
+        // 1.48.0 (RKS 29.29c): a channel taken from another record gets a Δt box: manual time correction in ms (+ moves it later)
+        const extVs = virtualSignals.find(v => v.type === 'ext' && v.name === channel.name);
+        if (extVs) {
+            const dtIn = document.createElement('input'); dtIn.type = 'number'; dtIn.step = 'any'; dtIn.className = 'ext-dt'; dtIn.value = String(parseFloat(extVs.offsetMs) || 0);
+            dtIn.title = `Time offset of ${channel.name} in ms (+ moves it later), on top of the fault inception line-up (${extVs.from || 'other record'})`;
+            const dtLab = document.createElement('label'); dtLab.className = 'ext-dt-lab'; dtLab.textContent = 'Δt ms'; dtLab.appendChild(dtIn);
+            dtIn.addEventListener('change', () => { const v = parseFloat(dtIn.value); extVs.offsetMs = isFinite(v) ? v : 0; processDataAndRender(true); saveViewState(); const fm = document.getElementById('faultModal'); if (fm && fm.style.display === 'flex') openFaultAnalysis(); });
+            actionBox.appendChild(dtLab);
         }
         if (!isFreq) actionBox.appendChild(btnAC);
         actionBox.appendChild(hideBtn); actionBox.appendChild(deleteBtn); tableSec.appendChild(actionBox);
@@ -7365,7 +7426,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         bwMode: 'single', bwD: '', bwV: '', bwN: '4', bwCollapsed: false };
     const FA_PP_RF = 1 / 3;   // phase-phase RMD: RF with IF = 3 (I2a - I2b), as the Impedance Calculator (1.40.0; was RF/2 with IF = I2a - I2b)
     const FA_PARAMS = ['len', 'R1', 'X1', 'B1', 'R0', 'X0', 'B0', 'R0M', 'X0M'];
-    const FA_LOC = { react: 'Reactance (X loop / X1)', imp: 'Impedance magnitude (|Z loop| / |Z1|)', takagi: 'Takagi (superimposed current)', mtakagi: 'Modified Takagi (zero-sequence current)', nstakagi: 'Negative-sequence Takagi (I2)', llreact: 'Long-line reactance (uses B1, B0)', lltakagi: 'Long-line Takagi (uses B1, B0)' };
+    const FA_LOC = { react: 'Reactance (X loop / X1)', takagi: 'Takagi (superimposed current)', mtakagi: 'Modified Takagi (zero-sequence current)', nstakagi: 'Negative-sequence Takagi (I2)', llreact: 'Long-line reactance (uses B1, B0)', lltakagi: 'Long-line Takagi (uses B1, B0)' };
     const FA_IMP_PP = { loop: 'Traditional Method', rmd: 'Reactance Method (RMD)' };
     const FA_RMD_REF = { I2: 'I2 (negative sequence)', I0: 'I0 (zero sequence)' };
     const FA_IMP_PG = { k0: 'Traditional Method (k0)', krkx: 'Classical Method (kr-kx)', rmd: 'Reactance Method (RMD)', sarc: 'Separate RF Method (SARC)' };
@@ -7380,6 +7441,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!FA_IMP_PG[faState.impPG]) faState.impPG = faState.impPG === 'krkxm' ? 'krkx' : 'k0';
         if (!FA_RMD_REF[faState.rmdRef]) faState.rmdRef = 'I2';
         if (!FA_IMP_PP[faState.impPP]) faState.impPP = 'loop';
+        ['locPP', 'locPG'].forEach(k => { if (!FA_LOC[faState[k]]) faState[k] = 'react'; });   // 1.48.0: Impedance magnitude removed (RKS 29.25)
         faState.ipInv = !!faState.ipInv;
         if (!FA_TYPES.includes(faState.type)) faState.type = 'auto';
         faState.mutOn = !!faState.mutOn; if (!isFinite(parseFloat(faState.mutRatio))) faState.mutRatio = '80';
@@ -7600,7 +7662,6 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const locate = (Vl, Il, dIl, Zl, method, lp) => {
                 if (!r.hasParams) return NaN;
                 if (method === 'react') return Zl.i / Z1.i;
-                if (method === 'imp') return cAbs(Zl) / cAbs(Z1);
                 if (method === 'nstakagi') {
                     const Ip = lp.length === 2 ? cSub(I2ph[lp[0]], I2ph[lp[1]]) : I2ph[lp[0]];
                     // a three-phase fault has no negative sequence: plain Takagi instead (1.40.0)
@@ -7813,7 +7874,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
       <div class="fa-hint" id="fa-mut-hint"></div>
     </section>
     <section class="fa-box"><h4>Algorithms</h4>
-      ${row('Location, phase-phase', 'locPP', opt({ react: FA_LOC.react, imp: FA_LOC.imp, takagi: FA_LOC.takagi, nstakagi: FA_LOC.nstakagi, llreact: FA_LOC.llreact, lltakagi: FA_LOC.lltakagi }))}
+      ${row('Location, phase-phase', 'locPP', opt({ react: FA_LOC.react, takagi: FA_LOC.takagi, nstakagi: FA_LOC.nstakagi, llreact: FA_LOC.llreact, lltakagi: FA_LOC.lltakagi }))}
       ${row('Location, phase-ground', 'locPG', opt(FA_LOC))}
       ${row('Impedance, phase-phase', 'impPP', opt(FA_IMP_PP))}
       ${row('Impedance, phase-ground', 'impPG', opt(FA_IMP_PG))}
