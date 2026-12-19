@@ -25,11 +25,11 @@
         :root {
             color-scheme: dark;
             --bg-color: #0f172a; --surface-color: #1e293b; --primary-color: #0ea5e9;
-            --text-main: #f8fafc; --text-muted: #94a3b8; --border-color: #334155;
+            --text-main: #f8fafc; --text-muted: #a3b1c4; --border-color: #334155;
             --table-bg: #0f172a; --table-th: #1e293b; --table-td: #0f172a;
             --input-bg: #334155; --grid-color: #334155;
             /* text versions of the cursor and accent colours: lines and swatches keep the bright colours, text uses these so it stays readable (1.48.1) */
-            --primary-text: #0ea5e9; --c1-txt: #f472b6; --c2-txt: #22d3ee; --dt-txt: #eab308; --hi-txt: #ef4444; --lo-txt: #10b981; --cp-h: 75px;
+            --primary-text: #0ea5e9; --primary-fill: #0b7caf; --c1-txt: #f472b6; --c2-txt: #22d3ee; --dt-txt: #eab308; --hi-txt: #f87171; --lo-txt: #10b981; --cp-h: 75px;
         }
         body.light-theme {
             color-scheme: light;
@@ -129,7 +129,7 @@
         .toggle-container { display: flex; background: var(--input-bg); border-radius: 4px; border: 1px solid var(--border-color); overflow: hidden; }
         .toggle-container input { display: none; }
         .toggle-container label { padding: 6px 10px; font-size: 0.85em; font-weight: bold; color: var(--text-muted); cursor: pointer; transition: 0.2s; line-height: 1; margin: 0; white-space: nowrap;}
-        .toggle-container input:checked + label { background: var(--primary-color); color: #fff; }
+        .toggle-container input:checked + label { background: var(--primary-fill); color: #fff; }
         .toggle-container.disabled { opacity: 0.5; pointer-events: none; }
         
         select, input[type="text"], input[type="number"] { 
@@ -147,13 +147,13 @@
         button:active { transform: translateY(0); box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
         
         .btn-default { background-color: #475569; color: #fff; }
-        .btn-action { background-color: #0ea5e9; color: #fff; }
-        .btn-math { background-color: #f59e0b; color: #fff; }
-        .btn-seq { background-color: #ec4899; color: #fff; }
-        .btn-view { background-color: #10b981; color: #fff; }
-        .btn-export { background-color: #6366f1; color: #fff; }
-        .btn-danger { background-color: #ef4444; color: #fff; }
-        .btn-config { background-color: #8b5cf6; color: #fff; }
+        .btn-action { background-color: var(--primary-fill); color: #fff; }
+        .btn-math { background-color: #b45309; color: #fff; }
+        .btn-seq { background-color: #dd1779; color: #fff; }
+        .btn-view { background-color: #0c855d; color: #fff; }
+        .btn-export { background-color: #5b5ef0; color: #fff; }
+        .btn-danger { background-color: #dc2626; color: #fff; }
+        .btn-config { background-color: #8452f5; color: #fff; }
         .btn-fault { background-color: #dc2626; color: #fff; }
         .btn-small { padding: 4px 8px; font-size: 0.75em; border-radius: 4px; }
         
@@ -284,7 +284,7 @@
         .vis-item label { cursor: pointer; flex: 1; }
         .section-header { display: flex; justify-content: space-between; align-items: center; margin: 15px 0 5px 0; }
         
-        .alert-warning { background-color: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px; color: var(--text-main); margin-bottom: 15px; border-radius: 0 4px 4px 0; }
+        .alert-warning { background-color: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.55); padding: 12px; color: var(--text-main); margin-bottom: 15px; border-radius: 6px; }
         .alert-warning ul { margin: 5px 0 0 20px; padding: 0; font-size: 0.9em; color: var(--text-muted); }
 
         /* Print to PDF Override Styles & Professional Cover Page */
@@ -307,7 +307,7 @@
         .pv-body { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
         .pv-pick { font-size: 0.85em; color: var(--text-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0 2px; }
         .pv-chip { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 14px; padding: 3px 12px; font-size: 0.95em; font-weight: 600; box-shadow: none; }
-        .pv-chip.on { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        .pv-chip.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
         @media print { .pv-pick { display: none !important; } }
         .section-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
         .section-toggle { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); box-shadow: none; padding: 4px 14px; font-size: 0.85em; }
@@ -316,7 +316,7 @@
         .section-tools label.pv-pick { display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 4px; white-space: nowrap; margin: 0; }
         .zv-plot { position: relative; width: 100%; height: 420px; margin-top: 4px; }
         .zv-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-        .zv-tbtn { font-size: 0.85em; } .pv-chip.zv-tbtn.on { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        .zv-tbtn { font-size: 0.85em; } .pv-chip.zv-tbtn.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
         .zv-plot .zv-resizer { bottom: -6px; } .pv-card:hover .zv-resizer { background-color: rgba(14, 165, 233, 0.1); } .zv-resizer { touch-action: none; }
         .zv-table-wrap { margin-top: 12px; overflow-x: auto; display: flex; flex-direction: column; align-items: center; }
         .zv-table-wrap[style*="display: none"] { display: none; }
@@ -353,7 +353,7 @@
         .hv-thd-lbl { font-family: inherit; font-weight: bold; color: var(--text-muted); }
         .c1-txt { color: var(--c1-txt); font-weight: bold; } .c2-txt { color: var(--c2-txt); font-weight: bold; }
         .hv-cur { margin: 0; gap: 4px; }
-        .pv-chip.hv-c1.on { background: #ec4899; border-color: #ec4899; color: #fff; } .pv-chip.hv-c2.on { background: #06b6d4; border-color: #06b6d4; color: #fff; }
+        .pv-chip.hv-c1.on { background: #dd1779; border-color: #dd1779; color: #fff; } .pv-chip.hv-c2.on { background: #047f94; border-color: #047f94; color: #fff; }
         .hv-wrap > .hv-bars { flex: 1 1 100%; }
         .hv-wrap:not(.zv-wrap) { position: relative; }
         .pv-card > .hv-table-wrap { display: none; max-width: 100%; max-height: none; overflow-x: auto; margin-top: 14px; }
@@ -364,7 +364,7 @@
         .hv-title-btns > button { height: 30px; box-sizing: border-box; margin: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85em; }
         .section-toggle.section-toggle-icon { padding: 4px 8px; display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
         .hv-bars .hv-resizer { bottom: -6px; } .pv-card:hover .hv-resizer { background-color: rgba(14, 165, 233, 0.1); }
-        .pv-chip.hv-tbtn.on { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        .pv-chip.hv-tbtn.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
         .modal-content.fa-modal { max-width: 980px; width: 95%; }
         /* Help: the user guide pop-up (table of contents on the left) and the small ? beside each panel title */
         #helpModal { z-index: 1100; }
@@ -441,11 +441,11 @@
         .fa-units .section-toggle-icon { padding: 3px 6px; }
         .rec-tabs { display: flex; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
         .rec-tabs button { border-radius: 0; box-shadow: none; padding: 6px 11px; background: var(--input-bg); color: var(--text-muted); transform: none; font-weight: bold; font-size: 0.85em; margin: 0; }
-        .rec-tabs button.active { background: var(--primary-color); color: #fff; }
+        .rec-tabs button.active { background: var(--primary-fill); color: #fff; }
         .rec-tabs button.empty:not(.active) { opacity: 0.55; }
         .rec-tabs #recSyncBtn:disabled { opacity: 0.4; cursor: not-allowed; }
         .rec-tabs #recSyncBtn.sync-auto { background: #10b981; color: #fff; }
-        .rec-tabs #recSyncBtn.sync-manual { background: #f59e0b; color: #fff; }
+        .rec-tabs #recSyncBtn.sync-manual { background: #b45309; color: #fff; }
         #appToast { position: fixed; top: calc(37px + var(--cp-h)); left: 50%; transform: translateX(-50%); z-index: 960; background: var(--surface-color); color: var(--text-main); border: 1px solid var(--border-color); border-left: 4px solid var(--primary-color); border-radius: 8px; padding: 8px 14px; font-size: 0.85em; box-shadow: 0 8px 24px rgba(0,0,0,0.4); cursor: pointer; max-width: 90vw; transition: opacity 0.4s; animation: fsIn 0.25s ease-out; }
         #appToast span { color: var(--text-muted); }
         #appToast.toast-auto { border-left-color: #10b981; } #appToast.toast-manual { border-left-color: #f59e0b; }
@@ -771,7 +771,7 @@
             .delta-display { padding: 2px 6px; }
             .tap-cursor-toggle { gap: 0; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
             .tap-cursor-toggle button { border-radius: 0; box-shadow: none; padding: 8px 12px; background: var(--input-bg); color: var(--text-muted); transform: none; font-size: 0.85em; }
-            .tap-cursor-toggle button.active[data-cursor="1"] { background: #ec4899; color: #fff; }
+            .tap-cursor-toggle button.active[data-cursor="1"] { background: #dd1779; color: #fff; }
             .tap-cursor-toggle button.active[data-cursor="2"] { background: #06b6d4; color: #fff; }
             /* 1.47.1 (Nahid): Scale P / S sits in the bottom bar on phones, not in the folded settings */
             .header-left .control-group:has(#viewModeToggle) { display: none; }
@@ -780,7 +780,7 @@
             body { padding-bottom: 104px; }
             .ps-toggle { gap: 0; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
             .ps-toggle button { border-radius: 0; box-shadow: none; padding: 8px 10px; background: var(--input-bg); color: var(--text-muted); transform: none; font-size: 0.85em; font-weight: bold; margin: 0; }
-            .ps-toggle button.active { background: var(--primary-color); color: #fff; }
+            .ps-toggle button.active { background: var(--primary-fill); color: #fff; }
 
             /* Upload box fits the screen */
             .drop-overlay { width: calc(100% - 32px); box-sizing: border-box; padding: 36px 16px; text-align: center; }
@@ -853,6 +853,8 @@
             .help-q { width: 26px; height: 26px; }
             .header-stats .cursor-time-input { padding-top: 5px; padding-bottom: 5px; }
             .rec-tabs button { min-width: 30px; }
+            .pv-chip { min-height: 30px; } .zv-fit { min-height: 28px; }
+            .modal-header .close-btn, #faultSummary .fs-head .close-btn { min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
         }
         /* 1.48.1: people who ask their device for less motion get the fades without the sliding */
         @media (prefers-reduced-motion: reduce) {
@@ -1012,8 +1014,8 @@
             <button type="button" data-cursor="1" class="active">C1</button><button type="button" data-cursor="2">C2</button>
         </div>
         <div class="header-stats">
-            <div class="t1-display" id="headerTime1">T1: <input type="text" inputmode="decimal" class="cursor-time-input" id="t1Input" value="--" title="Type a time for cursor C1 and press Enter" autocomplete="off" spellcheck="false"> <span class="cursor-time-unit">--</span></div>
-            <div class="t2-display" id="headerTime2">T2: <input type="text" inputmode="decimal" class="cursor-time-input" id="t2Input" value="--" title="Type a time for cursor C2 and press Enter" autocomplete="off" spellcheck="false"> <span class="cursor-time-unit">--</span></div>
+            <div class="t1-display" id="headerTime1">T1: <input type="text" inputmode="decimal" class="cursor-time-input" id="t1Input" aria-label="Cursor C1 time" value="--" title="Type a time for cursor C1 and press Enter" autocomplete="off" spellcheck="false"> <span class="cursor-time-unit">--</span></div>
+            <div class="t2-display" id="headerTime2">T2: <input type="text" inputmode="decimal" class="cursor-time-input" id="t2Input" aria-label="Cursor C2 time" value="--" title="Type a time for cursor C2 and press Enter" autocomplete="off" spellcheck="false"> <span class="cursor-time-unit">--</span></div>
             <div class="delta-display" id="headerDeltaTime">&Delta;T: --</div>
         </div>
         <button id="helpBtn" class="theme-btn" type="button" title="Help and user guide">?</button>
@@ -1024,7 +1026,7 @@
     </div>
 </div>
 
-<div class="main-container">
+<div class="main-container" role="main">
     <div class="drop-overlay" id="dropOverlay" title="Click to browse files">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
         <h2 style="margin: 0 0 10px 0;">Drop Files Here</h2>
@@ -1044,7 +1046,7 @@
 <div class="modal" id="configWarningModal" style="z-index: 1200;">
     <div class="modal-content" style="max-width: 520px;">
         <div class="modal-header">
-            <h3 style="margin: 0; color: #ef4444; display:flex; align-items:center; gap:8px;">
+            <h3 style="margin: 0; color: var(--hi-txt); display:flex; align-items:center; gap:8px;">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                 <span>Configuration not loaded</span>
             </h3>
@@ -1063,7 +1065,7 @@
 <div class="modal" id="fileWarningModal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3 style="margin: 0; color: #ef4444; display:flex; align-items:center; gap:8px;">
+            <h3 style="margin: 0; color: var(--hi-txt); display:flex; align-items:center; gap:8px;">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                 <span id="fileWarningTitle">Missing Companion File</span>
             </h3>
@@ -5443,7 +5445,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const mapKey = `A_${idx}_${cleanName}`; const defaultColor = colorMap[mapKey] || defaultColors[idx % defaultColors.length];
         
         const titleBox = document.createElement('div'); titleBox.className = 'chart-title-box';
-        const colorPicker = document.createElement('input'); colorPicker.type = 'color'; colorPicker.value = defaultColor; colorPicker.className = 'color-picker'; colorPicker.setAttribute('list', 'solidColors');
+        const colorPicker = document.createElement('input'); colorPicker.type = 'color'; colorPicker.value = defaultColor; colorPicker.className = 'color-picker'; colorPicker.setAttribute('aria-label', 'Trace colour for ' + cleanName); colorPicker.setAttribute('list', 'solidColors');
         const titleText = document.createElement('span'); titleText.style.color = defaultColor; titleText.textContent = `${cleanName} [${channelMetadata[idx].unit}]`;
         titleBox.appendChild(colorPicker); titleBox.appendChild(titleText); header.appendChild(titleBox);
         
@@ -5540,7 +5542,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const header = document.createElement('div'); header.className = 'chart-header';
         
         const titleBox = document.createElement('div'); titleBox.className = 'chart-title-box';
-        const gTitleInput = document.createElement('input'); gTitleInput.type = 'text'; gTitleInput.value = group.name; gTitleInput.className = 'group-title-input';
+        const gTitleInput = document.createElement('input'); gTitleInput.type = 'text'; gTitleInput.value = group.name; gTitleInput.className = 'group-title-input'; gTitleInput.setAttribute('aria-label', 'Group name');
         gTitleInput.addEventListener('change', (e) => { 
             let newName = e.target.value.trim(); if (newName === '') newName = 'Group'; 
             if (isNameTaken(newName, gIdx)) { alert("Name already in use. Reverting to previous name."); e.target.value = group.name; return; }
@@ -5556,7 +5558,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const ch = cfgData.analogs[cIdx]; if(!ch || ch.deleted) return;
             const cleanName = ch.name.replace(/\(\s*\)/g, '').replace(/CH\d+/i, '').trim(); const mapKey = `G_${gIdx}_${cIdx}_${cleanName}`; const col = colorMap[mapKey] || phaseColors[i % phaseColors.length] || defaultColors[i % defaultColors.length];
             const wrapper = document.createElement('div'); wrapper.style.display = 'flex'; wrapper.style.alignItems = 'center'; wrapper.style.gap = '5px';
-            const picker = document.createElement('input'); picker.type = 'color'; picker.value = col; picker.className = 'color-picker'; picker.dataset.mapkey = mapKey; picker.setAttribute('list', 'solidColors');
+            const picker = document.createElement('input'); picker.type = 'color'; picker.value = col; picker.className = 'color-picker'; picker.setAttribute('aria-label', 'Trace colour for ' + cleanName); picker.dataset.mapkey = mapKey; picker.setAttribute('list', 'solidColors');
             const span = document.createElement('span'); span.style.color = col; span.textContent = `${cleanName}`;
             wrapper.appendChild(picker); wrapper.appendChild(span); titleBox.appendChild(wrapper);
             
@@ -6566,7 +6568,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const row = document.createElement('div'); row.className = 'chart-row'; row.id = 'row-TimeLine';
         const header = document.createElement('div'); header.className = 'chart-header';
         header.innerHTML = '<h3 style="margin:0; color:var(--primary-text);">Time Line</h3>';
-        const sel = document.createElement('select'); sel.title = 'Signal shown on the time line';
+        const sel = document.createElement('select'); sel.title = 'Signal shown on the time line'; sel.setAttribute('aria-label', 'Signal shown on the time line');
         list.forEach(c => { const o = document.createElement('option'); o.value = c.title; o.textContent = c.title; sel.appendChild(o); });
         // hide icon: folds the chart away, leaving the pinned header with the drop-down
         const hb = document.createElement('button'); hb.type = 'button'; hb.className = 'section-toggle section-toggle-icon tl-hide';

@@ -16,6 +16,10 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 - Faster first load: the Excel library (880 KB) is fetched only the first time an SOE Excel export is made, not on every page load. It is still kept for offline use.
 - Fault summary card: a thin full border in the state colour instead of the thick stripe down its left side.
 - Devices set to reduce motion: menus and the Fault summary fade in without sliding.
+- Coloured buttons with white text or icons (P / S, L / R, Fault Analysis, view, save / load, export, C1 / C2 chips and others) use one shade deeper of the same colour so the white reads clearly (at least 4.6:1). Dark-theme grey labels and red warning titles are a touch lighter for the same reason.
+- Phones: the chips in Fault Analysis / Impedance / Harmonic, the zoom-fit buttons and the × that closes a pop-up are bigger to tap.
+- Screen readers: names for the T1 / T2 boxes, each trace colour box ("Trace colour for …"), group name boxes and the Time Line signal list; the chart area is marked as the main part of the page.
+- The delete-warning box uses a light amber border all round instead of a stripe down its left side.
 
 ## [1.48.0] - 2026-12-19
 
