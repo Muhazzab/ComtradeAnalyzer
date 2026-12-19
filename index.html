@@ -19,8 +19,7 @@
     <script src="lib/chart-4.6.2.umd.min.js"></script>
     <script src="lib/hammer-2.0.8.min.js"></script>
     <script src="lib/chartjs-plugin-zoom-2.0.1.min.js"></script>
-    <!-- SheetJS for Excel XLSX Export -->
-    <script src="lib/xlsx-0.18.5.full.min.js"></script>
+    <!-- SheetJS for Excel XLSX Export: loaded only when an export needs it (1.48.1), see loadXlsx() -->
     
     <style>
         :root {
@@ -101,7 +100,7 @@
         .mb-ico svg { width: 12px; height: 12px; }
         .mb-ico.mb-ico-plain { color: var(--text-muted); }
         .mb-ico.mb-ico-plain svg { width: 15px; height: 15px; }
-        .mb-label { padding: 4px 12px 2px 58px; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+        .mb-label { padding: 4px 12px 2px 58px; font-size: 0.86em; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
         .mb-empty { padding: 3px 12px 5px 58px; font-size: 0.88em; color: var(--text-muted); font-style: italic; }
         .mb-item .mb-sub { color: var(--text-muted); font-size: 0.85em; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .ri-table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
@@ -125,7 +124,7 @@
         }
         @media print { .menu-bar { display: none !important; } }
         .control-group { display: flex; flex-direction: column; gap: 4px; justify-content: center; }
-        .control-group label { font-size: 0.65em; color: var(--text-muted); text-transform: uppercase; font-weight: 600; line-height: 1; white-space: nowrap; }
+        .control-group label { font-size: 0.72em; color: var(--text-muted); text-transform: uppercase; font-weight: 600; line-height: 1; white-space: nowrap; }
         
         .toggle-container { display: flex; background: var(--input-bg); border-radius: 4px; border: 1px solid var(--border-color); overflow: hidden; }
         .toggle-container input { display: none; }
@@ -395,8 +394,8 @@
         @media screen and (max-width: 768px) { .help-wrap { flex-direction: column; } .help-toc { width: auto; max-height: 26vh; border-right: 0; border-bottom: 1px solid var(--border-color); } .help-body { padding: 4px 14px 40vh; } .modal-content.help-modal { height: 90vh; max-height: 90vh; } }
         @media print { .help-q, #helpBtn, #helpModal { display: none !important; } }
         /* automatic fault summary: a card at the top right after a record is opened */
-        #faultSummary { position: fixed; top: calc(37px + var(--cp-h)); right: 16px; z-index: 950; width: 360px; max-width: calc(100vw - 32px); background: var(--surface-color); color: var(--text-main); border: 1px solid var(--border-color); border-left: 4px solid #dc2626; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); font-size: 0.86em; animation: fsIn 0.25s ease-out; }
-        #faultSummary.fs-none { border-left-color: #10b981; }
+        #faultSummary { position: fixed; top: calc(37px + var(--cp-h)); right: 16px; z-index: 950; width: 360px; max-width: calc(100vw - 32px); background: var(--surface-color); color: var(--text-main); border: 1px solid #dc2626; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); font-size: 0.86em; animation: fsIn 0.25s ease-out; }
+        #faultSummary.fs-none { border-color: #10b981; }
         @keyframes fsIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
         #faultSummary .fs-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 6px 12px; border-bottom: 1px solid var(--border-color); }
         #faultSummary .fs-head b { font-size: 1.05em; }
@@ -408,7 +407,7 @@
         #faultSummary .fs-note { padding: 2px 12px 6px; color: var(--text-muted); }
         #faultSummary .fs-btns { display: flex; gap: 8px; padding: 6px 12px 10px; }
         #faultSummary .fs-btns button { flex: 1; padding: 6px 8px; font-size: 0.95em; }
-        @media screen and (max-width: 768px) { #faultSummary { top: 8px; right: 8px; left: 8px; width: auto; max-width: none; } }
+        @media screen and (max-width: 768px) { #faultSummary { top: auto; bottom: calc(112px + env(safe-area-inset-bottom)); right: 8px; left: 8px; width: auto; max-width: none; max-height: 50vh; overflow-y: auto; } }
         @media print { #faultSummary { display: none !important; } }
         /* About: version, release date and credits at the bottom of the page */
         .about-footer { border-top: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-muted); font-size: 0.82em; padding: 10px 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; text-align: center; }
@@ -847,6 +846,19 @@
             .control-panel .header-left { flex: 1 1 100%; }
             .control-panel .header-center { flex: 0 1 auto; justify-content: flex-start; padding-left: 0; }
             .control-panel .header-right { flex: 1 1 auto; }
+        }
+        /* 1.48.1 (design audit): bigger tap areas on phones; desktop sizes unchanged */
+        @media screen and (max-width: 768px), screen and (hover: none) and (pointer: coarse) and (max-height: 500px) {
+            .color-picker { width: 28px; height: 28px; }
+            .help-q { width: 26px; height: 26px; }
+            .header-stats .cursor-time-input { padding-top: 5px; padding-bottom: 5px; }
+            .rec-tabs button { min-width: 30px; }
+        }
+        /* 1.48.1: people who ask their device for less motion get the fades without the sliding */
+        @media (prefers-reduced-motion: reduce) {
+            .mb-menu.open .mb-drop, #faultSummary { animation-name: fadeOnly; }
+            @keyframes fadeOnly { from { opacity: 0; } to { opacity: 1; } }
+            button { transition: background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s; }
         }
     </style>
 </head>
@@ -4339,6 +4351,14 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // ---- Automatic fault summary: a card at the top right after a record is opened (not on a refresh or tab
     // switch), from the Fault Analysis calculation with its current settings; Fault Analysis opens the details.
     // version and release date shown in the About footer (keep in step with CHANGELOG.md)
+    // 1.48.1: the Excel library (880 KB) is fetched the first time an export needs it, not on every page load.
+    // The service worker still keeps it for offline use.
+    let xlsxLoading = null;
+    function loadXlsx() {
+        if (typeof XLSX !== 'undefined') return Promise.resolve();
+        if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
+        return xlsxLoading;
+    }
     const APP_VERSION = '1.48.1', APP_RELEASE = '19 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     function hideFaultSummary() { const el = document.getElementById('faultSummary'); if (el) el.remove(); }
@@ -6165,7 +6185,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         btnLow.onclick = () => { currentSoeFilter = currentSoeFilter === 'LOW' ? 'ALL' : 'LOW'; updateSoeButtons(); renderSOETable(); };
 
         btnExport.onclick = () => {
-            if (typeof XLSX === 'undefined') { alert('Excel export library is still loading. Please try again in a moment.'); return; }
+            if (typeof XLSX === 'undefined') { loadXlsx().then(() => btnExport.click(), () => alert('The Excel export library could not be loaded. Check the connection and try again.')); return; }
             let ws_data = [["Event", "Absolute Timestamp", "Time to Trigger (ms)", "Relative Time (ms)", "Signal Name", "State"]];
             let count = 1;
             allEvents.forEach(ev => {

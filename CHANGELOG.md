@@ -10,6 +10,12 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 - Toolbar on screens narrower than about 1720 px (most laptops): it now uses two rows, settings on top and buttons with T1, T2, ΔT, Help and Theme below, instead of pushing T2, Help and Theme off the right edge. Wide screens and phones are unchanged.
 - Light theme: cursor times, C1 / C2 / C1−C2 column heads, SOE High / Low and cursor columns, blue section titles and grey labels use darker shades so the text is readable on white (light-theme contrast failures went from 449 to 42; the rest are channel colours, kept to match their traces). The chart lines keep their colours.
 - The toolbar setting names (Methodology, AFC Source, RMS Win, FFT Win, Ref Angle, Phase Seq, ROCOF Win) are linked to their boxes for screen readers.
+- Phones: bigger tap areas for the trace colour boxes, the ? help buttons, the T1 / T2 time boxes and the L / R tabs (desktop sizes unchanged).
+- Phones: the automatic Fault summary opens just above the bottom cursor bar instead of over the first chart.
+- The toolbar setting names and the File menu section names are a little larger (11.5 px instead of 10.4 px).
+- Faster first load: the Excel library (880 KB) is fetched only the first time an SOE Excel export is made, not on every page load. It is still kept for offline use.
+- Fault summary card: a thin full border in the state colour instead of the thick stripe down its left side.
+- Devices set to reduce motion: menus and the Fault summary fade in without sliding.
 
 ## [1.48.0] - 2026-12-19
 
