@@ -2,6 +2,19 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.48.0] - 2026-12-19
+
+### Added
+- Example records: the simulated local / remote travelling-wave records (sheet SN 53.4) are in the repository folder `examples/travelling-wave` with their README and generator; the Travelling Wave help links to it.
+- Chart of a channel taken from another record (Parallel Line Effect, From another record…): a **Δt ms** box for a manual time correction (+ moves it later), applied again whenever it is changed; Fault Analysis follows it (sheet SN 29.29c).
+
+### Changed
+- From another record…: the new channel is named INp by default; the dialog no longer has the extra offset field (it moved to the chart) or the text below the name; the line-up message says that the fault current inceptions are lined up, and that the triggers are used only when an inception is not found (sheet SN 29.29a, b, d). The other record's own samples are kept, so the offset can be changed later; a channel added by 1.47.0 keeps working and its Δt moves its stored samples.
+- Load Configuration: a JSON that is not loaded now shows the reason in the app's own warning pop-up (file name, reason, OK) instead of a browser alert (sheet SN 56.8).
+
+### Removed
+- Fault Analysis location method Impedance magnitude (|Z loop| / |Z1|) (sheet SN 29.25). A saved setting that used it falls back to Reactance.
+
 ## [1.47.1] - 2026-12-18
 
 ### Changed
