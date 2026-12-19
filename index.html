@@ -19,23 +19,25 @@
     <script src="lib/chart-4.6.2.umd.min.js"></script>
     <script src="lib/hammer-2.0.8.min.js"></script>
     <script src="lib/chartjs-plugin-zoom-2.0.1.min.js"></script>
-    <!-- SheetJS for Excel XLSX Export -->
-    <script src="lib/xlsx-0.18.5.full.min.js"></script>
+    <!-- SheetJS for Excel XLSX Export: loaded only when an export needs it (1.48.1), see loadXlsx() -->
     
     <style>
         :root {
             color-scheme: dark;
             --bg-color: #0f172a; --surface-color: #1e293b; --primary-color: #0ea5e9;
-            --text-main: #f8fafc; --text-muted: #94a3b8; --border-color: #334155;
+            --text-main: #f8fafc; --text-muted: #a3b1c4; --border-color: #334155;
             --table-bg: #0f172a; --table-th: #1e293b; --table-td: #0f172a;
             --input-bg: #334155; --grid-color: #334155;
+            /* text versions of the cursor and accent colours: lines and swatches keep the bright colours, text uses these so it stays readable (1.48.1) */
+            --primary-text: #0ea5e9; --primary-fill: #0b7caf; --c1-txt: #f472b6; --c2-txt: #22d3ee; --dt-txt: #eab308; --hi-txt: #f87171; --lo-txt: #10b981; --cp-h: 75px;
         }
         body.light-theme {
             color-scheme: light;
             --bg-color: #f1f5f9; --surface-color: #ffffff; --primary-color: #0ea5e9;
-            --text-main: #0f172a; --text-muted: #64748b; --border-color: #cbd5e1;
+            --text-main: #0f172a; --text-muted: #475569; --border-color: #cbd5e1;
             --table-bg: #f8fafc; --table-th: #e2e8f0; --table-td: #f8fafc;
             --input-bg: #ffffff; --grid-color: #e2e8f0;
+            --primary-text: #0369a1; --c1-txt: #be185d; --c2-txt: #0e7490; --dt-txt: #a16207; --hi-txt: #b91c1c; --lo-txt: #047857;
         }
         
         body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 0; transition: background-color 0.3s, color 0.3s; min-height: 100vh; display: flex; flex-direction: column; }
@@ -43,7 +45,7 @@
         .control-panel {
             background-color: var(--surface-color); padding: 0 10px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
             border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; 
-            position: sticky; top: 0; z-index: 100; height: 75px; box-sizing: border-box; flex-shrink: 0;
+            position: sticky; top: 0; z-index: 100; height: var(--cp-h); box-sizing: border-box; flex-shrink: 0;
             transition: background-color 0.3s, border-color 0.3s; overflow-x: auto;
         }
         
@@ -67,7 +69,7 @@
         .mb-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: transparent !important; color: var(--text-main) !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 6px 14px 6px 10px !important; font-size: 1em; transform: none !important; cursor: pointer; white-space: nowrap; }
         .mb-item:hover:not(:disabled) { background: var(--input-bg) !important; }
         .mb-item:disabled { opacity: 0.4; cursor: default; }
-        .mb-item .mb-chk { width: 14px; text-align: center; color: var(--primary-color); font-weight: 700; flex: none; }
+        .mb-item .mb-chk { width: 14px; text-align: center; color: var(--primary-text); font-weight: 700; flex: none; }
         .mb-item em { margin-left: auto; padding-left: 18px; font-style: normal; color: var(--text-muted); font-size: 0.9em; }
         .mb-sep { height: 1px; background: var(--border-color); margin: 4px 0; }
         .rocof-win { height: 28px; padding: 2px 4px; font-size: 0.8em; max-width: 90px; }
@@ -98,7 +100,7 @@
         .mb-ico svg { width: 12px; height: 12px; }
         .mb-ico.mb-ico-plain { color: var(--text-muted); }
         .mb-ico.mb-ico-plain svg { width: 15px; height: 15px; }
-        .mb-label { padding: 4px 12px 2px 58px; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+        .mb-label { padding: 4px 12px 2px 58px; font-size: 0.86em; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
         .mb-empty { padding: 3px 12px 5px 58px; font-size: 0.88em; color: var(--text-muted); font-style: italic; }
         .mb-item .mb-sub { color: var(--text-muted); font-size: 0.85em; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .ri-table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
@@ -122,12 +124,12 @@
         }
         @media print { .menu-bar { display: none !important; } }
         .control-group { display: flex; flex-direction: column; gap: 4px; justify-content: center; }
-        .control-group label { font-size: 0.65em; color: var(--text-muted); text-transform: uppercase; font-weight: 600; line-height: 1; white-space: nowrap; }
+        .control-group label { font-size: 0.72em; color: var(--text-muted); text-transform: uppercase; font-weight: 600; line-height: 1; white-space: nowrap; }
         
         .toggle-container { display: flex; background: var(--input-bg); border-radius: 4px; border: 1px solid var(--border-color); overflow: hidden; }
         .toggle-container input { display: none; }
         .toggle-container label { padding: 6px 10px; font-size: 0.85em; font-weight: bold; color: var(--text-muted); cursor: pointer; transition: 0.2s; line-height: 1; margin: 0; white-space: nowrap;}
-        .toggle-container input:checked + label { background: var(--primary-color); color: #fff; }
+        .toggle-container input:checked + label { background: var(--primary-fill); color: #fff; }
         .toggle-container.disabled { opacity: 0.5; pointer-events: none; }
         
         select, input[type="text"], input[type="number"] { 
@@ -145,13 +147,13 @@
         button:active { transform: translateY(0); box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
         
         .btn-default { background-color: #475569; color: #fff; }
-        .btn-action { background-color: #0ea5e9; color: #fff; }
-        .btn-math { background-color: #f59e0b; color: #fff; }
-        .btn-seq { background-color: #ec4899; color: #fff; }
-        .btn-view { background-color: #10b981; color: #fff; }
-        .btn-export { background-color: #6366f1; color: #fff; }
-        .btn-danger { background-color: #ef4444; color: #fff; }
-        .btn-config { background-color: #8b5cf6; color: #fff; }
+        .btn-action { background-color: var(--primary-fill); color: #fff; }
+        .btn-math { background-color: #b45309; color: #fff; }
+        .btn-seq { background-color: #dd1779; color: #fff; }
+        .btn-view { background-color: #0c855d; color: #fff; }
+        .btn-export { background-color: #5b5ef0; color: #fff; }
+        .btn-danger { background-color: #dc2626; color: #fff; }
+        .btn-config { background-color: #8452f5; color: #fff; }
         .btn-fault { background-color: #dc2626; color: #fff; }
         .btn-small { padding: 4px 8px; font-size: 0.75em; border-radius: 4px; }
         
@@ -161,13 +163,13 @@
         .theme-btn:hover { background-color: var(--input-bg) !important; }
         
         .header-stats { display: flex; gap: 10px; align-items: center; font-family: monospace; font-size: 1em; }
-        .t1-display { color: #ec4899; font-weight: bold; }
+        .t1-display { color: var(--c1-txt); font-weight: bold; }
         /* T1 / T2 time fields: a box like the ΔT box, in the cursor's colour */
         .header-stats .cursor-time-input { font: inherit; color: inherit; background: var(--table-bg); border: 1px solid currentColor; border-radius: 4px; width: 8ch; min-width: 0; max-width: none; padding: 3px 6px; text-align: right; outline: none; box-sizing: content-box; cursor: text; }
         .header-stats .cursor-time-input:hover { border-color: var(--text-main); }
         .header-stats .cursor-time-input:focus { box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.35); }
-        .t2-display { color: #06b6d4; font-weight: bold; }
-        .delta-display { color: #eab308; font-weight: bold; padding: 4px 8px; background: var(--table-bg); border-radius: 4px; border: 1px solid var(--border-color); }
+        .t2-display { color: var(--c2-txt); font-weight: bold; }
+        .delta-display { color: var(--dt-txt); font-weight: bold; padding: 4px 8px; background: var(--table-bg); border-radius: 4px; border: 1px solid var(--border-color); }
 
         .main-container { position: relative; flex-grow: 1; display: flex; flex-direction: column; }
         .drop-overlay { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); border: 3px dashed var(--border-color); border-radius: 12px; padding: 50px 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); cursor: pointer; transition: all 0.2s; z-index: 10; background-color: var(--bg-color); }
@@ -226,7 +228,7 @@
 
         /* Value tables beside analog/complex charts: compact rows, striped like the other tables, theme-aware colours */
         :root { --c1-head: #f87171; --c2-head: #60a5fa; --c1c-head: #f472b6; --c2c-head: #22d3ee; --c12-head: #eab308; }
-        body.light-theme { --c1-head: #dc2626; --c2-head: #2563eb; --c1c-head: #db2777; --c2c-head: #0891b2; --c12-head: #a16207; }
+        body.light-theme { --c1-head: #b91c1c; --c2-head: #1d4ed8; --c1c-head: #be185d; --c2c-head: #0e7490; --c12-head: #854d0e; }
         .stats-table.analog-stats { font-size: 0.75em; }
         .stats-table.analog-stats th, .stats-table.analog-stats td { padding: 2px 6px; line-height: 1.3; }
         .stats-table.analog-stats th:first-child, .stats-table.analog-stats td:first-child { width: 24%; }
@@ -282,7 +284,7 @@
         .vis-item label { cursor: pointer; flex: 1; }
         .section-header { display: flex; justify-content: space-between; align-items: center; margin: 15px 0 5px 0; }
         
-        .alert-warning { background-color: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px; color: var(--text-main); margin-bottom: 15px; border-radius: 0 4px 4px 0; }
+        .alert-warning { background-color: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.55); padding: 12px; color: var(--text-main); margin-bottom: 15px; border-radius: 6px; }
         .alert-warning ul { margin: 5px 0 0 20px; padding: 0; font-size: 0.9em; color: var(--text-muted); }
 
         /* Print to PDF Override Styles & Professional Cover Page */
@@ -297,7 +299,7 @@
         .print-dig-pages { display: none; }
         /* chart order grip */
         .order-grip { cursor: grab; color: var(--text-muted); font-size: 18px; line-height: 1; padding: 4px 6px 4px 0; margin-right: 4px; user-select: none; touch-action: none; flex-shrink: 0; }
-        .order-grip:hover { color: var(--primary-color); }
+        .order-grip:hover { color: var(--primary-text); }
         .order-dragging { opacity: 0.6; outline: 2px dashed var(--primary-color); }
         body.order-drag-active, body.order-drag-active * { cursor: grabbing !important; user-select: none; }
         @media print { .order-grip { display: none !important; } }
@@ -305,22 +307,22 @@
         .pv-body { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
         .pv-pick { font-size: 0.85em; color: var(--text-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0 2px; }
         .pv-chip { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 14px; padding: 3px 12px; font-size: 0.95em; font-weight: 600; box-shadow: none; }
-        .pv-chip.on { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        .pv-chip.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
         @media print { .pv-pick { display: none !important; } }
         .section-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
         .section-toggle { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); box-shadow: none; padding: 4px 14px; font-size: 0.85em; }
-        .section-toggle:hover { border-color: var(--primary-color); color: var(--primary-color); }
+        .section-toggle:hover { border-color: var(--primary-color); color: var(--primary-text); }
         .analysis-section.section-collapsed > :not(.chart-header) { display: none !important; }
         .section-tools label.pv-pick { display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 4px; white-space: nowrap; margin: 0; }
         .zv-plot { position: relative; width: 100%; height: 420px; margin-top: 4px; }
         .zv-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-        .zv-tbtn { font-size: 0.85em; } .pv-chip.zv-tbtn.on { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        .zv-tbtn { font-size: 0.85em; } .pv-chip.zv-tbtn.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
         .zv-plot .zv-resizer { bottom: -6px; } .pv-card:hover .zv-resizer { background-color: rgba(14, 165, 233, 0.1); } .zv-resizer { touch-action: none; }
         .zv-table-wrap { margin-top: 12px; overflow-x: auto; display: flex; flex-direction: column; align-items: center; }
         .zv-table-wrap[style*="display: none"] { display: none; }
         /* Analysis area: the shared Time Line stays pinned under the toolbar while Phasor, Harmonic and Impedance scroll past, up to the digital chart */
         .analysis-zone { display: flex; flex-direction: column; gap: 15px; }
-        #row-TimeLine { position: sticky; top: 103px; z-index: 60; flex-direction: column; gap: 4px; box-shadow: 0 4px 8px -2px rgba(0,0,0,0.25); }
+        #row-TimeLine { position: sticky; top: calc(28px + var(--cp-h)); z-index: 60; flex-direction: column; gap: 4px; box-shadow: 0 4px 8px -2px rgba(0,0,0,0.25); }
         #row-TimeLine .chart-header { margin-bottom: 0; }
         #row-TimeLine .tl-tools { display: flex; align-items: center; gap: 8px; min-width: 0; justify-content: flex-end; flex: 1 1 auto; }
         #row-TimeLine.tl-hidden > .pv-timeline { display: none; }
@@ -349,9 +351,9 @@
         .hv-info { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
         .hv-thd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 0.8em; color: var(--text-main); font-family: monospace, monospace; }
         .hv-thd-lbl { font-family: inherit; font-weight: bold; color: var(--text-muted); }
-        .c1-txt { color: #ec4899; font-weight: bold; } .c2-txt { color: #06b6d4; font-weight: bold; }
+        .c1-txt { color: var(--c1-txt); font-weight: bold; } .c2-txt { color: var(--c2-txt); font-weight: bold; }
         .hv-cur { margin: 0; gap: 4px; }
-        .pv-chip.hv-c1.on { background: #ec4899; border-color: #ec4899; color: #fff; } .pv-chip.hv-c2.on { background: #06b6d4; border-color: #06b6d4; color: #fff; }
+        .pv-chip.hv-c1.on { background: #dd1779; border-color: #dd1779; color: #fff; } .pv-chip.hv-c2.on { background: #047f94; border-color: #047f94; color: #fff; }
         .hv-wrap > .hv-bars { flex: 1 1 100%; }
         .hv-wrap:not(.zv-wrap) { position: relative; }
         .pv-card > .hv-table-wrap { display: none; max-width: 100%; max-height: none; overflow-x: auto; margin-top: 14px; }
@@ -362,7 +364,7 @@
         .hv-title-btns > button { height: 30px; box-sizing: border-box; margin: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85em; }
         .section-toggle.section-toggle-icon { padding: 4px 8px; display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
         .hv-bars .hv-resizer { bottom: -6px; } .pv-card:hover .hv-resizer { background-color: rgba(14, 165, 233, 0.1); }
-        .pv-chip.hv-tbtn.on { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        .pv-chip.hv-tbtn.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
         .modal-content.fa-modal { max-width: 980px; width: 95%; }
         /* Help: the user guide pop-up (table of contents on the left) and the small ? beside each panel title */
         #helpModal { z-index: 1100; }
@@ -373,27 +375,27 @@
         .help-toc a { display: block; padding: 5px 14px; color: var(--text-main); text-decoration: none; cursor: pointer; border-left: 3px solid transparent; }
         .help-toc a.sub { padding-left: 28px; color: var(--text-muted); }
         .help-toc a:hover { background: var(--input-bg); }
-        .help-toc a.active { border-left-color: var(--primary-color); color: var(--primary-color); background: rgba(14,165,233,0.1); }
+        .help-toc a.active { border-left-color: var(--primary-color); color: var(--primary-text); background: rgba(14,165,233,0.1); }
         .help-body { flex: 1 1 auto; overflow-y: auto; padding: 4px 24px 40vh; line-height: 1.55; font-size: 0.92em; color: var(--text-main); }
-        .help-body h2 { color: var(--primary-color); margin: 22px 0 8px; font-size: 1.3em; border-bottom: 1px solid var(--border-color); padding-bottom: 4px; }
+        .help-body h2 { color: var(--primary-text); margin: 22px 0 8px; font-size: 1.3em; border-bottom: 1px solid var(--border-color); padding-bottom: 4px; }
         .help-body h3 { margin: 18px 0 6px; font-size: 1.08em; }
         .help-body dt { font-weight: 600; margin-top: 8px; }
         .help-body dd { margin: 2px 0 0 18px; }
         .help-body ul { padding-left: 20px; }
         .help-body li { margin: 3px 0; }
-        .help-body a[data-go] { color: var(--primary-color); cursor: pointer; text-decoration: underline; }
+        .help-body a[data-go] { color: var(--primary-text); cursor: pointer; text-decoration: underline; }
         .help-body code { background: var(--input-bg); padding: 0 4px; border-radius: 3px; }
         .help-f { display: block; font-family: Consolas, 'Courier New', monospace; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 4px; padding: 8px 12px; margin: 8px 0; white-space: pre-wrap; font-size: 0.95em; }
         .help-body section.help-flash { animation: helpFlash 1.2s ease-out; }
         @keyframes helpFlash { from { background: rgba(14,165,233,0.18); } to { background: transparent; } }
         .help-q, .help-q-demo { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border-color); color: var(--text-muted); background: transparent; font-size: 12px; font-weight: 700; line-height: 1; padding: 0; margin-left: 8px; vertical-align: middle; cursor: pointer; flex: none; box-shadow: none; font-family: inherit; }
-        .help-q:hover { color: var(--primary-color); border-color: var(--primary-color); }
+        .help-q:hover { color: var(--primary-text); border-color: var(--primary-color); }
         #helpBtn { font-weight: 700; font-size: 16px; }
         @media screen and (max-width: 768px) { .help-wrap { flex-direction: column; } .help-toc { width: auto; max-height: 26vh; border-right: 0; border-bottom: 1px solid var(--border-color); } .help-body { padding: 4px 14px 40vh; } .modal-content.help-modal { height: 90vh; max-height: 90vh; } }
         @media print { .help-q, #helpBtn, #helpModal { display: none !important; } }
         /* automatic fault summary: a card at the top right after a record is opened */
-        #faultSummary { position: fixed; top: 112px; right: 16px; z-index: 950; width: 360px; max-width: calc(100vw - 32px); background: var(--surface-color); color: var(--text-main); border: 1px solid var(--border-color); border-left: 4px solid #dc2626; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); font-size: 0.86em; animation: fsIn 0.25s ease-out; }
-        #faultSummary.fs-none { border-left-color: #10b981; }
+        #faultSummary { position: fixed; top: calc(37px + var(--cp-h)); right: 16px; z-index: 950; width: 360px; max-width: calc(100vw - 32px); background: var(--surface-color); color: var(--text-main); border: 1px solid #dc2626; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); font-size: 0.86em; animation: fsIn 0.25s ease-out; }
+        #faultSummary.fs-none { border-color: #10b981; }
         @keyframes fsIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
         #faultSummary .fs-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 6px 12px; border-bottom: 1px solid var(--border-color); }
         #faultSummary .fs-head b { font-size: 1.05em; }
@@ -405,7 +407,7 @@
         #faultSummary .fs-note { padding: 2px 12px 6px; color: var(--text-muted); }
         #faultSummary .fs-btns { display: flex; gap: 8px; padding: 6px 12px 10px; }
         #faultSummary .fs-btns button { flex: 1; padding: 6px 8px; font-size: 0.95em; }
-        @media screen and (max-width: 768px) { #faultSummary { top: 8px; right: 8px; left: 8px; width: auto; max-width: none; } }
+        @media screen and (max-width: 768px) { #faultSummary { top: auto; bottom: calc(112px + env(safe-area-inset-bottom)); right: 8px; left: 8px; width: auto; max-width: none; max-height: 50vh; overflow-y: auto; } }
         @media print { #faultSummary { display: none !important; } }
         /* About: version, release date and credits at the bottom of the page */
         .about-footer { border-top: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-muted); font-size: 0.82em; padding: 10px 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; text-align: center; }
@@ -416,7 +418,7 @@
         .fa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .fa-box { border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px; background: var(--table-bg); }
         .fa-box.fa-wide { grid-column: 1 / -1; }
-        .fa-box h4 { margin: 0 0 8px; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary-color); display: flex; justify-content: flex-start; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .fa-box h4 { margin: 0 0 8px; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary-text); display: flex; justify-content: flex-start; align-items: center; gap: 10px; flex-wrap: wrap; }
         .fa-box h4 .fa-units { margin-left: auto; }
         .pv-chip.chip-icon { display: inline-flex; align-items: center; justify-content: center; padding: 3px 7px; line-height: 0; }
         .pv-chip.chip-icon svg { width: 15px; height: 15px; }
@@ -432,19 +434,19 @@
         .fa-prow b { color: var(--text-muted); font-weight: 600; } .fa-note-row input { grid-column: 2 / span 3; max-width: 520px; }
         .fa-par { display: grid; grid-template-columns: 46px 1fr 44px; align-items: center; gap: 6px; font-size: 0.85em; color: var(--text-muted); max-width: 260px; }
         .fa-par input { width: 100%; min-width: 0; box-sizing: border-box; padding: 5px 6px; font-family: monospace, monospace; }
-        .fa-sub { margin: 14px 0 6px; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary-color); }
+        .fa-sub { margin: 14px 0 6px; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary-text); }
         .fa-two-pick { max-width: 560px; margin-bottom: 6px; }
         .stats-table.fa-two { width: auto; table-layout: auto; } .stats-table.fa-two th, .stats-table.fa-two td { width: auto; }
         .fa-row.fa-off { opacity: 0.45; }
         .fa-units .section-toggle-icon { padding: 3px 6px; }
         .rec-tabs { display: flex; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
         .rec-tabs button { border-radius: 0; box-shadow: none; padding: 6px 11px; background: var(--input-bg); color: var(--text-muted); transform: none; font-weight: bold; font-size: 0.85em; margin: 0; }
-        .rec-tabs button.active { background: var(--primary-color); color: #fff; }
+        .rec-tabs button.active { background: var(--primary-fill); color: #fff; }
         .rec-tabs button.empty:not(.active) { opacity: 0.55; }
         .rec-tabs #recSyncBtn:disabled { opacity: 0.4; cursor: not-allowed; }
         .rec-tabs #recSyncBtn.sync-auto { background: #10b981; color: #fff; }
-        .rec-tabs #recSyncBtn.sync-manual { background: #f59e0b; color: #fff; }
-        #appToast { position: fixed; top: 112px; left: 50%; transform: translateX(-50%); z-index: 960; background: var(--surface-color); color: var(--text-main); border: 1px solid var(--border-color); border-left: 4px solid var(--primary-color); border-radius: 8px; padding: 8px 14px; font-size: 0.85em; box-shadow: 0 8px 24px rgba(0,0,0,0.4); cursor: pointer; max-width: 90vw; transition: opacity 0.4s; animation: fsIn 0.25s ease-out; }
+        .rec-tabs #recSyncBtn.sync-manual { background: #b45309; color: #fff; }
+        #appToast { position: fixed; top: calc(37px + var(--cp-h)); left: 50%; transform: translateX(-50%); z-index: 960; background: var(--surface-color); color: var(--text-main); border: 1px solid var(--border-color); border-left: 4px solid var(--primary-color); border-radius: 8px; padding: 8px 14px; font-size: 0.85em; box-shadow: 0 8px 24px rgba(0,0,0,0.4); cursor: pointer; max-width: 90vw; transition: opacity 0.4s; animation: fsIn 0.25s ease-out; }
         #appToast span { color: var(--text-muted); }
         #appToast.toast-auto { border-left-color: #10b981; } #appToast.toast-manual { border-left-color: #f59e0b; }
         #appToast.toast-out { opacity: 0; }
@@ -512,7 +514,7 @@
         .pv-card:hover .pv-resizer { background-color: rgba(14, 165, 233, 0.1); }
         .pv-col { display: flex; flex-direction: column; align-items: center; width: 340px; }
         .pv-lbl { font-size: 0.75em; font-weight: bold; }
-        .pv-lbl.c1 { color: #ec4899; } .pv-lbl.c2 { color: #06b6d4; } .pv-lbl.c12 { color: var(--c12-head); }
+        .pv-lbl.c1 { color: var(--c1-txt); } .pv-lbl.c2 { color: var(--c2-txt); } .pv-lbl.c12 { color: var(--c12-head); }
         .pv-pair { flex-wrap: wrap; row-gap: 10px; }
         @media print { .pv-pair { gap: 10px !important; flex-wrap: nowrap !important; } .pv-col { width: 32% !important; min-width: 0 !important; } .pv-canvas { max-width: 100% !important; height: auto !important; } .pv-legend { font-size: 7pt !important; white-space: normal !important; } }
         .pv-canvas { display: block; }
@@ -699,7 +701,7 @@
         /* multi-line value read-out: time on top, then one line per signal; the nearest signal is highlighted */
         .hover-readout.hover-values { padding: 4px 6px; }
         .hover-values .hv-time { color: var(--text-main); font-size: 13px; font-weight: bold; padding: 1px 4px 4px; margin-bottom: 3px; border-bottom: 1px solid var(--border-color); }
-        .hover-values .hv-time-lbl { color: var(--primary-color); margin-right: 6px; }
+        .hover-values .hv-time-lbl { color: var(--primary-text); margin-right: 6px; }
         .hover-values .hv-row { display: grid; grid-template-columns: 10px auto auto; column-gap: 8px; align-items: center; padding: 1px 4px; border-radius: 3px; opacity: 0.8; }
         .hover-values .hv-row.hv-near { opacity: 1; font-weight: bold; background: rgba(128, 128, 128, 0.22); }
         .hover-values .hv-sw { width: 10px; height: 10px; border-radius: 2px; }
@@ -769,7 +771,7 @@
             .delta-display { padding: 2px 6px; }
             .tap-cursor-toggle { gap: 0; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
             .tap-cursor-toggle button { border-radius: 0; box-shadow: none; padding: 8px 12px; background: var(--input-bg); color: var(--text-muted); transform: none; font-size: 0.85em; }
-            .tap-cursor-toggle button.active[data-cursor="1"] { background: #ec4899; color: #fff; }
+            .tap-cursor-toggle button.active[data-cursor="1"] { background: #dd1779; color: #fff; }
             .tap-cursor-toggle button.active[data-cursor="2"] { background: #06b6d4; color: #fff; }
             /* 1.47.1 (Nahid): Scale P / S sits in the bottom bar on phones, not in the folded settings */
             .header-left .control-group:has(#viewModeToggle) { display: none; }
@@ -778,7 +780,7 @@
             body { padding-bottom: 104px; }
             .ps-toggle { gap: 0; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
             .ps-toggle button { border-radius: 0; box-shadow: none; padding: 8px 10px; background: var(--input-bg); color: var(--text-muted); transform: none; font-size: 0.85em; font-weight: bold; margin: 0; }
-            .ps-toggle button.active { background: var(--primary-color); color: #fff; }
+            .ps-toggle button.active { background: var(--primary-fill); color: #fff; }
 
             /* Upload box fits the screen */
             .drop-overlay { width: calc(100% - 32px); box-sizing: border-box; padding: 36px 16px; text-align: center; }
@@ -830,6 +832,35 @@
                 .mb-drop { max-height: 75dvh; }
                 .modal-content { max-height: 85dvh; }
             }
+        }
+        /* 1.48.1 (design audit): a visible ring shows where the keyboard is. Mouse clicks on buttons don't show it. */
+        :root :focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+        :root .mb-top:focus-visible, :root .mb-item:focus-visible { outline-offset: -2px; }
+        :root select:focus-visible, :root input:focus-visible { outline-offset: 1px; }
+        .modal-content:focus, .modal-content:focus-visible, .canvas-container:focus-visible { outline: none; }
+        /* 1.48.1: desktop screens narrower than the full toolbar (about 1720px) get it on two rows instead of hiding
+           T1, T2, Help and Theme off the right edge: settings on top, buttons and cursor times below. */
+        @media screen and (min-width: 769px) and (max-width: 1719px) and (hover: hover), screen and (min-width: 769px) and (max-width: 1719px) and (pointer: fine), screen and (min-width: 769px) and (max-width: 1719px) and (min-height: 501px) {
+            :root { --cp-h: 104px; }
+            .control-panel { flex-wrap: wrap; align-content: center; align-items: center; row-gap: 6px; padding-top: 4px; padding-bottom: 4px; }
+            .control-panel .header-left { flex: 1 1 100%; }
+            .control-panel .header-center { flex: 0 1 auto; justify-content: flex-start; padding-left: 0; }
+            .control-panel .header-right { flex: 1 1 auto; }
+        }
+        /* 1.48.1 (design audit): bigger tap areas on phones; desktop sizes unchanged */
+        @media screen and (max-width: 768px), screen and (hover: none) and (pointer: coarse) and (max-height: 500px) {
+            .color-picker { width: 28px; height: 28px; }
+            .help-q { width: 26px; height: 26px; }
+            .header-stats .cursor-time-input { padding-top: 5px; padding-bottom: 5px; }
+            .rec-tabs button { min-width: 30px; }
+            .pv-chip { min-height: 30px; } .zv-fit { min-height: 28px; }
+            .modal-header .close-btn, #faultSummary .fs-head .close-btn { min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+        }
+        /* 1.48.1: people who ask their device for less motion get the fades without the sliding */
+        @media (prefers-reduced-motion: reduce) {
+            .mb-menu.open .mb-drop, #faultSummary { animation-name: fadeOnly; }
+            @keyframes fadeOnly { from { opacity: 0; } to { opacity: 1; } }
+            button { transition: background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s; }
         }
     </style>
 </head>
@@ -948,13 +979,13 @@
                 <label for="smS" title="Secondary Values">S</label>
             </div>
         </div>
-        <div class="control-group"><label>Methodology</label><select id="calcMethodSelect" onchange="processDataAndRender(true)"><option value="causal" selected>Relay (Causal)</option><option value="centered">Centered</option></select></div>
-        <div class="control-group"><label>AFC Source</label><select id="afcSourceSelect" onchange="processDataAndRender(true)"><option value="-1">Fixed (Nominal)</option></select></div>
-        <div class="control-group" id="rocofGroup" style="display:none"><label>ROCOF Win</label><select id="rocofWindowSelect" onchange="processDataAndRender(true)" title="ROCOF window in power cycles: df/dt over this many cycles"><option value="1">1 Cyc</option><option value="2">2 Cyc</option><option value="3">3 Cyc</option><option value="5" selected>5 Cyc</option><option value="10">10 Cyc</option><option value="20">20 Cyc</option><option value="50">50 Cyc</option></select></div>
-        <div class="control-group"><label>RMS Win</label><select id="rmsWindowSelect" onchange="updateCursors()"><option value="1" selected>1 Cyc</option><option value="2">2 Cyc</option><option value="5">5 Cyc</option></select></div>
-        <div class="control-group"><label>FFT Win</label><select id="fftWindowSelect" onchange="processDataAndRender(true)"><option value="1" selected>1 Cyc</option><option value="2">2 Cyc</option><option value="5">5 Cyc</option></select></div>
-        <div class="control-group"><label>Ref Angle</label><select id="refAngleSelect" onchange="updateCursors()"><option value="-1">Abs (0°)</option></select></div>
-        <div class="control-group"><label>Phase Seq</label><select id="phaseSeqSelect" onchange="processDataAndRender(true)" title="Phase sequence (rotation) of the system: ABC (default) or ACB. Sequence components, fault type, RMD and the negative-sequence methods follow it"><option value="ABC" selected>ABC</option><option value="ACB">ACB</option></select></div>
+        <div class="control-group"><label for="calcMethodSelect">Methodology</label><select id="calcMethodSelect" onchange="processDataAndRender(true)"><option value="causal" selected>Relay (Causal)</option><option value="centered">Centered</option></select></div>
+        <div class="control-group"><label for="afcSourceSelect">AFC Source</label><select id="afcSourceSelect" onchange="processDataAndRender(true)"><option value="-1">Fixed (Nominal)</option></select></div>
+        <div class="control-group" id="rocofGroup" style="display:none"><label for="rocofWindowSelect">ROCOF Win</label><select id="rocofWindowSelect" onchange="processDataAndRender(true)" title="ROCOF window in power cycles: df/dt over this many cycles"><option value="1">1 Cyc</option><option value="2">2 Cyc</option><option value="3">3 Cyc</option><option value="5" selected>5 Cyc</option><option value="10">10 Cyc</option><option value="20">20 Cyc</option><option value="50">50 Cyc</option></select></div>
+        <div class="control-group"><label for="rmsWindowSelect">RMS Win</label><select id="rmsWindowSelect" onchange="updateCursors()"><option value="1" selected>1 Cyc</option><option value="2">2 Cyc</option><option value="5">5 Cyc</option></select></div>
+        <div class="control-group"><label for="fftWindowSelect">FFT Win</label><select id="fftWindowSelect" onchange="processDataAndRender(true)"><option value="1" selected>1 Cyc</option><option value="2">2 Cyc</option><option value="5">5 Cyc</option></select></div>
+        <div class="control-group"><label for="refAngleSelect">Ref Angle</label><select id="refAngleSelect" onchange="updateCursors()"><option value="-1">Abs (0°)</option></select></div>
+        <div class="control-group"><label for="phaseSeqSelect">Phase Seq</label><select id="phaseSeqSelect" onchange="processDataAndRender(true)" title="Phase sequence (rotation) of the system: ABC (default) or ACB. Sequence components, fault type, RMD and the negative-sequence methods follow it"><option value="ABC" selected>ABC</option><option value="ACB">ACB</option></select></div>
     </div>
     
     <div class="header-center">
@@ -983,8 +1014,8 @@
             <button type="button" data-cursor="1" class="active">C1</button><button type="button" data-cursor="2">C2</button>
         </div>
         <div class="header-stats">
-            <div class="t1-display" id="headerTime1">T1: <input type="text" inputmode="decimal" class="cursor-time-input" id="t1Input" value="--" title="Type a time for cursor C1 and press Enter" autocomplete="off" spellcheck="false"> <span class="cursor-time-unit">--</span></div>
-            <div class="t2-display" id="headerTime2">T2: <input type="text" inputmode="decimal" class="cursor-time-input" id="t2Input" value="--" title="Type a time for cursor C2 and press Enter" autocomplete="off" spellcheck="false"> <span class="cursor-time-unit">--</span></div>
+            <div class="t1-display" id="headerTime1">T1: <input type="text" inputmode="decimal" class="cursor-time-input" id="t1Input" aria-label="Cursor C1 time" value="--" title="Type a time for cursor C1 and press Enter" autocomplete="off" spellcheck="false"> <span class="cursor-time-unit">--</span></div>
+            <div class="t2-display" id="headerTime2">T2: <input type="text" inputmode="decimal" class="cursor-time-input" id="t2Input" aria-label="Cursor C2 time" value="--" title="Type a time for cursor C2 and press Enter" autocomplete="off" spellcheck="false"> <span class="cursor-time-unit">--</span></div>
             <div class="delta-display" id="headerDeltaTime">&Delta;T: --</div>
         </div>
         <button id="helpBtn" class="theme-btn" type="button" title="Help and user guide">?</button>
@@ -995,7 +1026,7 @@
     </div>
 </div>
 
-<div class="main-container">
+<div class="main-container" role="main">
     <div class="drop-overlay" id="dropOverlay" title="Click to browse files">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
         <h2 style="margin: 0 0 10px 0;">Drop Files Here</h2>
@@ -1015,7 +1046,7 @@
 <div class="modal" id="configWarningModal" style="z-index: 1200;">
     <div class="modal-content" style="max-width: 520px;">
         <div class="modal-header">
-            <h3 style="margin: 0; color: #ef4444; display:flex; align-items:center; gap:8px;">
+            <h3 style="margin: 0; color: var(--hi-txt); display:flex; align-items:center; gap:8px;">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                 <span>Configuration not loaded</span>
             </h3>
@@ -1034,7 +1065,7 @@
 <div class="modal" id="fileWarningModal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3 style="margin: 0; color: #ef4444; display:flex; align-items:center; gap:8px;">
+            <h3 style="margin: 0; color: var(--hi-txt); display:flex; align-items:center; gap:8px;">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                 <span id="fileWarningTitle">Missing Companion File</span>
             </h3>
@@ -3997,6 +4028,51 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
         const x = m.querySelector('.close-btn'); if (x) x.click(); else m.style.display = 'none';
     });
 
+    // 1.48.1 (design audit): every pop-up is announced as a dialog, the keyboard moves into it when it opens,
+    // Tab stays inside it, and focus goes back to where it was when it closes. Nothing about how pop-ups open changes.
+    (function () {
+        const isOpen = m => m.style.display === 'flex';
+        const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+        const shown = el => el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0;
+        const topOpen = () => { const o = Array.from(document.querySelectorAll('.modal')).filter(isOpen); return o[o.length - 1] || null; };
+        let seq = 0;
+        function prepare(m) {
+            if (m._dlgReady) return; m._dlgReady = true;
+            m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+            const h = m.querySelector('.modal-header h3, .modal-header h2, h3, h2');
+            if (h) { if (!h.id) h.id = 'dlgTitle' + (++seq); m.setAttribute('aria-labelledby', h.id); }
+            m._wasOpen = false;   // a pop-up built on demand may already be open when first seen: treat that as opening
+            const sync = () => {
+                const now = isOpen(m); if (now === m._wasOpen) return; m._wasOpen = now;
+                if (now) {
+                    m._returnTo = document.activeElement;
+                    setTimeout(() => {   // after the opener has finished (it may focus a field itself)
+                        if (!isOpen(m) || m.contains(document.activeElement)) return;
+                        const box = m.querySelector('.modal-content') || m;
+                        if (!box.hasAttribute('tabindex')) box.setAttribute('tabindex', '-1');
+                        box.focus({ preventScroll: true });
+                    }, 0);
+                } else {
+                    const r = m._returnTo; m._returnTo = null;
+                    if (r && r.isConnected && r.focus && (m.contains(document.activeElement) || document.activeElement === document.body)) { try { r.focus({ preventScroll: true }); } catch (e) {} }
+                }
+            };
+            new MutationObserver(sync).observe(m, { attributes: true, attributeFilter: ['style'] });
+            sync();
+        }
+        document.querySelectorAll('.modal').forEach(prepare);
+        new MutationObserver(() => document.querySelectorAll('.modal').forEach(prepare)).observe(document.body, { childList: true });
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Tab') return;
+            const m = topOpen(); if (!m) return;
+            const items = Array.from(m.querySelectorAll(FOCUSABLE)).filter(shown); if (!items.length) { e.preventDefault(); return; }
+            const first = items[0], last = items[items.length - 1], a = document.activeElement;
+            if (!m.contains(a)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+            else if (e.shiftKey && (a === first || !items.includes(a) && a.classList.contains('modal-content'))) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+        });
+    })();
+
     // ---- Help: the user guide pop-up. openHelp(topic) opens it at that part; the ? beside each panel title
     // (added below as the panels are built) opens its own part, the ? in the header the whole guide.
     const HELP_SPOTS = [
@@ -4277,7 +4353,15 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // ---- Automatic fault summary: a card at the top right after a record is opened (not on a refresh or tab
     // switch), from the Fault Analysis calculation with its current settings; Fault Analysis opens the details.
     // version and release date shown in the About footer (keep in step with CHANGELOG.md)
-    const APP_VERSION = '1.48.0', APP_RELEASE = '19 Dec 2026';
+    // 1.48.1: the Excel library (880 KB) is fetched the first time an export needs it, not on every page load.
+    // The service worker still keeps it for offline use.
+    let xlsxLoading = null;
+    function loadXlsx() {
+        if (typeof XLSX !== 'undefined') return Promise.resolve();
+        if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
+        return xlsxLoading;
+    }
+    const APP_VERSION = '1.48.1', APP_RELEASE = '19 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     function hideFaultSummary() { const el = document.getElementById('faultSummary'); if (el) el.remove(); }
     function faultSummaryData() {
@@ -5361,7 +5445,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const mapKey = `A_${idx}_${cleanName}`; const defaultColor = colorMap[mapKey] || defaultColors[idx % defaultColors.length];
         
         const titleBox = document.createElement('div'); titleBox.className = 'chart-title-box';
-        const colorPicker = document.createElement('input'); colorPicker.type = 'color'; colorPicker.value = defaultColor; colorPicker.className = 'color-picker'; colorPicker.setAttribute('list', 'solidColors');
+        const colorPicker = document.createElement('input'); colorPicker.type = 'color'; colorPicker.value = defaultColor; colorPicker.className = 'color-picker'; colorPicker.setAttribute('aria-label', 'Trace colour for ' + cleanName); colorPicker.setAttribute('list', 'solidColors');
         const titleText = document.createElement('span'); titleText.style.color = defaultColor; titleText.textContent = `${cleanName} [${channelMetadata[idx].unit}]`;
         titleBox.appendChild(colorPicker); titleBox.appendChild(titleText); header.appendChild(titleBox);
         
@@ -5458,7 +5542,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const header = document.createElement('div'); header.className = 'chart-header';
         
         const titleBox = document.createElement('div'); titleBox.className = 'chart-title-box';
-        const gTitleInput = document.createElement('input'); gTitleInput.type = 'text'; gTitleInput.value = group.name; gTitleInput.className = 'group-title-input';
+        const gTitleInput = document.createElement('input'); gTitleInput.type = 'text'; gTitleInput.value = group.name; gTitleInput.className = 'group-title-input'; gTitleInput.setAttribute('aria-label', 'Group name');
         gTitleInput.addEventListener('change', (e) => { 
             let newName = e.target.value.trim(); if (newName === '') newName = 'Group'; 
             if (isNameTaken(newName, gIdx)) { alert("Name already in use. Reverting to previous name."); e.target.value = group.name; return; }
@@ -5474,7 +5558,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const ch = cfgData.analogs[cIdx]; if(!ch || ch.deleted) return;
             const cleanName = ch.name.replace(/\(\s*\)/g, '').replace(/CH\d+/i, '').trim(); const mapKey = `G_${gIdx}_${cIdx}_${cleanName}`; const col = colorMap[mapKey] || phaseColors[i % phaseColors.length] || defaultColors[i % defaultColors.length];
             const wrapper = document.createElement('div'); wrapper.style.display = 'flex'; wrapper.style.alignItems = 'center'; wrapper.style.gap = '5px';
-            const picker = document.createElement('input'); picker.type = 'color'; picker.value = col; picker.className = 'color-picker'; picker.dataset.mapkey = mapKey; picker.setAttribute('list', 'solidColors');
+            const picker = document.createElement('input'); picker.type = 'color'; picker.value = col; picker.className = 'color-picker'; picker.setAttribute('aria-label', 'Trace colour for ' + cleanName); picker.dataset.mapkey = mapKey; picker.setAttribute('list', 'solidColors');
             const span = document.createElement('span'); span.style.color = col; span.textContent = `${cleanName}`;
             wrapper.appendChild(picker); wrapper.appendChild(span); titleBox.appendChild(wrapper);
             
@@ -5624,7 +5708,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         
         const titleSpan = document.createElement('h3'); 
         titleSpan.style.margin = '0';
-        titleSpan.style.color = 'var(--primary-color)'; 
+        titleSpan.style.color = 'var(--primary-text)'; 
         titleSpan.textContent = 'Digital Event Chart';
         header.appendChild(titleSpan);
         
@@ -5845,7 +5929,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         
         const header = document.createElement('div');
         header.className = 'chart-header';
-        header.innerHTML = `<h3 style="margin:0; color:var(--primary-color);">Signal Timing</h3>`;
+        header.innerHTML = `<h3 style="margin:0; color:var(--primary-text);">Signal Timing</h3>`;
         const stHide = document.createElement('button'); stHide.className = 'icon-btn'; addFoldIcon(row, stHide, 'ST', 'the Signal Timing table');
         const stTools = document.createElement('div'); stTools.className = 'action-box'; stTools.appendChild(stHide); header.appendChild(stTools);
         row.appendChild(header);
@@ -5884,7 +5968,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             for (let i = 0; i < colsToRender; i++) {
                 if (i < sig.events.length) {
                     const ev = sig.events[i];
-                    const stateStr = ev.state === 1 ? '<span style="color:#ef4444; font-weight:bold;">&uarr;</span>' : '<span style="color:#10b981; font-weight:bold;">&darr;</span>';
+                    const stateStr = ev.state === 1 ? '<span style="color:var(--hi-txt); font-weight:bold;">&uarr;</span>' : '<span style="color:var(--lo-txt); font-weight:bold;">&darr;</span>';
                     const timeStr = (ev.t * (timeUnit === 's' ? 1000 : 1)).toFixed(2);
                     tableHTML += `<td style="text-align: right;"><span style="font-family: monospace, monospace;">${timeStr}</span> ${stateStr}</td>`;
                 } else {
@@ -5984,7 +6068,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
 
         const titleSpan = document.createElement('h3');
         titleSpan.style.margin = '0';
-        titleSpan.style.color = 'var(--primary-color)';
+        titleSpan.style.color = 'var(--primary-text)';
         titleSpan.textContent = 'Sequence of Events';
         header.appendChild(titleSpan);
 
@@ -6061,7 +6145,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 if (evIdx === selectedSoeIdx) { bgCell = 'rgba(14, 165, 233, 0.2)'; }
 
                 const absTimeStr = getAbsoluteTimeStr(cfgData.triggerTimeStr, relTimeMs);
-                const stateStr = ev.state === 1 ? '<span style="color:#ef4444; font-weight:bold;">High</span>' : '<span style="color:#10b981; font-weight:bold;">Low</span>';
+                const stateStr = ev.state === 1 ? '<span style="color:var(--hi-txt); font-weight:bold;">High</span>' : '<span style="color:var(--lo-txt); font-weight:bold;">Low</span>';
 
                 let dispName = ev.name;
                 if (dispName.length > 64) dispName = '...' + dispName.slice(-61);
@@ -6071,11 +6155,11 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                     <td>${count++}</td>
                     <td style="font-family: monospace, monospace;">${absTimeStr}</td>
                     <td style="font-family: monospace, monospace; text-align: right;">${relTimeMs.toFixed(3)}</td>
-                    <td style="font-family: monospace, monospace; font-weight: bold; color: var(--primary-color); text-align: right;">${newRelTimeMs.toFixed(3)}</td>
+                    <td style="font-family: monospace, monospace; font-weight: bold; color: var(--primary-text); text-align: right;">${newRelTimeMs.toFixed(3)}</td>
                     <td style="text-align: left; font-family: monospace, monospace;" title="${escapeHtml(ev.name)}"><bdo dir="ltr">${escapeHtml(dispName)}</bdo></td>
                     <td>${stateStr}</td>
-                    <td class="print-hide soe-c1" data-ch="${ev.ch}" style="color: #ec4899;">--</td>
-                    <td class="print-hide soe-c2" data-ch="${ev.ch}" style="color: #06b6d4;">--</td>
+                    <td class="print-hide soe-c1" data-ch="${ev.ch}" style="color: var(--c1-txt);">--</td>
+                    <td class="print-hide soe-c2" data-ch="${ev.ch}" style="color: var(--c2-txt);">--</td>
                 </tr>`;
             });
             tbody.innerHTML = tbodyHTML;
@@ -6103,7 +6187,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         btnLow.onclick = () => { currentSoeFilter = currentSoeFilter === 'LOW' ? 'ALL' : 'LOW'; updateSoeButtons(); renderSOETable(); };
 
         btnExport.onclick = () => {
-            if (typeof XLSX === 'undefined') { alert('Excel export library is still loading. Please try again in a moment.'); return; }
+            if (typeof XLSX === 'undefined') { loadXlsx().then(() => btnExport.click(), () => alert('The Excel export library could not be loaded. Check the connection and try again.')); return; }
             let ws_data = [["Event", "Absolute Timestamp", "Time to Trigger (ms)", "Relative Time (ms)", "Signal Name", "State"]];
             let count = 1;
             allEvents.forEach(ev => {
@@ -6372,7 +6456,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (state.sel) { state.sel = new Set([...state.sel].filter(t => cards.some(c => c.title === t))); if (!state.sel.size) state.sel = null; }
         const row = document.createElement('div'); row.className = 'chart-row print-new-page analysis-section'; row.id = state.id; row.style.flexDirection = 'column';
         const header = document.createElement('div'); header.className = 'chart-header';
-        header.innerHTML = `<h3 style="margin:0; color:var(--primary-color);">${title}</h3>`;
+        header.innerHTML = `<h3 style="margin:0; color:var(--primary-text);">${title}</h3>`;
         const right = document.createElement('div'); right.className = 'section-tools';
         if (headerExtra) headerExtra(right);
         const tog = document.createElement('button'); tog.type = 'button'; tog.className = 'section-toggle';
@@ -6483,8 +6567,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const list = analysisCardList(groupedChannels, () => true); if (!list.length) return; tlState.list = list;
         const row = document.createElement('div'); row.className = 'chart-row'; row.id = 'row-TimeLine';
         const header = document.createElement('div'); header.className = 'chart-header';
-        header.innerHTML = '<h3 style="margin:0; color:var(--primary-color);">Time Line</h3>';
-        const sel = document.createElement('select'); sel.title = 'Signal shown on the time line';
+        header.innerHTML = '<h3 style="margin:0; color:var(--primary-text);">Time Line</h3>';
+        const sel = document.createElement('select'); sel.title = 'Signal shown on the time line'; sel.setAttribute('aria-label', 'Signal shown on the time line');
         list.forEach(c => { const o = document.createElement('option'); o.value = c.title; o.textContent = c.title; sel.appendChild(o); });
         // hide icon: folds the chart away, leaving the pinned header with the drop-down
         const hb = document.createElement('button'); hb.type = 'button'; hb.className = 'section-toggle section-toggle-icon tl-hide';
@@ -8126,7 +8210,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         let zone = document.getElementById('analysisZone');
         if (!zone) { zone = document.createElement('div'); zone.className = 'analysis-zone'; zone.id = 'analysisZone'; const d = document.getElementById('row-D'); if (d) d.before(zone); else document.getElementById('workspaceContainer').appendChild(zone); }
         const row = document.createElement('div'); row.className = 'chart-row print-new-page analysis-section'; row.id = 'row-TransformerAnalysis'; row.style.flexDirection = 'column';
-        row.innerHTML = `<div class="chart-header"><h3 style="margin:0; color:var(--primary-color);">Transformer Analysis</h3><div class="section-tools"><select class="tx-group" title="Current group shown in the harmonic trend">${c.A.map(x => `<option${x.g.name === faState.txGroup ? ' selected' : ''}>${escapeHtml(x.g.name)}</option>`).join('')}</select><button type="button" class="pv-chip chip-icon tx-set" title="Record type and the harmonic and CT saturation levels">${ICON_GEAR}</button><button type="button" class="section-toggle section-toggle-icon tx-tog"></button></div></div>
+        row.innerHTML = `<div class="chart-header"><h3 style="margin:0; color:var(--primary-text);">Transformer Analysis</h3><div class="section-tools"><select class="tx-group" title="Current group shown in the harmonic trend">${c.A.map(x => `<option${x.g.name === faState.txGroup ? ' selected' : ''}>${escapeHtml(x.g.name)}</option>`).join('')}</select><button type="button" class="pv-chip chip-icon tx-set" title="Record type and the harmonic and CT saturation levels">${ICON_GEAR}</button><button type="button" class="section-toggle section-toggle-icon tx-tog"></button></div></div>
 <div class="tx-body"><div class="tx-verdicts"></div><div class="tx-chart"><canvas></canvas></div><div class="tx-table"></div></div>`;
         zone.appendChild(row);
         const tog = row.querySelector('.tx-tog'), apply = () => { row.classList.toggle('section-collapsed', !!faState.txCollapsed); tog.innerHTML = faState.txCollapsed ? ICON_EYE : ICON_EYE_OFF; tog.title = faState.txCollapsed ? 'Show the Transformer Analysis' : 'Hide the Transformer Analysis (it is then not printed either)'; };
@@ -8179,7 +8263,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         faNormalize();
         const row = document.createElement('div'); row.className = 'chart-row print-new-page analysis-section'; row.id = 'row-FaultLocation'; row.style.flexDirection = 'column';
         const header = document.createElement('div'); header.className = 'chart-header';
-        header.innerHTML = '<h3 style="margin:0; color:var(--primary-color);">Fault Location</h3>';
+        header.innerHTML = '<h3 style="margin:0; color:var(--primary-text);">Fault Location</h3>';
         const tools = document.createElement('div'); tools.className = 'section-tools';
         const cb = document.createElement('div'); cb.className = 'pv-pick hv-cur fa-cur';
         [['C1', 'Take the pre-fault time from cursor C1 (off: one cycle before the inception)'], ['C2', 'Take the fault time from cursor C2 (off: the steadiest part of the fault)']].forEach(([t, tip], k) => {
@@ -8333,7 +8417,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const c = faChannels(); if (!cfgData || !c.A.length || faRecType() === 'xfmr' || !(cfgData.sampleRate >= 20000)) return;
         if (faState.bwMode === undefined) faState.bwMode = 'single';
         const row = document.createElement('div'); row.className = 'chart-row print-new-page analysis-section'; row.id = 'row-Bewley'; row.style.flexDirection = 'column';
-        row.innerHTML = `<div class="chart-header"><h3 style="margin:0; color:var(--primary-color);">Travelling Wave (Bewley Lattice)</h3><div class="section-tools bw-tools">
+        row.innerHTML = `<div class="chart-header"><h3 style="margin:0; color:var(--primary-text);">Travelling Wave (Bewley Lattice)</h3><div class="section-tools bw-tools">
 <select class="bw-mode" title="Single-ended: the waves seen at this end. Double-ended: the first waves at both ends (open the other end in its tab)"><option value="single">Single-ended</option><option value="double">Double-ended</option></select>
 <label title="Fault distance from the local (L) bus in km. Empty: automatic (travelling waves when the record is sampled at 20 kHz or more, otherwise the impedance result)">d <input type="number" class="bw-d" step="any" min="0" placeholder="Auto"> km</label>
 <label title="Wave velocity in km/ms (light: 299.8; overhead line about 290-296; cable about 150-180)">v <input type="number" class="bw-v" step="any" min="1" placeholder="${BW_V0}"> km/ms</label>
