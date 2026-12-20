@@ -437,6 +437,7 @@
         #eventsHeadsup .eh-row.eh-whole .eh-name, #eventsHeadsup .eh-key { color: #fb923c; }   /* 1.51.0: high for the whole record */
         body.light-theme #eventsHeadsup .eh-row.eh-whole .eh-name, body.light-theme #eventsHeadsup .eh-key { color: #c2410c; }
         #eventsHeadsup .eh-since { width: 1%; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+        #eventsHeadsup .eh-legend { display: grid; grid-template-columns: auto auto 1fr; gap: 4px 6px; margin: 8px 12px; padding: 6px 10px; border: 1px solid var(--text-muted); border-radius: 6px; color: var(--text-muted); }   /* 1.51.0: Beginning / Orange key, colons lined up */
         #eventsHeadsup .eh-empty, #eventsHeadsup .eh-note { padding: 8px 12px; color: var(--text-muted); }
         #eventsHeadsup .eh-grip { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 50%, var(--text-muted) 50%, var(--text-muted) 58%, transparent 58%, transparent 70%, var(--text-muted) 70%, var(--text-muted) 78%, transparent 78%); border-bottom-right-radius: 8px; opacity: 0.7; }
         #eventsHeadsup.eh-docked .eh-grip { display: none; }
@@ -4520,8 +4521,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const tip = r.whole ? 'High for the whole record' : `${r.fromStart ? 'High from the beginning of the record (it went high before the record started' + (abs === '--' ? '' : ', which was at ' + abs) + ')' : 'Went high' + (abs === '--' ? '' : ' at ' + abs)}; high for ${onFor.toFixed(3)} ms at C1`;
             return `<tr class="eh-row${r.ch === sel ? ' eh-sel' : ''}${r.whole ? ' eh-whole' : ''}" title="${escapeHtml(tip)}"><td class="eh-num">${r.num}</td><td class="eh-name">${escapeHtml(r.name)}</td><td class="eh-since">${r.fromStart ? 'Beginning' : Math.round(tms)}</td></tr>`;
         }).join('') + '</tbody></table>'
-            + (rows.some(r => r.fromStart) ? '<div class="eh-note">Beginning: high from the start of the record up to C1.</div>' : '')
-            + (rows.some(r => r.whole) ? '<div class="eh-note" style="padding-top:0"><span class="eh-key">Orange</span>: high for the whole record.</div>' : '');
+            + (rows.some(r => r.fromStart) ? '<div class="eh-legend"><span>Beginning</span><span>:</span><span>High from the start of the record up to C1.</span>'
+                + (rows.some(r => r.whole) ? '<span class="eh-key">Orange</span><span>:</span><span>High for the whole record.</span>' : '') + '</div>' : '');
     }
 
     function hideFaultSummary() { const el = document.getElementById('faultSummary'); if (el) el.remove(); }
