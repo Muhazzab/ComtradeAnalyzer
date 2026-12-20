@@ -7,6 +7,7 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 ### Changed
 - Events headsup: the list is now a table with three columns and headings: **Signal number** (the binary channel number from the .cfg), **Signal Name** (left aligned, in green) and **Activated since (in ms)** (the time the signal last went high before C1, ms from the trigger; `≤` when high from the start of the record). The headings stay on top while the list scrolls.
 - Events headsup: it opens as wide as needed to show, on one line, the name of every binary signal that goes high anywhere in the record (and the widest time), so its width stays the same as C1 moves and other signals come on. At most 60 % of the window, where a longer name wraps; set again when another record is opened. Dragging the edge still resizes it.
+- Events headsup: a signal that is high for the whole record (from the first sample to the last) has its name in orange instead of green, with a note under the list.
 
 ## [1.50.0] - 2026-12-20
 
