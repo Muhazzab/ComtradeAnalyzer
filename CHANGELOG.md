@@ -2,6 +2,11 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.51.0] - 2026-12-20
+
+### Changed
+- Events headsup: the list is now a table with three columns and headings: **Signal number** (the binary channel number from the .cfg), **Signal Name** (left aligned, in green) and **Activated since (in ms)** (the time the signal last went high before C1, ms from the trigger; `≤` when high from the start of the record). The headings stay on top while the list scrolls.
+
 ## [1.50.0] - 2026-12-20
 
 ### Added

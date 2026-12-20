@@ -422,11 +422,21 @@
         #eventsHeadsup .eh-sub { padding: 0 12px 6px; color: var(--text-muted); font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--border-color); }
         #eventsHeadsup .eh-sub .eh-c1 { color: var(--c1-txt); }
         #eventsHeadsup .eh-body { flex: 1; overflow: auto; min-height: 0; padding: 4px 0; }
-        #eventsHeadsup .eh-row { display: flex; align-items: baseline; gap: 12px; padding: 3px 12px; }
+        /* 1.51.0: three columns, Signal number | Signal Name | Activated since (in ms), with a header that stays on top */
+        #eventsHeadsup .eh-body { padding-top: 0; }
+        #eventsHeadsup .eh-tbl { width: 100%; border-collapse: collapse; }
+        #eventsHeadsup .eh-tbl th { position: sticky; top: 0; z-index: 1; background: var(--surface-color); color: var(--text-muted); font-weight: 600; font-size: 0.95em; padding: 6px 8px 5px; border-bottom: 1px solid var(--border-color); vertical-align: bottom; }
+        #eventsHeadsup .eh-tbl td { padding: 3px 8px; vertical-align: baseline; }
+        #eventsHeadsup .eh-tbl th:first-child, #eventsHeadsup .eh-tbl td:first-child { padding-left: 12px; }
+        #eventsHeadsup .eh-tbl th:last-child, #eventsHeadsup .eh-tbl td:last-child { padding-right: 12px; }
         #eventsHeadsup .eh-row:hover { background: var(--border-color); }
-        #eventsHeadsup .eh-name { flex: 1; min-width: 0; color: var(--lo-txt); font-weight: 600; overflow-wrap: anywhere; }
+        #eventsHeadsup .eh-num { width: 1%; text-align: center; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        #eventsHeadsup th.eh-num { white-space: normal; }
+        #eventsHeadsup .eh-name { text-align: left; min-width: 0; color: var(--lo-txt); font-weight: 600; overflow-wrap: anywhere; }
+        #eventsHeadsup th.eh-name { color: var(--text-muted); }
         #eventsHeadsup .eh-row.eh-sel .eh-name { text-decoration: underline; }
-        #eventsHeadsup .eh-since { flex: none; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+        #eventsHeadsup .eh-since { width: 1%; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+        #eventsHeadsup th.eh-since { white-space: normal; min-width: 6.5em; }
         #eventsHeadsup .eh-empty, #eventsHeadsup .eh-note { padding: 8px 12px; color: var(--text-muted); }
         #eventsHeadsup .eh-grip { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 50%, var(--text-muted) 50%, var(--text-muted) 58%, transparent 58%, transparent 70%, var(--text-muted) 70%, var(--text-muted) 78%, transparent 78%); border-bottom-right-radius: 8px; opacity: 0.7; }
         #eventsHeadsup.eh-docked .eh-grip { display: none; }
@@ -1431,7 +1441,7 @@
 <li><b>Open a saved configuration:</b> drop a <code>.json</code> made with <i>Save Configuration</i> together with (or after) the record to get back groups, math traces, colours, cursors and views. A JSON that is not such a configuration, or that was saved for a record with other channels, is not loaded, and a message says why.</li>
 <li><b>Refresh keeps the record:</b> the open record and the view (cursors, zoom, sections, settings) are kept in this browser tab, so a page refresh brings you back to the same place. <b>Home</b> closes the record.</li>
 <li><b>Fault headsup:</b> when a record is opened, a card at the top right gives the fault type, the inception (time of day and ms from the trigger), fault current, faulted voltage, distance (once the line parameters are entered in Fault Analysis) and the faulty loop. Then, each on its own line: <b>Relay trip</b> (inception to the first trip signal), <b>CB opening</b> (trip to breaker open, or to the end of the fault current, marked *), <b>Fault clearing</b> (inception to the end of the fault current) and <b>Autoreclose</b> (dead time from breaker open to the close command, and successful / unsuccessful from the 79 signals or a trip after reclosing; the line is shown only when the autoreclose started or a reclosing happened). Without 79 / breaker signals (or without a breaker-open time) the dead time comes from the analog signals: the line voltage disappears (under 20 %) or the line current stops when the breaker opens, and the voltage (back over 80 %) or current comes back when it recloses; a fault current again after reclosing means unsuccessful. A close signal, voltage or current back within 100 ms of the breaker opening or the line going dead is not taken as a reclosure. Signals are found by channel name; hover a time for its signal. <b>Possible CT saturation</b> is added when it is clear. For a transformer record it shows the transformer verdicts instead. <b>Copy</b> copies it as text; <b>Fault Analysis</b> opens the full results; &times; closes it; <b>View &rarr; Fault headsup</b> (F8) shows it again.</li>
-<li><b>Events headsup:</b> <b>View &rarr; Events headsup</b> (F4) opens a panel on the right that lists every binary (digital) signal that is high at cursor C1. Its top line gives the C1 time and how many signals are high (for example <i>C1 103.018 ms &middot; 12 of 134 high</i>); then one line per signal, in channel order: the name in green and <i>since</i> the time it last went high before C1 (ms from the trigger). Hover a line for the time of day and how long it has been high. A signal already high at the start of the record shows <i>since &le;</i>, as it went high earlier. The list follows C1 as you move it. Drag the panel&rsquo;s left edge to make it wider; drag its title bar to take it off the side and move it anywhere (then the bottom-right corner resizes it, and &#8677; docks it on the right again). A finger works too; its place and size are remembered. &times; or F4 closes it.</li>
+<li><b>Events headsup:</b> <b>View &rarr; Events headsup</b> (F4) opens a panel on the right that lists every binary (digital) signal that is high at cursor C1. Its top line gives the C1 time and how many signals are high (for example <i>C1 103.018 ms &middot; 12 of 134 high</i>); then a table with one row per signal, in channel order, in three columns: <b>Signal number</b> (the binary channel number in the recorder&rsquo;s configuration), <b>Signal Name</b> (in green) and <b>Activated since (in ms)</b>, the time it last went high before C1 (ms from the trigger). The column headings stay on top as the list scrolls. Hover a line for the time of day and how long it has been high. A signal already high at the start of the record shows <i>&le;</i> before its time, as it went high earlier. The list follows C1 as you move it. Drag the panel&rsquo;s left edge to make it wider; drag its title bar to take it off the side and move it anywhere (then the bottom-right corner resizes it, and &#8677; docks it on the right again). A finger works too; its place and size are remembered. &times; or F4 closes it.</li>
 <li><b>Escape</b> closes the top pop-up and cancels box zoom.</li>
 <li>Every panel title has a small <span class="help-q-demo">?</span> that opens this guide at the part for that panel. The <span class="help-q-demo">?</span> in the header opens the whole guide.</li>
 </ul>
@@ -4392,7 +4402,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.50.0', APP_RELEASE = '20 Dec 2026';
+    const APP_VERSION = '1.51.0', APP_RELEASE = '20 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -4479,16 +4489,16 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const ed = ehRisingEdges(a); let lo = 0, hi = ed.length - 1, k = -1;   // last time it went high at or before C1
             while (lo <= hi) { const m = (lo + hi) >> 1; if (ed[m] <= idx) { k = ed[m]; lo = m + 1; } else hi = m - 1; }
             if (k < 0) return;
-            rows.push({ ch, name: d.name || 'D' + (ch + 1), k, fromStart: k === 0 });
+            rows.push({ ch, num: Number.isFinite(d.index) ? d.index : ch + 1, name: d.name || 'D' + (ch + 1), k, fromStart: k === 0 });
         });
         sub.innerHTML = `<span class="eh-c1">C1 ${(tC1 * msF).toFixed(3)} ms</span> · ${rows.length} of ${nD} high`;
         if (!rows.length) { body.innerHTML = '<div class="eh-empty">No binary signal is high at C1.</div>'; return; }
         const sel = window.clickedDigitalSignalIndex;
-        body.innerHTML = rows.map(r => {
+        body.innerHTML = '<table class="eh-tbl"><thead><tr><th class="eh-num" scope="col">Signal number</th><th class="eh-name" scope="col">Signal Name</th><th class="eh-since" scope="col">Activated since (in ms)</th></tr></thead><tbody>' + rows.map(r => {
             const tms = timeData[r.k] * msF, abs = getAbsoluteTimeStr(cfgData.triggerTimeStr, tms), onFor = (tC1 - timeData[r.k]) * msF;
             const tip = `${r.fromStart ? 'High from the start of the record (it went high earlier)' : 'Went high'}${abs === '--' ? '' : ' at ' + abs}; high for ${onFor.toFixed(3)} ms at C1`;
-            return `<div class="eh-row${r.ch === sel ? ' eh-sel' : ''}" title="${escapeHtml(tip)}"><span class="eh-name">${escapeHtml(r.name)}</span><span class="eh-since">since ${r.fromStart ? '≤ ' : ''}${tms.toFixed(3)} ms</span></div>`;
-        }).join('')
+            return `<tr class="eh-row${r.ch === sel ? ' eh-sel' : ''}" title="${escapeHtml(tip)}"><td class="eh-num">${r.num}</td><td class="eh-name">${escapeHtml(r.name)}</td><td class="eh-since">${r.fromStart ? '≤ ' : ''}${tms.toFixed(3)}</td></tr>`;
+        }).join('') + '</tbody></table>'
             + (rows.some(r => r.fromStart) ? '<div class="eh-note">≤ : high from the start of the record, so it went high earlier.</div>' : '');
     }
 
