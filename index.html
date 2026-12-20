@@ -430,13 +430,25 @@
         #eventsHeadsup .eh-tbl th:first-child, #eventsHeadsup .eh-tbl td:first-child { padding-left: 12px; }
         #eventsHeadsup .eh-tbl th:last-child, #eventsHeadsup .eh-tbl td:last-child { padding-right: 12px; }
         #eventsHeadsup .eh-row:hover { background: var(--border-color); }
-        #eventsHeadsup .eh-num { width: 1%; text-align: center; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        #eventsHeadsup .eh-num { width: 1%; text-align: left; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
         #eventsHeadsup .eh-name { text-align: left; min-width: 0; color: var(--lo-txt); font-weight: 600; overflow-wrap: anywhere; }
         #eventsHeadsup th.eh-name { color: var(--text-muted); }
         #eventsHeadsup .eh-row.eh-sel .eh-name { text-decoration: underline; }
         #eventsHeadsup .eh-row.eh-whole .eh-name, #eventsHeadsup .eh-key { color: #fb923c; }   /* 1.51.0: high for the whole record */
         body.light-theme #eventsHeadsup .eh-row.eh-whole .eh-name, body.light-theme #eventsHeadsup .eh-key { color: #c2410c; }
         #eventsHeadsup .eh-since { width: 1%; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+        /* 1.51.0: pin a signal (pin beside its number): while high it is listed first, on a blue bar */
+        #eventsHeadsup .eh-pin { background: none; border: 0; padding: 0 4px 0 0; margin: 0; cursor: pointer; color: var(--text-muted); opacity: 0.35; vertical-align: -2px; line-height: 0; }
+        #eventsHeadsup .eh-pin svg { width: 13px; height: 13px; }
+        #eventsHeadsup .eh-row:hover .eh-pin, #eventsHeadsup .eh-pin:focus-visible { opacity: 0.8; }
+        #eventsHeadsup .eh-pinned .eh-pin { opacity: 1; color: #60a5fa; }
+        #eventsHeadsup .eh-pinned .eh-pin svg { fill: currentColor; }
+        #eventsHeadsup .eh-tbl tr.eh-pinned td { background: rgba(59, 130, 246, 0.16); }
+        #eventsHeadsup .eh-tbl tr.eh-pinned td:first-child { box-shadow: inset 4px 0 0 #3b82f6; }
+        #eventsHeadsup .eh-tbl tr.eh-pinned.eh-lastpin td { border-bottom: 1px solid var(--border-color); }
+        body.light-theme #eventsHeadsup .eh-pinned .eh-pin { color: #1d4ed8; }
+        body.light-theme #eventsHeadsup .eh-tbl tr.eh-pinned td { background: rgba(37, 99, 235, 0.12); }
+        body.light-theme #eventsHeadsup .eh-tbl tr.eh-pinned td:first-child { box-shadow: inset 4px 0 0 #2563eb; }
         #eventsHeadsup .eh-legend { display: grid; grid-template-columns: auto auto 1fr; gap: 4px 6px; margin: 8px 12px; padding: 6px 10px; border: 1px solid var(--text-muted); border-radius: 6px; color: var(--text-muted); }   /* 1.51.0: Beginning / Orange key, colons lined up */
         #eventsHeadsup .eh-empty, #eventsHeadsup .eh-note { padding: 8px 12px; color: var(--text-muted); }
         #eventsHeadsup .eh-grip { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 50%, var(--text-muted) 50%, var(--text-muted) 58%, transparent 58%, transparent 70%, var(--text-muted) 70%, var(--text-muted) 78%, transparent 78%); border-bottom-right-radius: 8px; opacity: 0.7; }
@@ -1442,7 +1454,7 @@
 <li><b>Open a saved configuration:</b> drop a <code>.json</code> made with <i>Save Configuration</i> together with (or after) the record to get back groups, math traces, colours, cursors and views. A JSON that is not such a configuration, or that was saved for a record with other channels, is not loaded, and a message says why.</li>
 <li><b>Refresh keeps the record:</b> the open record and the view (cursors, zoom, sections, settings) are kept in this browser tab, so a page refresh brings you back to the same place. <b>Home</b> closes the record.</li>
 <li><b>Fault headsup:</b> when a record is opened, a card at the top right gives the fault type, the inception (time of day and ms from the trigger), fault current, faulted voltage, distance (once the line parameters are entered in Fault Analysis) and the faulty loop. Then, each on its own line: <b>Relay trip</b> (inception to the first trip signal), <b>CB opening</b> (trip to breaker open, or to the end of the fault current, marked *), <b>Fault clearing</b> (inception to the end of the fault current) and <b>Autoreclose</b> (dead time from breaker open to the close command, and successful / unsuccessful from the 79 signals or a trip after reclosing; the line is shown only when the autoreclose started or a reclosing happened). Without 79 / breaker signals (or without a breaker-open time) the dead time comes from the analog signals: the line voltage disappears (under 20 %) or the line current stops when the breaker opens, and the voltage (back over 80 %) or current comes back when it recloses; a fault current again after reclosing means unsuccessful. A close signal, voltage or current back within 100 ms of the breaker opening or the line going dead is not taken as a reclosure. Signals are found by channel name; hover a time for its signal. <b>Possible CT saturation</b> is added when it is clear. For a transformer record it shows the transformer verdicts instead. <b>Copy</b> copies it as text; <b>Fault Analysis</b> opens the full results; &times; closes it; <b>View &rarr; Fault headsup</b> (F8) shows it again.</li>
-<li><b>Events headsup:</b> <b>View &rarr; Events headsup</b> (F4) opens a panel on the right that lists every binary (digital) signal that is high at cursor C1. Its top line gives the C1 time and how many signals are high (for example <i>C1 103.018 ms &middot; 12 of 134 high</i>); then a table with one row per signal, in channel order, in three columns: <b>Signal number</b> (the binary channel number in the recorder&rsquo;s configuration), <b>Signal Name</b> (in green; in orange only for a signal that is high for the whole record, from its first sample to its last) and <b>Activated since (in ms)</b>, the time it last went high before C1 (whole ms from the trigger; <i>Beginning</i> for a signal that has been high from the start of the record up to C1). The column headings stay on top as the list scrolls. The panel opens as wide as it needs to show, on one line, the name of every binary signal that goes high anywhere in the record (up to 60 % of the window; a longer name wraps), so its width does not change as C1 moves. Hover a line for the time of day and how long it has been high. The list follows C1 as you move it. Drag the panel&rsquo;s left edge to make it wider; drag its title bar to take it off the side and move it anywhere (then the bottom-right corner resizes it, and &#8677; docks it on the right again). A finger works too; its place and size are remembered. &times; or F4 closes it.</li>
+<li><b>Events headsup:</b> <b>View &rarr; Events headsup</b> (F4) opens a panel on the right that lists every binary (digital) signal that is high at cursor C1. Its top line gives the C1 time and how many signals are high (for example <i>C1 103.018 ms &middot; 12 of 134 high</i>); then a table with one row per signal, in channel order, in three columns: <b>Signal number</b> (the binary channel number in the recorder&rsquo;s configuration), <b>Signal Name</b> (in green; in orange only for a signal that is high for the whole record, from its first sample to its last) and <b>Activated since (in ms)</b>, the time it last went high before C1 (whole ms from the trigger; <i>Beginning</i> for a signal that has been high from the start of the record up to C1). The column headings stay on top as the list scrolls. Click the pin beside a signal number to pin that signal: while it is high it is listed at the top, on a blue bar; while it is low it is not listed. Click the pin again to unpin it. Pins are kept in the browser by signal name, so they carry over to the next record from the same relay. The panel opens as wide as it needs to show, on one line, the name of every binary signal that goes high anywhere in the record (up to 60 % of the window; a longer name wraps), so its width does not change as C1 moves. Hover a line for the time of day and how long it has been high. The list follows C1 as you move it. Drag the panel&rsquo;s left edge to make it wider; drag its title bar to take it off the side and move it anywhere (then the bottom-right corner resizes it, and &#8677; docks it on the right again). A finger works too; its place and size are remembered. &times; or F4 closes it.</li>
 <li><b>Escape</b> closes the top pop-up and cancels box zoom.</li>
 <li>Every panel title has a small <span class="help-q-demo">?</span> that opens this guide at the part for that panel. The <span class="help-q-demo">?</span> in the header opens the whole guide.</li>
 </ul>
@@ -4441,6 +4453,13 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // (names on one line, the widest time), so it does not have to change width as C1 moves and other signals come on.
     // At most 60 % of the window; a longer name wraps. Set again when a new record is opened; dragging still resizes it.
     const EH_HEAD = '<thead><tr><th class="eh-num" scope="col">Signal<br>number</th><th class="eh-name" scope="col">Signal Name</th><th class="eh-since" scope="col">Activated<br>since (in ms)</th></tr></thead>';
+    // 1.51.0: pinned signals, by name (so a pin carries over to the next record from the same relay), kept in the browser
+    const EH_PIN_KEY = 'comtradeAnalyzer.eventsHeadsupPins';
+    let ehPins = null;
+    function ehPinSet() { if (!ehPins) { ehPins = new Set(); try { (JSON.parse(localStorage.getItem(EH_PIN_KEY)) || []).forEach(n => ehPins.add(String(n))); } catch (e) {} } return ehPins; }
+    function ehTogglePin(name) { const p = ehPinSet(); if (p.has(name)) p.delete(name); else p.add(name); try { localStorage.setItem(EH_PIN_KEY, JSON.stringify([...p])); } catch (e) {} }
+    const EH_PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.8a2 2 0 0 1-1.1 1.7l-1.8.9A2 2 0 0 0 5 15.2z"/></svg>';
+    function ehNumCell(num, name, pinned) { return `<td class="eh-num"><button type="button" class="eh-pin" data-name="${escapeHtml(name)}" aria-pressed="${pinned}" title="${pinned ? 'Unpin' : 'Pin: list first while high'}" aria-label="${pinned ? 'Unpin' : 'Pin'} ${escapeHtml(name)}">${EH_PIN_SVG}</button>${num}</td>`; }
     function ehAutoWidth(el) {
         el.ehCfg = cfgData;
         if (!cfgData || isPhoneLayout()) return;
@@ -4449,7 +4468,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!names.length) return;
         const times = n ? ['Beginning', String(Math.round(timeData[0] * msF)), String(Math.round(timeData[n - 1] * msF))] : ['0'];
         const m = document.createElement('div'); m.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;width:max-content;pointer-events:none';
-        m.innerHTML = '<table class="eh-tbl" style="width:auto">' + EH_HEAD + '<tbody>' + names.map((r, i) => `<tr class="eh-row"><td class="eh-num">${r.num}</td><td class="eh-name" style="white-space:nowrap">${escapeHtml(r.name)}</td><td class="eh-since">${times[i % times.length]}</td></tr>`).join('') + '</tbody></table>';
+        m.innerHTML = '<table class="eh-tbl" style="width:auto">' + EH_HEAD + '<tbody>' + names.map((r, i) => `<tr class="eh-row">${ehNumCell(r.num, r.name, false)}<td class="eh-name" style="white-space:nowrap">${escapeHtml(r.name)}</td><td class="eh-since">${times[i % times.length]}</td></tr>`).join('') + '</tbody></table>';
         el.appendChild(m);
         const need = m.offsetWidth + (el.offsetWidth - el.clientWidth) + 18;   // + border + room for the scroll bar
         m.remove();
@@ -4468,6 +4487,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         else if (isPhoneLayout()) { el.style.left = '8px'; el.style.width = (window.innerWidth - 16) + 'px'; el.style.height = Math.round(window.innerHeight * 0.4) + 'px'; ehClamp(el); }
         else ehDock(el);
         el.querySelector('.close-btn').addEventListener('click', hideEventsHeadsup);
+        el.querySelector('.eh-body').addEventListener('click', (e) => { const b = e.target.closest('.eh-pin'); if (!b) return; ehTogglePin(b.dataset.name); updateEventsHeadsup(); const nb = [...el.querySelectorAll('.eh-pin')].find(x => x.dataset.name === b.dataset.name); if (nb) nb.focus(); });
         ehAutoWidth(el);
         el.querySelector('.eh-dock').addEventListener('click', () => { ehDock(el); ehAutoWidth(el); ehSaveBox(el); });
         // title bar moves (and undocks), corner grip resizes, left edge sets the docked width; pointer events, so a finger works too
@@ -4515,14 +4535,19 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         });
         sub.innerHTML = `<span class="eh-c1">C1 ${(tC1 * msF).toFixed(3)} ms</span> · ${rows.length} of ${nD} high`;
         if (!rows.length) { body.innerHTML = '<div class="eh-empty">No binary signal is high at C1.</div>'; return; }
-        const sel = window.clickedDigitalSignalIndex;
-        body.innerHTML = '<table class="eh-tbl">' + EH_HEAD + '<tbody>' + rows.map(r => {
+        const sel = window.clickedDigitalSignalIndex, pins = ehPinSet();
+        rows.forEach(r => { r.pinned = pins.has(r.name); });
+        rows.sort((x, y) => (y.pinned - x.pinned) || (x.ch - y.ch));   // pinned signals first, each group in channel order
+        const lastPin = rows.filter(r => r.pinned).length - 1;
+        const scrollTop = body.scrollTop;
+        body.innerHTML = '<table class="eh-tbl">' + EH_HEAD + '<tbody>' + rows.map((r, i) => {
             const tms = timeData[r.k] * msF, abs = getAbsoluteTimeStr(cfgData.triggerTimeStr, tms), onFor = (tC1 - timeData[r.k]) * msF;
             const tip = r.whole ? 'High for the whole record' : `${r.fromStart ? 'High from the beginning of the record (it went high before the record started' + (abs === '--' ? '' : ', which was at ' + abs) + ')' : 'Went high' + (abs === '--' ? '' : ' at ' + abs)}; high for ${onFor.toFixed(3)} ms at C1`;
-            return `<tr class="eh-row${r.ch === sel ? ' eh-sel' : ''}${r.whole ? ' eh-whole' : ''}" title="${escapeHtml(tip)}"><td class="eh-num">${r.num}</td><td class="eh-name">${escapeHtml(r.name)}</td><td class="eh-since">${r.fromStart ? 'Beginning' : Math.round(tms)}</td></tr>`;
+            return `<tr class="eh-row${r.ch === sel ? ' eh-sel' : ''}${r.whole ? ' eh-whole' : ''}${r.pinned ? ' eh-pinned' : ''}${i === lastPin && i < rows.length - 1 ? ' eh-lastpin' : ''}" title="${escapeHtml(tip)}">${ehNumCell(r.num, r.name, r.pinned)}<td class="eh-name">${escapeHtml(r.name)}</td><td class="eh-since">${r.fromStart ? 'Beginning' : Math.round(tms)}</td></tr>`;
         }).join('') + '</tbody></table>'
             + (rows.some(r => r.fromStart) ? '<div class="eh-legend"><span>Beginning</span><span>:</span><span>High from the start of the record up to C1.</span>'
-                + (rows.some(r => r.whole) ? '<span class="eh-key">Orange</span><span>:</span><span>High for the whole record.</span>' : '') + '</div>' : '');
+                + (rows.some(r => r.whole) ? '<span class="eh-key">Orange</span><span>:</span><span>High for the whole record.</span>' : '') + '</div>' : '');
+        body.scrollTop = scrollTop;
     }
 
     function hideFaultSummary() { const el = document.getElementById('faultSummary'); if (el) el.remove(); }
