@@ -4520,7 +4520,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const tip = r.whole ? 'High for the whole record' : `${r.fromStart ? 'High from the beginning of the record (it went high before the record started' + (abs === '--' ? '' : ', which was at ' + abs) + ')' : 'Went high' + (abs === '--' ? '' : ' at ' + abs)}; high for ${onFor.toFixed(3)} ms at C1`;
             return `<tr class="eh-row${r.ch === sel ? ' eh-sel' : ''}${r.whole ? ' eh-whole' : ''}" title="${escapeHtml(tip)}"><td class="eh-num">${r.num}</td><td class="eh-name">${escapeHtml(r.name)}</td><td class="eh-since">${r.fromStart ? 'Beginning' : Math.round(tms)}</td></tr>`;
         }).join('') + '</tbody></table>'
-            + (rows.some(r => r.fromStart) ? '<div class="eh-note">Beginning: high from the start of the record up to C1.' + (rows.some(r => r.whole) ? ' <span class="eh-key">Orange</span>: high for the whole record.' : '') + '</div>' : '');
+            + (rows.some(r => r.fromStart) ? '<div class="eh-note">Beginning: high from the start of the record up to C1.</div>' : '')
+            + (rows.some(r => r.whole) ? '<div class="eh-note" style="padding-top:0"><span class="eh-key">Orange</span>: high for the whole record.</div>' : '');
     }
 
     function hideFaultSummary() { const el = document.getElementById('faultSummary'); if (el) el.remove(); }
