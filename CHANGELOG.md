@@ -2,6 +2,13 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.50.0] - 2026-12-20
+
+### Added
+- Impedance Analysis, **zone entered**: while the impedance of a shown loop at cursor C1 lies inside a distance trip zone (RIO or zone builder), that zone's boundary is drawn thicker (4.5 px instead of 1.6 px), and thin again when C1 moves out. C2 is used when the C1 points are switched off. The load characteristic and non-trip zones are left out.
+- Impedance Analysis, **on the boundary**: a C1 or C2 point that sits on a trip zone's boundary (within 4 pixels of the line as drawn) is shown twice as large (radius 12 instead of 6). Zooming into the plot makes the test finer.
+- The Help guide (Impedance Analysis) describes both.
+
 ## [1.49.0] - 2026-12-19
 
 ### Added
