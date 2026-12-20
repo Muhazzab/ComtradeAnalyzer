@@ -1620,6 +1620,8 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <li>Click a loop name in the legend to hide or show it. Drag the bottom edge to resize. <b>Table</b> shows or hides the table.</li>
 <li><b>Import RIO</b> (or drop a <code>.rio</code> on the page): draws the zones of a relay test file (Omicron RIO: LINE, LINEP, ARC, ARCP, CIRCLE, MHO, LENS; FAULTLOOP LN / LL / ALL). Phase-ground zones (LN, L-E, PG, AN, BN, CN ...) go on the phase-ground plot only, phase-phase zones (LL, L-L, PP, AB, BC, CA, LLL ...) on the phase-phase plot only, zones for all loops on both; a zone with no FAULTLOOP is placed by its label (for example <i>Z1 PG</i>, <i>Z2 L-L</i>). Secondary zones are converted with the VT/CT ratios of the RIO. Export puts the imported file back out; the bin removes the zones.</li>
 <li><b>Zones</b> opens the zone builder.</li>
+<li><b>Zone entered:</b> while the impedance of a shown loop at cursor C1 lies inside a trip zone, that zone's boundary is drawn thicker. Move C1 through the fault to see the locus enter and leave each zone (with the C1 points switched off, C2 is used).</li>
+<li><b>On the boundary:</b> a C1 or C2 point that lies on a trip zone's boundary (within 4 pixels of the line on the plot) is drawn twice as large. Zoom into the plot to check it more closely.</li>
 </ul>
 </section>
 
@@ -4390,7 +4392,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.49.0', APP_RELEASE = '19 Dec 2026';
+    const APP_VERSION = '1.50.0', APP_RELEASE = '20 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -7509,6 +7511,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const mx = (sx.max - sx.min) * 0.5, my = (sy.max - sy.min) * 0.5, b = { x0: sx.min - mx, x1: sx.max + mx, y0: sy.min - my, y1: sy.max + my };
         chart.data.datasets.forEach(ds => { if (ds.zone && ds.raw) ds.data = zvClipPolyline(ds.raw, b); });
     } };
+    const ZV_ON_EDGE_PX = 4;   // 1.50.0: a cursor point this close (pixels) to a zone boundary counts as on it
     const ZV_LIMIT = 100;   // the R-X plots show at most ±100 Ω
     function drawImpedanceView() {
         paintZvTools(); const vis = sectionVisibleCards(zvState); if (!vis.length) return;
@@ -7536,10 +7539,19 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const zk0 = !zvState.rio ? 1 : zvState.rio.primary ? (viewS ? 1 / rr : 1) : (viewS ? 1 : rr);
             const zones = rioZones.map(z => Object.assign({ k: zk0 }, z)).concat(zbPlotZones(card).map(z => Object.assign({ k: 1 }, z)));
             const zoneCol = {}; let nCol = 0;
+            // 1.50.0: a trip zone is drawn with a thicker boundary while the locus is inside it at cursor C1 (the impedance
+            // point of any shown loop at C1; at C2 when the C1 points are switched off), so it follows C1 as it moves
+            const cHit = show[0] ? 0 : 1;
+            const locus = loops.flatMap((lp, j) => { const z = at[j][cHit]; return off.has(lp[0]) || !z || !isFinite(z[0]) || !isFinite(z[1]) ? [] : [{ x: z[0], y: z[1] }]; });
+            const inPoly = (q, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a.y > q.y) !== (b.y > q.y) && q.x < (b.x - a.x) * (q.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
+            card.entered = [];
             zones.forEach(z => {
                 const col = z.color || zoneCol[z.label] || (zoneCol[z.label] = ZV_ZONE_COLORS[nCol++ % ZV_ZONE_COLORS.length]);
                 const zk = z.k;
-                datasets.push({ label: z.label, zone: true, raw: z.pts.map(p => ({ x: p[0] * zk, y: p[1] * zk })), data: z.pts.map(p => ({ x: p[0] * zk, y: p[1] * zk })), showLine: true, borderColor: col, backgroundColor: col, fill: false, borderWidth: z.dash ? 1.3 : 1.6, borderDash: z.dash || (z.trip === false ? [5, 4] : []), pointRadius: 0, hidden: off.has(z.label) });
+                const poly = z.pts.map(p => ({ x: p[0] * zk, y: p[1] * zk })).filter(q => isFinite(q.x) && isFinite(q.y));
+                const hit = z.trip !== false && !z.dash && !off.has(z.label) && poly.length >= 3 && locus.some(q => inPoly(q, poly));
+                if (hit && !card.entered.includes(z.label)) card.entered.push(z.label);
+                datasets.push({ label: z.label, zone: true, raw: z.pts.map(p => ({ x: p[0] * zk, y: p[1] * zk })), data: z.pts.map(p => ({ x: p[0] * zk, y: p[1] * zk })), showLine: true, borderColor: col, backgroundColor: col, fill: false, borderWidth: z.dash ? 1.3 : hit ? 4.5 : 1.6, entered: hit, tripZone: z.trip !== false && !z.dash, borderDash: z.dash || (z.trip === false ? [5, 4] : []), pointRadius: 0, hidden: off.has(z.label) });
             });
             [[0, 'circle'], [1, 'rectRot']].forEach(([c, ps]) => { if (show[c]) loops.forEach((lp, j) => {
                 const z = at[j][c]; if (!z) return;
@@ -7609,6 +7621,20 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             for (let pass = 0; pass < 3; pass++) { if (!card.rxUser) setRange(); else if (pass) keepShape(); card.rx.update('none'); }
             if (card.rxUser) keepShape(); else setRange();
             card.rx.update('none');
+            // 1.50.0: a C1 / C2 point that sits on a trip zone's boundary (within ZV_ON_EDGE_PX pixels of it on the plot) is drawn larger
+            {
+                const sx = card.rx.scales.x, sy = card.rx.scales.y, px = (q) => [sx.getPixelForValue(q.x), sy.getPixelForValue(q.y)];
+                const segD = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+                const edges = card.rx.data.datasets.filter(d => d.zone && d.tripZone && !d.hidden && d.raw).map(d => d.raw.filter(q => isFinite(q.x) && isFinite(q.y)).map(px));
+                let changed = false; card.onEdge = [];
+                card.rx.data.datasets.forEach(d => {
+                    if (!d.marker || !d.data[0]) return;
+                    const p = px(d.data[0]), on = edges.some(E => E.some((a, i) => i + 1 < E.length && segD(p, a, E[i + 1]) <= ZV_ON_EDGE_PX));
+                    const r = on ? 12 : 6; if (d.pointRadius !== r) { d.pointRadius = r; d.pointHoverRadius = r + 1; changed = true; }
+                    if (on) card.onEdge.push(d.label);
+                });
+                if (changed) card.rx.update('none');
+            }
             // tables: a C1 table and a C2 table side by side, each with the three loops
             if (card.tableWrap.style.display !== 'none' || true) {
                 let tables = '';
