@@ -14,6 +14,9 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 - Transform View: dq0 follows **Ref Angle**. With a signal chosen, d and q turn by that signal's angle at C1 (as the phasors do), so it sits at 0°; Absolute (0°) is unchanged and αβγ is a fixed frame (sheet SN 58.1).
 - Impedance Analysis: the **Zones** (zone builder) button is hidden while a RIO file is imported and comes back when the imported zones are removed (sheet SN 30.25).
 
+### Fixed
+- Travelling Wave: a double-ended result more than 2 % beyond either end of the line (a front missed or taken from noise, e.g. a fault at a voltage zero, which launches almost no wave) is no longer used; the section falls back to the two-ended impedance distance. Found with the 840 simulated record pairs of sheet SN 53.5 (up to 2368 km was shown before).
+
 ## [1.52.0] - 2026-12-20
 
 ### Added

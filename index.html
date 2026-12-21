@@ -8857,14 +8857,16 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (P.mode === 'double' && info.L && info.R && info.L.tw && info.R.tw) {
             // both on the local record's clock: a remote time minus the sync offset
             const so = P.gps, tL = info.L.tw.t1, tR = info.R.tw.t1 - so.off, d = (P.len + P.v * 1000 * (tL - tR)) / 2;
-            if (isFinite(d)) return { d: fromL(d), src: 'travelling waves, both ends', tw: { tL, tR, how: so.how } };
+            // 1.53.0 (SN 53.5 tests): a result off the line (more than 2 % beyond either end) means a front was missed or
+            // taken from noise (e.g. a fault at a voltage zero launches almost no wave); it is not used
+            if (isFinite(d) && d >= -0.02 * P.len && d <= 1.02 * P.len) return { d: fromL(Math.min(P.len, Math.max(0, d))), src: 'travelling waves, both ends', tw: { tL, tR, how: so.how } };
         }
         const tw = me.tw || null;
         if (P.mode === 'single' && tw && tw.t2 !== null) {
             // near half: t2 is the wave from the fault (d = v dt / 2); far half: from the other bus (d = L - v dt / 2).
             // One end cannot tell them apart, so the half is taken from the impedance distance when there is one.
             const dN = P.v * 1000 * (tw.t2 - tw.t1) / 2, zi = r && r.main && isFinite(r.main.d) ? r.main.d : NaN, far = isFinite(zi) && Math.abs(zi - (P.len - dN)) < Math.abs(zi - dN);
-            if (isFinite(dN)) return { d: far ? P.len - dN : dN, src: `travelling waves, this end (${far ? 'far' : 'near'} half${isFinite(zi) ? ', from the impedance distance' : ''})`, tw };
+            if (isFinite(dN) && dN <= 1.02 * P.len) return { d: far ? P.len - dN : dN, src: `travelling waves, this end (${far ? 'far' : 'near'} half${isFinite(zi) ? ', from the impedance distance' : ''})`, tw };
         }
         if (P.mode === 'double') { const te = twoEndCompute(r); if (te && te.best) { const b = te.rows.find(x => x.id === te.best); if (b && isFinite(b.d)) return { d: fromL(b.d), src: `two-ended impedance (${b.name})` }; } }
         if (r && r.main && isFinite(r.main.d)) return { d: r.main.d, src: 'Fault Analysis (impedance, this end)' };
