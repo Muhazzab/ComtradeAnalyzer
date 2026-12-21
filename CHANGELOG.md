@@ -2,6 +2,18 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.53.0] - 2026-12-21
+
+### Added
+- Harmonic View: a **%** button on each bar chart (beside the Table button) hides or shows the values on top of the bars; on by default, kept with the view, and the print follows it (sheet SN 28.9).
+- Events headsup: an orange eye icon in the title bar hides all orange signals (high for the whole record) and shows them again; the top line says how many are hidden ("· 2 orange hidden"). Kept in the browser (sheet SN 57.8).
+- Travelling Wave (Bewley lattice): the measured current waves of the record are drawn on the lattice (green): the change per sample of the aerial-mode current used for the detection, noise taken off, rightwards from this record's bus and placed so the first front sits on the first arrival. When the lattice fits the record, the later spikes fall on the arrival dots (sheet SN 53.1).
+
+### Changed
+- Travelling Wave: **Double-ended is offered only when both records are on absolute (GPS) time**: both CFG trigger time stamps present, L / R sync not manual, time stamps within 5 ms of the fault-inception sync, and a COMTRADE 2013 time quality code of 0-5 (10 µs or better) where given. Otherwise the option is greyed out with the reason, and the section stays single-ended (sheet SN 53.3).
+- Transform View: dq0 follows **Ref Angle**. With a signal chosen, d and q turn by that signal's angle at C1 (as the phasors do), so it sits at 0°; Absolute (0°) is unchanged and αβγ is a fixed frame (sheet SN 58.1).
+- Impedance Analysis: the **Zones** (zone builder) button is hidden while a RIO file is imported and comes back when the imported zones are removed (sheet SN 30.25).
+
 ## [1.52.0] - 2026-12-20
 
 ### Added
