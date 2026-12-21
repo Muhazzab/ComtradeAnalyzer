@@ -1537,7 +1537,7 @@ Phasor X = (&radic;2 / N) &Sigma; x[k]&middot;e<sup>&minus;j&theta;[k]</sup>   o
 <p>The <b>menu bar</b> at the top holds every action of the toolbar in words: <b>File</b> (open, save configuration, export, print, close), <b>View</b> (show or hide each section, ticked when shown; signals and groups; reset zoom; theme), <b>Tools</b> (groups, traces, math, sequence components, trigger time, box zoom), <b>Analysis</b> (Fault Analysis, fault summary, zone characteristics, remote record and synchronisation) and <b>Help</b> (this guide, the calculations, install as an app on a phone or tablet, About). Items that need a record are greyed out until one is open.</p>
 <p>Each menu item shows the icon of its toolbar button in the same colour, so menu and toolbar read alike. Also in the menus: <b>File &rarr; Recent records</b> (the last 8 records, kept in the browser, open again with one click), <b>File &rarr; Record information</b> (station, device, COMTRADE version, trigger and start time, duration, frequency, sampling, channels, primary or secondary values, CT and VT ratios, and the channel list; signals changed in Tools &rarr; Edit signals are listed with their new name, unit and scale), <b>View presets</b> (Fault study: Phasor, Impedance, Fault Location / Transformer; Timing: Digital, Signal Timing, SOE; Show everything), <b>Analysis &rarr; Transformer analysis</b>, <b>Report</b> (event report as an HTML file with the record information, headsup, fault analysis, charts and SOE; print; copy the headsup) and <b>Help &rarr; About</b>.</p>
 <p>The header bar keeps the everyday buttons; Group signals, Transformed / Scaled / Math trace, Sequence components and Adjust trigger time are in the <b>Tools</b> menu only. <b>View &rarr; Canvas order&hellip;</b> (also a header button) sets the order of the sections below the analog charts: click a section to select it (lightly highlighted) and move it with &#9650; / &#9660; (or the arrow keys), or drag it by its handle; <b>Default order</b> puts it back; the page and print follow it, and it is kept with the record. Default: Time Line, Phasor View, Harmonic View, Impedance Analysis, Travelling Wave (Bewley), Fault Location, Digital Event Chart, Signal Timing, Sequence of Events.</p>
-<p>A section switched off in the <b>View</b> menu is taken off the page completely (header too) and is not printed; switch it on again in the same menu. The print dialog ticks follow what is on the page, and changing a tick there shows or takes off that section on the page too.</p>
+<p>A section switched off in the <b>View</b> menu is taken off the page completely (header too) and is not printed; switch it on again in the same menu. The print dialog ticks follow the View menu, and changing a tick there switches that section on or off in the View menu too. A section hidden with its own eye stays ticked and is printed. A newly opened record starts with the analog charts, Digital Event Chart, Signal Timing and Sequence of Events; switch the analysis sections on in the View menu or with a View preset.</p>
 <p><b>Keyboard shortcuts:</b> Ctrl+O open, Ctrl+S save configuration, Ctrl+P print, Ctrl+I record information, F1 user guide, F2 Fault Analysis, F4 events headsup, F8 fault headsup, F9 event report.</p>
 <dl>
 <dt>Home</dt><dd>Closes the record (after asking) and returns to the start page.</dd>
@@ -1612,7 +1612,7 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 
 <section id="help-print" data-toc="Print to PDF" class="help-sub">
 <h3>Print to PDF</h3>
-<p>Choose the parts to print; the list follows the order of the page. Use the browser's <i>Save as PDF</i> printer. The digital chart is split over as many pages as it needs (about 31 signals a page). Folded (hidden) sections are not printed. The ticks follow the sections on the page, and a change of tick also shows or takes off the section on the page.</p>
+<p>Choose the parts to print; the list follows the order of the page. Use the browser's <i>Save as PDF</i> printer. The digital chart is split over as many pages as it needs (about 31 signals a page). The ticks follow the View menu: a section switched off there is unticked, and a change of tick switches the section on or off in the View menu too. A section hidden with its own eye stays ticked and is printed (it is shown for the print and hidden again after it).</p>
 </section>
 
 <section id="help-export" data-toc="Export COMTRADE" class="help-sub">
@@ -2207,9 +2207,11 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         drawAnalysisViews();
     });
 
+    let printUnfolded = [];
     window.addEventListener('afterprint', () => {
         clearDigitalPages();
         restorePrintLayout();
+        if (printUnfolded.length) { const b = printUnfolded; printUnfolded = []; setTimeout(() => b.forEach(x => x.click()), 0); }
         if (document.body.dataset.revertDark === 'true') {
             document.body.classList.remove('light-theme');
             delete document.body.dataset.revertDark;
@@ -2246,11 +2248,12 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         const items = [...document.querySelectorAll('#printModal .vis-item[data-row]')], at = (d) => document.getElementById(d.dataset.row);
         items.sort((a, b) => { const x = at(a), y = at(b); if (!x || !y) return (x ? 0 : 1) - (y ? 0 : 1); return x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1; });
         const after = document.getElementById('printOptAnalog').closest('.vis-item'); let ref = after; items.forEach(d => { ref.after(d); ref = d; });
-        // ticks follow what is on the page; changing one shows or takes off that canvas on the page too
-        items.forEach(d => { const row = at(d), cb = d.querySelector('input'); if (row) cb.checked = viewSecShown(row); });
+        // ticks follow the View menu (1.54.0, SN 56.13: a canvas hidden with its own eye stays ticked); changing one switches
+        // that canvas on or off in the View menu too
+        items.forEach(d => { const row = at(d), cb = d.querySelector('input'); if (row) cb.checked = viewSecOn(row); });
         document.getElementById('printModal').style.display = 'flex';
     });
-    document.querySelectorAll('#printModal .vis-item[data-row] input').forEach(cb => cb.addEventListener('change', () => { const id = cb.closest('.vis-item').dataset.row; if (document.getElementById(id)) setViewSection(id, cb.checked); }));
+    document.querySelectorAll('#printModal .vis-item[data-row] input').forEach(cb => cb.addEventListener('change', () => { const id = cb.closest('.vis-item').dataset.row; if (document.getElementById(id)) setViewSection(id, cb.checked, true); }));
 
     document.getElementById('execPrintBtn').addEventListener('click', () => {
         const originalTitle = document.title;
@@ -2267,6 +2270,10 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         [['printOptPhasor', 'pv'], ['printOptHarmonic', 'hv'], ['printOptImpedance', 'zv'], ['printOptFaultLoc', 'fl'], ['printOptTx', 'tx'], ['printOptTf', 'tf'], ['printOptBewley', 'bw']].forEach(([id, c]) => document.body.classList.toggle('print-hide-' + c, !document.getElementById(id).checked));
 
         document.getElementById('printModal').style.display = 'none';
+        // 1.54.0 (SN 56.13): ticked canvases hidden with their own eye are shown for the print and hidden again after it
+        printUnfolded = [...document.querySelectorAll('#printModal .vis-item[data-row] input')].filter(cb => cb.checked).map(cb => document.getElementById(cb.closest('.vis-item').dataset.row))
+            .filter(row => row && viewSecOn(row) && (row.classList.contains('section-collapsed') || row.classList.contains('fold-collapsed'))).map(viewSecToggleBtn).filter(Boolean);
+        printUnfolded.forEach(b => b.click());
         window.print();
         document.title = originalTitle;
     });
@@ -3410,6 +3417,9 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         // traces were already dropped above.) Not for a refresh or an L / R tab switch (restoreState), nor for a record opened in
         // the R tab, which shares the local end's line parameters.
         if (!restoreState && !pend) { zvState.rio = null; if (recTab !== 'R') FA_PARAMS.concat(['lpNote']).forEach(k => { faState[k] = ''; }); }   // the R tab keeps the shared line
+        // 1.54.0 (sheet SN 56.12): a newly opened record starts with the default view: the analog charts, Digital Event Chart,
+        // Signal Timing and Sequence of Events. The analysis canvases are off (switch them on in the View menu or a View preset).
+        if (!restoreState) { viewRemoved = new Set(VIEW_DEFAULT_OFF); paintViewRemoved(); }
         if (restoreState) {
             applyWorkspaceState(restoreState);
             processDataAndRender(restoreState.cursor1 !== null && restoreState.cursor1 !== undefined);
@@ -3496,6 +3506,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
 
     // canvases taken off the page from the View menu (or the print dialog): hidden completely, header too, and not printed
     let viewRemoved = new Set();
+    const VIEW_DEFAULT_OFF = ['row-PhasorView', 'row-HarmonicView', 'row-ImpedanceView', 'row-FaultLocation', 'row-Bewley', 'row-TransformerAnalysis', 'row-TransformView'];
     // ---- Canvas order (1.45.0, sheet SN 44.2 / 55): the sections below the analog charts always stand in one order, the
     // default or the user's own (View → Canvas order…), whatever order they were built or rebuilt in. Print follows the
     // page. The Time Line stays first (it is pinned while the sections scroll); sections up to the Digital Event Chart sit
@@ -3705,11 +3716,14 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
     const viewSecToggleBtn = (row) => row.querySelector('.fold-btn') || [...row.querySelectorAll('.chart-header .section-toggle')].find(b => /^(Show|Hide) the/.test(b.title || ''));
     const viewSecShown = (row) => !!row && !viewRemoved.has(row.id) && row.style.display !== 'none' && !row.classList.contains('section-collapsed') && !row.classList.contains('fold-collapsed');
     // show (unfolded) or take off a canvas; the View menu and the print dialog both use this, so they always agree
-    function setViewSection(id, on) {
+    // 1.54.0 (sheet SN 56.13): the print dialog ticks follow the View menu only (viewSecOn); a canvas hidden with its own eye
+    // stays ticked and is printed (it is shown for the print and hidden again after it).
+    const viewSecOn = (row) => !!row && !viewRemoved.has(row.id) && row.style.display !== 'none';
+    function setViewSection(id, on, keepFold) {
         const row = document.getElementById(id); if (!row) return;
         if (on) {
             viewRemoved.delete(id); paintViewRemoved();
-            if (row.classList.contains('section-collapsed') || row.classList.contains('fold-collapsed')) { const b = viewSecToggleBtn(row); if (b) b.click(); }
+            if (!keepFold && (row.classList.contains('section-collapsed') || row.classList.contains('fold-collapsed'))) { const b = viewSecToggleBtn(row); if (b) b.click(); }
         } else { viewRemoved.add(id); paintViewRemoved(); }
         saveViewState();
     }
@@ -4493,7 +4507,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.53.0', APP_RELEASE = '21 Dec 2026';
+    const APP_VERSION = '1.54.0', APP_RELEASE = '21 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -5958,7 +5972,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         btn.type = 'button'; btn.classList.add('fold-btn');
         const paint = () => {
             row.classList.toggle('fold-collapsed', !!foldState[key]);
-            btn.innerHTML = foldState[key] ? ICON_EYE : ICON_EYE_OFF; btn.title = foldState[key] ? `Show ${what}` : `Hide ${what} (it is then not printed either)`;
+            btn.innerHTML = foldState[key] ? ICON_EYE : ICON_EYE_OFF; btn.title = foldState[key] ? `Show ${what}` : `Hide ${what} (it is still printed; switch it off in the View menu to leave it out)`;
         };
         btn.addEventListener('click', () => {
             foldState[key] = !foldState[key]; paint(); saveViewState();
@@ -6762,7 +6776,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const applyCollapsed = () => {
             row.classList.toggle('section-collapsed', state.collapsed);
             if (state.iconToggle) { tog.innerHTML = state.collapsed ? ICON_EYE : ICON_EYE_OFF; tog.classList.add('section-toggle-icon'); } else tog.textContent = state.collapsed ? 'Show' : 'Hide';
-            tog.title = state.collapsed ? `Show the ${title}` : `Hide the ${title} (it is then not printed either)`;
+            tog.title = state.collapsed ? `Show the ${title}` : `Hide the ${title} (it is still printed; switch it off in the View menu to leave it out)`;
         };
         applyCollapsed();
         state.cards.forEach(card => { if (card.tlc) makeCardTimeline(card); });
@@ -8681,7 +8695,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         row.innerHTML = `<div class="chart-header"><h3 style="margin:0; color:var(--primary-text);">Transformer Analysis</h3><div class="section-tools"><select class="tx-group" title="Current group shown in the harmonic trend">${c.A.map(x => `<option${x.g.name === faState.txGroup ? ' selected' : ''}>${escapeHtml(x.g.name)}</option>`).join('')}</select><button type="button" class="pv-chip chip-icon tx-set" title="Record type and the harmonic and CT saturation levels">${ICON_GEAR}</button><button type="button" class="section-toggle section-toggle-icon tx-tog"></button></div></div>
 <div class="tx-body"><div class="tx-verdicts"></div><div class="tx-chart"><canvas></canvas></div><div class="tx-table"></div></div>`;
         zone.appendChild(row);
-        const tog = row.querySelector('.tx-tog'), apply = () => { row.classList.toggle('section-collapsed', !!faState.txCollapsed); tog.innerHTML = faState.txCollapsed ? ICON_EYE : ICON_EYE_OFF; tog.title = faState.txCollapsed ? 'Show the Transformer Analysis' : 'Hide the Transformer Analysis (it is then not printed either)'; };
+        const tog = row.querySelector('.tx-tog'), apply = () => { row.classList.toggle('section-collapsed', !!faState.txCollapsed); tog.innerHTML = faState.txCollapsed ? ICON_EYE : ICON_EYE_OFF; tog.title = faState.txCollapsed ? 'Show the Transformer Analysis' : 'Hide the Transformer Analysis (it is still printed; switch it off in the View menu to leave it out)'; };
         tog.addEventListener('click', () => { faState.txCollapsed = !faState.txCollapsed; apply(); saveViewState(); if (!faState.txCollapsed) drawTransformerRow(); });
         row.querySelector('.tx-set').addEventListener('click', () => openFaultAnalysis());
         row.querySelector('.tx-group').addEventListener('change', (e) => { faState.txGroup = e.target.value; saveViewState(); drawTransformerRow(); });
@@ -8747,7 +8761,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const set = document.createElement('button'); set.type = 'button'; set.className = 'pv-chip fa-settings chip-icon'; set.innerHTML = ICON_GEAR; set.title = 'Signals, fault timing, parallel line, algorithms and line parameters';
         set.addEventListener('click', () => openFaultAnalysis()); tools.appendChild(set);
         const tog = document.createElement('button'); tog.type = 'button'; tog.className = 'section-toggle section-toggle-icon';
-        const applyCollapsed = () => { row.classList.toggle('section-collapsed', faState.collapsed); tog.innerHTML = faState.collapsed ? ICON_EYE : ICON_EYE_OFF; tog.title = faState.collapsed ? 'Show the Fault Location' : 'Hide the Fault Location (it is then not printed either)'; };
+        const applyCollapsed = () => { row.classList.toggle('section-collapsed', faState.collapsed); tog.innerHTML = faState.collapsed ? ICON_EYE : ICON_EYE_OFF; tog.title = faState.collapsed ? 'Show the Fault Location' : 'Hide the Fault Location (it is still printed; switch it off in the View menu to leave it out)'; };
         tog.addEventListener('click', () => { faState.collapsed = !faState.collapsed; applyCollapsed(); saveViewState(); refreshFaultResults(); });
         tools.appendChild(tog); header.appendChild(tools); row.appendChild(header);
         const body = document.createElement('div'); body.className = 'fa-section-body'; row.appendChild(body);
@@ -8913,7 +8927,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         q('.bw-mode').value = faState.bwMode; q('.bw-d').value = faState.bwD || ''; q('.bw-v').value = faState.bwV || ''; q('.bw-n').value = String(faState.bwN || 4);
         const ch = () => { faState.bwMode = q('.bw-mode').value; faState.bwD = q('.bw-d').value; faState.bwV = q('.bw-v').value; faState.bwN = q('.bw-n').value; saveViewState(); refreshFaultResults(); };
         ['.bw-mode', '.bw-n'].forEach(s => q(s).addEventListener('change', ch)); ['.bw-d', '.bw-v'].forEach(s => q(s).addEventListener('input', ch));
-        const tog = q('.bw-tog'), apply = () => { row.classList.toggle('section-collapsed', !!faState.bwCollapsed); tog.innerHTML = faState.bwCollapsed ? ICON_EYE : ICON_EYE_OFF; tog.title = faState.bwCollapsed ? 'Show the Bewley lattice' : 'Hide the Bewley lattice (it is then not printed either)'; };
+        const tog = q('.bw-tog'), apply = () => { row.classList.toggle('section-collapsed', !!faState.bwCollapsed); tog.innerHTML = faState.bwCollapsed ? ICON_EYE : ICON_EYE_OFF; tog.title = faState.bwCollapsed ? 'Show the Bewley lattice' : 'Hide the Bewley lattice (it is still printed; switch it off in the View menu to leave it out)'; };
         tog.addEventListener('click', () => { faState.bwCollapsed = !faState.bwCollapsed; apply(); saveViewState(); refreshFaultResults(); });
         apply();
     }
