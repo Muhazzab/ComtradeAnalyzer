@@ -451,13 +451,26 @@
         body.light-theme #eventsHeadsup .eh-tbl tr.eh-pinned td:first-child { box-shadow: inset 4px 0 0 #2563eb; }
         #eventsHeadsup .eh-legend { display: grid; grid-template-columns: auto auto 1fr; gap: 4px 6px; margin: 8px 12px; padding: 6px 10px; border: 1px solid var(--text-muted); border-radius: 6px; color: var(--text-muted); }   /* 1.51.0: Beginning / Orange key, colons lined up */
         #eventsHeadsup .eh-empty, #eventsHeadsup .eh-note { padding: 8px 12px; color: var(--text-muted); }
-        #eventsHeadsup .eh-grip { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 50%, var(--text-muted) 50%, var(--text-muted) 58%, transparent 58%, transparent 70%, var(--text-muted) 70%, var(--text-muted) 78%, transparent 78%); border-bottom-right-radius: 8px; opacity: 0.7; }
+        /* 1.52.0 (sheet SN 57.1, 57.4): names stay on one line (the body scrolls sideways if the panel is narrower), and the
+           panel resizes from every side and corner when floating; docked, the left edge sets the width and the bottom edge the height */
+        #eventsHeadsup .eh-name { white-space: nowrap; overflow-wrap: normal; }
+        #eventsHeadsup .eh-rs { position: absolute; z-index: 2; touch-action: none; }
+        #eventsHeadsup .eh-rs[data-dir="n"], #eventsHeadsup .eh-rs[data-dir="s"] { left: 10px; right: 10px; height: 8px; cursor: ns-resize; }
+        #eventsHeadsup .eh-rs[data-dir="e"], #eventsHeadsup .eh-rs[data-dir="w"] { top: 10px; bottom: 10px; width: 8px; cursor: ew-resize; }
+        #eventsHeadsup .eh-rs[data-dir="n"] { top: -4px; } #eventsHeadsup .eh-rs[data-dir="s"] { bottom: -4px; }
+        #eventsHeadsup .eh-rs[data-dir="w"] { left: -4px; } #eventsHeadsup .eh-rs[data-dir="e"] { right: -4px; }
+        #eventsHeadsup .eh-rs[data-dir="nw"], #eventsHeadsup .eh-rs[data-dir="ne"], #eventsHeadsup .eh-rs[data-dir="sw"] { width: 14px; height: 14px; }
+        #eventsHeadsup .eh-rs[data-dir="nw"] { left: -4px; top: -4px; cursor: nwse-resize; } #eventsHeadsup .eh-rs[data-dir="ne"] { right: -4px; top: -4px; cursor: nesw-resize; }
+        #eventsHeadsup .eh-rs[data-dir="sw"] { left: -4px; bottom: -4px; cursor: nesw-resize; }
+        #eventsHeadsup.eh-docked .eh-rs:not([data-dir="w"]):not([data-dir="s"]) { display: none; }
+        #eventsHeadsup.eh-docked .eh-rs[data-dir="w"] { top: 0; bottom: 0; left: -5px; width: 9px; }
+        #eventsHeadsup.eh-docked .eh-rs[data-dir="s"] { left: 0; right: 0; bottom: 0; }
+        #eventsHeadsup.eh-docked.eh-dockh { bottom: auto; height: var(--eh-dh) !important; border-bottom: 1px solid var(--border-color); border-bottom-left-radius: 8px; }
+        #eventsHeadsup .eh-grip { position: absolute; z-index: 3; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 50%, var(--text-muted) 50%, var(--text-muted) 58%, transparent 58%, transparent 70%, var(--text-muted) 70%, var(--text-muted) 78%, transparent 78%); border-bottom-right-radius: 8px; opacity: 0.7; }
         #eventsHeadsup.eh-docked .eh-grip { display: none; }
-        /* 1.51.0: a second resize grip at the bottom-left corner (mirror of the bottom-right one); docked, it sets the width */
+        /* 1.51.0: a second resize grip at the bottom-left corner (mirror of the bottom-right one); docked, it sets the width; 1.52.0: it is the sw handle */
         #eventsHeadsup .eh-gripl { position: absolute; left: 0; bottom: 0; width: 18px; height: 18px; cursor: nesw-resize; touch-action: none; z-index: 2; background: linear-gradient(225deg, transparent 50%, var(--text-muted) 50%, var(--text-muted) 58%, transparent 58%, transparent 70%, var(--text-muted) 70%, var(--text-muted) 78%, transparent 78%); border-bottom-left-radius: 8px; opacity: 0.7; }
         #eventsHeadsup.eh-docked .eh-gripl { cursor: ew-resize; border-bottom-left-radius: 0; }
-        #eventsHeadsup .eh-edge { display: none; position: absolute; left: -5px; top: 0; bottom: 0; width: 9px; cursor: ew-resize; touch-action: none; }
-        #eventsHeadsup.eh-docked .eh-edge { display: block; }
         @media print { #eventsHeadsup { display: none !important; } }
         /* About: version, release date and credits at the bottom of the page */
         .about-footer { border-top: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-muted); font-size: 0.82em; padding: 10px 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; text-align: center; }
@@ -558,6 +571,17 @@
         .stats-table.hv-table th.c1-head { color: var(--c1-head); } .stats-table.hv-table th.c2-head { color: var(--c2-head); }
         @media screen and (max-width: 768px) { .hv-wrap { flex-direction: column; } .hv-bars, .hv-wrap > .hv-bars { width: 100%; flex: none; height: 230px; } .hv-table-wrap { max-width: 100%; } .chart-header:has(.section-tools) { height: auto; flex-wrap: wrap; gap: 6px; } }
         .pv-timeline { flex-grow: 0 !important; }
+        /* 1.52.0 Transform View (αβγ / dq0): time chart on top, then the locus and the values side by side */
+        .tf-time { position: relative; width: 100%; }
+        .tf-low { display: flex; gap: 14px; align-items: flex-start; margin-top: 8px; flex-wrap: wrap; }
+        .tf-xy { position: relative; width: 280px; flex: none; }
+        .tf-table { flex: 1 1 320px; min-width: 0; }
+        .tf-table .tf-tbl { width: auto !important; table-layout: auto !important; }
+        .tf-tbl td, .tf-tbl th { text-align: right; padding: 4px 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .tf-tbl td:first-child, .tf-tbl th:first-child { text-align: left; }
+        .stats-table.tf-tbl th, .stats-table.tf-tbl td { width: auto; }
+        .stats-table.tf-tbl td.c1-txt { color: var(--c1-txt); } .stats-table.tf-tbl td.c2-txt { color: var(--c2-txt); }
+        .tf-note { margin-top: 6px; color: var(--text-muted); font-size: 0.85em; }
         .pv-card { border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; background: var(--table-bg); break-inside: avoid; page-break-inside: avoid; }
         .pv-title { font-weight: bold; font-size: 0.85em; margin-bottom: 4px; color: var(--text-main); }
         .pv-pair { display: flex; gap: 40px; justify-content: center; position: relative; padding-bottom: 12px; }
@@ -704,7 +728,7 @@
             body.print-hide-digital #row-D { display: none !important; }
             body.print-hide-timing #row-SignalTiming { display: none !important; }
             body.print-hide-soe #row-Chronological-SOE { display: none !important; }
-            body.print-hide-pv #row-PhasorView, body.print-hide-hv #row-HarmonicView, body.print-hide-zv #row-ImpedanceView, body.print-hide-fl #row-FaultLocation, body.print-hide-tx #row-TransformerAnalysis, body.print-hide-bw #row-Bewley { display: none !important; }
+            body.print-hide-pv #row-PhasorView, body.print-hide-hv #row-HarmonicView, body.print-hide-zv #row-ImpedanceView, body.print-hide-fl #row-FaultLocation, body.print-hide-tx #row-TransformerAnalysis, body.print-hide-tf #row-TransformView, body.print-hide-bw #row-Bewley { display: none !important; }
 
             /* Fix blank / near-blank pages: */
             /* 1. A flex body can stop some browsers from splitting the report across pages. */
@@ -969,6 +993,7 @@
         <button type="button" class="mb-item" data-sec="row-FaultLocation"><span class="mb-chk"></span>Fault Location</button>
         <button type="button" class="mb-item" data-sec="row-Bewley"><span class="mb-chk"></span>Travelling Wave (Bewley)</button>
         <button type="button" class="mb-item" data-sec="row-TransformerAnalysis"><span class="mb-chk"></span>Transformer Analysis</button>
+        <button type="button" class="mb-item" data-sec="row-TransformView"><span class="mb-chk"></span>Transform View (αβγ / dq0)</button>
         <button type="button" class="mb-item" data-sec="row-D"><span class="mb-chk"></span>Digital Event Chart</button>
         <button type="button" class="mb-item" data-sec="row-SignalTiming"><span class="mb-chk"></span>Signal Timing</button>
         <button type="button" class="mb-item" data-sec="row-Chronological-SOE"><span class="mb-chk"></span>Sequence of Events</button>
@@ -1422,6 +1447,7 @@
             <div class="vis-item print-opt-sec" data-row="row-FaultLocation"><input type="checkbox" id="printOptFaultLoc" checked><label for="printOptFaultLoc">Fault Location</label></div>
             <div class="vis-item print-opt-sec" data-row="row-Bewley"><input type="checkbox" id="printOptBewley" checked><label for="printOptBewley">Travelling Wave (Bewley)</label></div>
             <div class="vis-item print-opt-sec" data-row="row-TransformerAnalysis"><input type="checkbox" id="printOptTx" checked><label for="printOptTx">Transformer Analysis</label></div>
+            <div class="vis-item print-opt-sec" data-row="row-TransformView"><input type="checkbox" id="printOptTf" checked><label for="printOptTf">Transform View (αβγ / dq0)</label></div>
             <div style="display: flex; gap: 10px; margin-top: 20px;">
                 <button id="execPrintBtn" class="btn-default" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
@@ -1457,7 +1483,7 @@
 <li><b>Open a saved configuration:</b> drop a <code>.json</code> made with <i>Save Configuration</i> together with (or after) the record to get back groups, math traces, colours, cursors and views. A JSON that is not such a configuration, or that was saved for a record with other channels, is not loaded, and a message says why.</li>
 <li><b>Refresh keeps the record:</b> the open record and the view (cursors, zoom, sections, settings) are kept in this browser tab, so a page refresh brings you back to the same place. <b>Home</b> closes the record.</li>
 <li><b>Fault headsup:</b> when a record is opened, a card at the top right gives the fault type, the inception (time of day and ms from the trigger), fault current, faulted voltage, distance (once the line parameters are entered in Fault Analysis) and the faulty loop. Then, each on its own line: <b>Relay trip</b> (inception to the first trip signal), <b>CB opening</b> (trip to breaker open, or to the end of the fault current, marked *), <b>Fault clearing</b> (inception to the end of the fault current) and <b>Autoreclose</b> (dead time from breaker open to the close command, and successful / unsuccessful from the 79 signals or a trip after reclosing; the line is shown only when the autoreclose started or a reclosing happened). Without 79 / breaker signals (or without a breaker-open time) the dead time comes from the analog signals: the line voltage disappears (under 20 %) or the line current stops when the breaker opens, and the voltage (back over 80 %) or current comes back when it recloses; a fault current again after reclosing means unsuccessful. A close signal, voltage or current back within 100 ms of the breaker opening or the line going dead is not taken as a reclosure. Signals are found by channel name; hover a time for its signal. <b>Possible CT saturation</b> is added when it is clear. For a transformer record it shows the transformer verdicts instead. <b>Copy</b> copies it as text; <b>Fault Analysis</b> opens the full results; &times; closes it; <b>View &rarr; Fault headsup</b> (F8) shows it again.</li>
-<li><b>Events headsup:</b> <b>View &rarr; Events headsup</b> (F4) opens a panel on the right that lists every binary (digital) signal that is high at cursor C1. Its top line gives the C1 time and how many signals are high (for example <i>C1 103.018 ms &middot; 12 of 134 high</i>); then a table with one row per signal, in channel order, in three columns: <b>Signal number</b> (the binary channel number in the recorder&rsquo;s configuration), <b>Signal Name</b> (in green; in orange only for a signal that is high for the whole record, from its first sample to its last) and <b>Activated since (in ms)</b>, the time it last went high before C1 (whole ms from the trigger; <i>Beginning</i> for a signal that has been high from the start of the record up to C1). The column headings stay on top as the list scrolls. Click the pin beside a signal number to pin that signal: while it is high it is listed at the top, on a blue bar; while it is low it is not listed. Click the pin again to unpin it. Pins are kept in the browser by signal name, so they carry over to the next record from the same relay. The panel opens as wide as it needs to show, on one line, the name of every binary signal that goes high anywhere in the record (up to 60 % of the window; a longer name wraps), so its width does not change as C1 moves. Hover a line for the time of day and how long it has been high. The list follows C1 as you move it. Drag the panel&rsquo;s left edge to make it wider; drag its title bar to take it off the side and move it anywhere (then the bottom-right or bottom-left corner resizes it, and &#8677; docks it on the right again). A finger works too; its place and size are remembered. &times; or F4 closes it.</li>
+<li><b>Events headsup:</b> <b>View &rarr; Events headsup</b> (F4) opens a panel on the right that lists every binary (digital) signal that is high at cursor C1. Its top line gives the C1 time and how many signals are high (for example <i>C1 103.018 ms &middot; 12 of 134 high</i>); then a table with one row per signal, in channel order, in three columns: <b>Signal number</b> (the binary channel number in the recorder&rsquo;s configuration), <b>Signal Name</b> (in green; in orange only for a signal that is high for the whole record, from its first sample to its last) and <b>Activated since (in ms)</b>, the time it last went high before C1 (whole ms from the trigger; <i>Beginning</i> for a signal that has been high from the start of the record up to C1). The column headings stay on top as the list scrolls. Click the pin beside a signal number to pin that signal: while it is high it is listed at the top, on a blue bar; while it is low it is not listed. Click the pin again to unpin it. Pins are kept in the browser by signal name, so they carry over to the next record from the same relay. The panel opens as wide as it needs to show, on one line, the name of every binary signal that goes high anywhere in the record (up to 85 % of the window; names never wrap, and a longer one scrolls sideways), so its width does not change as C1 moves. Hover a line for the time of day and how long it has been high. The list follows C1 as you move it. Docked, drag the panel&rsquo;s left edge to change its width and its bottom edge to change its height; drag its title bar to take it off the side and move it anywhere. Floating, it resizes from any side or corner (left, right, top, bottom; grips at the bottom-right and bottom-left corners); docked, the bottom-left grip also sets the width, and &#8677; docks it on the right again. A finger works too; its place and size are remembered. &times; or F4 closes it.</li>
 <li><b>Escape</b> closes the top pop-up and cancels box zoom.</li>
 <li>Every panel title has a small <span class="help-q-demo">?</span> that opens this guide at the part for that panel. The <span class="help-q-demo">?</span> in the header opens the whole guide.</li>
 </ul>
@@ -1627,7 +1653,7 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 
 <section id="help-harmonic" data-toc="Harmonic View">
 <h2>Harmonic View</h2>
-<p>Harmonic spectrum at cursor C1 for each signal: bars in % of the fundamental, the THD above the bars, and a table (Table button) with fundamental, DC, THD, I2/I1 and each harmonic: one row per signal, the harmonics in columns (on screen and in print). The window is 1, 2, 4 or 10 cycles; longer windows separate harmonics better.</p>
+<p>Harmonic spectrum at cursor C1 for each signal: bars in % of the fundamental (each bar carries its value on top), the THD above the bars, and a table (Table button) with fundamental, DC, THD, I2/I1 and each harmonic: one row per signal, the harmonics in columns (on screen and in print). The window is 1, 2, 4 or 10 cycles; longer windows separate harmonics better.</p>
 <span class="help-f">H<sub>h</sub> = (&radic;2 / N) | &Sigma; x[k]&middot;e<sup>&minus;j h &theta;[k]</sup> |      h = 1 &hellip; 31 (or up to half the sample rate)
 DC = &Sigma; x[k] / N
 THD = &radic;( &Sigma;<sub>h&ge;2</sub> H<sub>h</sub>&sup2; ) / H<sub>1</sub> &times; 100 %</span>
@@ -1642,7 +1668,7 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <p>The voltage and current groups, k0, mutual compensation and the impedance method (Traditional k0, Classical kr-kx, Reactance RMD, Separate RF / SARC) come from the <a data-go="fault">Fault Analysis</a> settings, see <a data-go="formulas">Calculations</a>. Before line parameters are entered, the phase-ground loop is uncompensated.</p>
 <h3>Using the R-X plot</h3>
 <ul>
-<li>Left-drag: zoom to a box. Right-drag: pan. Drag on the R or X axis: zoom. Double-click or <b>Fit</b>: fit to the loci and zones. Pinch on a touch screen. R and X always have the same scale, so angles are true.</li>
+<li>Left-drag: zoom to a box. Right-drag: pan. Drag on the R or X axis: zoom. Double-click or <b>Fit</b>: fit to the zones shown (imported or built), as close as they allow even inside the &plusmn;100 &Omega; limit; with no zones, to the whole locus over the time range shown. The plot does not zoom in and out as C1 and C2 move along the timeline. Pinch on a touch screen. R and X always have the same scale, so angles are true.</li>
 <li>Click a loop name in the legend to hide or show it. Drag the bottom edge to resize. <b>Table</b> shows or hides the table.</li>
 <li><b>Import RIO</b> (or drop a <code>.rio</code> on the page): draws the zones of a relay test file (Omicron RIO: LINE, LINEP, ARC, ARCP, CIRCLE, MHO, LENS; FAULTLOOP LN / LL / ALL). Phase-ground zones (LN, L-E, PG, AN, BN, CN ...) go on the phase-ground plot only, phase-phase zones (LL, L-L, PP, AB, BC, CA, LLL ...) on the phase-phase plot only, zones for all loops on both; a zone with no FAULTLOOP is placed by its label (for example <i>Z1 PG</i>, <i>Z2 L-L</i>). Secondary zones are converted with the VT/CT ratios of the RIO. Export puts the imported file back out; the bin removes the zones.</li>
 <li><b>Zones</b> opens the zone builder.</li>
@@ -1786,6 +1812,14 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <dt>Synchronised, fault loop with both-end I2</dt><dd>Local fault loop with the total fault current I2<sub>L</sub> + I2<sub>R</sub> as reference (Takagi type). With mutual compensation on, the phase-ground loop current includes k0M&middot;IN<sub>p</sub>.</dd>
 </dl>
 <p><b>Best</b> (&#9733;): the result that is on the line, steady over the overlap of both fault windows (small p90 &minus; p10 spread) and closest to the median of the other methods; zero sequence, and lumped methods when B1 is set, get a small handicap.</p>
+</section>
+
+<section id="help-transformview" data-toc="Transform View (αβγ / dq0)">
+<h2>Transform View (&alpha;&beta;&gamma; / dq0)</h2>
+<p>A first version. One card for each three-phase voltage or current group: the three components over time (cursors and zoom as on the analog charts), the &alpha;&beta; (or dq) locus over the time range shown with the C1 and C2 points, and a table of the values at C1 and C2 with the length and angle of the space vector. <b>&alpha;&beta;&gamma;</b> / <b>dq0</b> in the header picks the transform. The values are instantaneous, in the units of the group&rsquo;s chart (primary or secondary as the Scale setting).</p>
+<span class="help-f">Clarke:  &alpha; = (2a &minus; b &minus; c) / 3     &beta; = (b &minus; c) / &radic;3     &gamma; = (a + b + c) / 3
+Park:    d = &alpha; cos &theta; + &beta; sin &theta;     q = &minus;&alpha; sin &theta; + &beta; cos &theta;     0 = &gamma;</span>
+<p>Amplitude-invariant: a balanced set of peak A traces an &alpha;&beta; circle of radius A. &gamma; (and 0) is the zero-sequence part, a third of the residual. &theta; is the angle of the absolute reference (a sine at 0&deg; at the trigger, as the phasors; it follows the AFC source when one is chosen), so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak); unbalance (negative sequence) shows as a ripple at twice the frequency, and a DC offset as a ripple at the frequency. With Phase Seq ACB, b and c are swapped.</p>
 </section>
 
 <section id="help-digital" data-toc="Digital Event Chart">
@@ -2224,7 +2258,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         document.body.classList.toggle('print-hide-digital', hideDigital);
         document.body.classList.toggle('print-hide-timing', hideTiming);
         document.body.classList.toggle('print-hide-soe', hideSoe);
-        [['printOptPhasor', 'pv'], ['printOptHarmonic', 'hv'], ['printOptImpedance', 'zv'], ['printOptFaultLoc', 'fl'], ['printOptTx', 'tx'], ['printOptBewley', 'bw']].forEach(([id, c]) => document.body.classList.toggle('print-hide-' + c, !document.getElementById(id).checked));
+        [['printOptPhasor', 'pv'], ['printOptHarmonic', 'hv'], ['printOptImpedance', 'zv'], ['printOptFaultLoc', 'fl'], ['printOptTx', 'tx'], ['printOptTf', 'tf'], ['printOptBewley', 'bw']].forEach(([id, c]) => document.body.classList.toggle('print-hide-' + c, !document.getElementById(id).checked));
 
         document.getElementById('printModal').style.display = 'none';
         window.print();
@@ -2268,9 +2302,43 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
             cfgData.analogs[index].hidden = !state;
             if(cfgData.originalAnalogs[index]) cfgData.originalAnalogs[index].hidden = !state;
         }
-        if (idPrefix === 'row-G-' || idPrefix === 'row-A-') drawAnalysisViews();
+        if (idPrefix === 'row-G-' || idPrefix === 'row-A-') { fillAfcRefSelects(); drawAnalysisViews(); }
     };
 
+    // 1.52.0 (sheet SN 56.11): AFC source and Ref Angle list only analog signals whose chart is shown (in a shown group,
+    // or ungrouped and not hidden). A signal already picked stays listed while it is hidden, so hiding a chart never
+    // changes the frequency tracking or the angle reference on its own.
+    function analogShownSet() {
+        const shown = new Set(), grouped = new Set();
+        customGroups.forEach(g => g.indices.forEach(i => { grouped.add(i); if (!g.hidden) shown.add(i); }));
+        cfgData.analogs.forEach((ch, i) => { if (!grouped.has(i) && !ch.hidden) shown.add(i); });
+        return shown;
+    }
+    function fillAfcRefSelects() {
+        if (!cfgData) return;
+        const shown = analogShownSet();
+        const offer = (ch, i, cur) => !(ch.deleted || ch.name === 'AFC Frequency' || ch.units === 'Hz/s') && (shown.has(i) || String(i) === cur);   // 1.46.0: ROCOF charts are not offered (SN 56.5)
+        const afcSelect = document.getElementById('afcSourceSelect'); 
+        const currentAfc = afcSelect.value;
+        afcSelect.innerHTML = '<option value="-1">Fixed (Nominal)</option>';
+        cfgData.analogs.forEach((ch, i) => { 
+            if (!offer(ch, i, currentAfc)) return;
+            const cleanName = ch.name.replace(/\(\s*\)/g, '').replace(/CH\d+/i, '').trim(); 
+            const opt = document.createElement('option'); opt.value = i; opt.textContent = ` ${cleanName}`; afcSelect.appendChild(opt); 
+        });
+        if (Array.from(afcSelect.options).some(o => o.value === currentAfc)) afcSelect.value = currentAfc; else afcSelect.value = "-1";
+
+        const refSelect = document.getElementById('refAngleSelect'); 
+        const currentRef = refSelect.value; const currentRefText = refSelect.selectedOptions[0] ? refSelect.selectedOptions[0].textContent : ''; refSelect.innerHTML = '<option value="-1">Absolute (0°)</option>';
+        const keepRef = currentRef !== '-1' && currentRefText ? (cfgData.analogs.findIndex(ch => ch && !ch.deleted && ` ${ch.name.replace(/\(\s*\)/g, '').replace(/CH\d+/i, '').trim()}` === currentRefText)) : -1;
+        cfgData.analogs.forEach((ch, i) => { 
+            if (!offer(ch, i, String(keepRef >= 0 ? keepRef : currentRef))) return;
+            const cleanName = ch.name.replace(/\(\s*\)/g, '').replace(/CH\d+/i, '').trim(); 
+            const opt = document.createElement('option'); opt.value = i; opt.textContent = ` ${cleanName}`; refSelect.appendChild(opt); 
+        });
+        const sameRef = currentRef !== '-1' && currentRefText ? Array.from(refSelect.options).find(o => o.textContent === currentRefText) : null;
+        if (sameRef) refSelect.value = sameRef.value; else if (Array.from(refSelect.options).some(o => o.value === currentRef)) refSelect.value = currentRef; else refSelect.value = "-1";
+    }
     window.toggleAllVis = function(type, state) {
         if (type === 'groups') { customGroups.forEach((g, i) => { toggleVisibility('row-G-', i, state); }); }
         else if (type === 'analogs') { cfgData.analogs.forEach((ch, i) => { toggleVisibility('row-A-', i, state); }); }
@@ -3415,7 +3483,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
             hiddenAnalogs: cfgData.analogs.map(ch => ch.hidden), deletedAnalogs: cfgData.originalAnalogs.map(ch => ch.deleted || false), digitalVisible: digitalVisible,
             triggerTimeStr: cfgData.triggerTimeStr, startTimeSec: cfgData.startTimeSec,
             controls: { scalingMode: document.querySelector('input[name="scalingMode"]:checked').value, calcMethod: sel('calcMethodSelect'), afcSource: sel('afcSourceSelect'), rocofWindow: sel('rocofWindowSelect'), rmsWindow: sel('rmsWindowSelect'), fftWindow: sel('fftWindowSelect'), refAngle: sel('refAngleSelect'), phaseSeq: sel('phaseSeqSelect') },
-            zoom: zoom, cursor1: cursor1, cursor2: cursor2, chartOrder: chartOrder, sections: { tl: tlState.sel, tlHidden: tlState.hidden, pv: pvState.collapsed, hv: hvState.collapsed, hvCycles: hvState.cycles, hvShow: hvState.show, hvHeights: hvState.heights, hvTables: hvState.tables, pvSel: pvState.sel ? [...pvState.sel] : null, pvSizes: pvState.sizes, hvSel: hvState.sel ? [...hvState.sel] : null, zv: zvState.collapsed, zvSel: zvState.sel ? [...zvState.sel] : null, zvV: zvState.v, zvI: zvState.i, zvK0m: zvState.k0m, zvK0a: zvState.k0a, zvShow: zvState.show, zvHeights: zvState.heights, zvTables: zvState.tables, zvRio: zvState.rio, zvOff: zvState.off, zvZb: zvState.zb || null, zvCur: zvState.cur, fold: Object.assign({}, foldState), removed: [...viewRemoved], order: sectionOrder.slice(), fa: Object.fromEntries(Object.keys(faState).map(k => [k, faState[k]])) },
+            zoom: zoom, cursor1: cursor1, cursor2: cursor2, chartOrder: chartOrder, sections: { tl: tlState.sel, tlHidden: tlState.hidden, pv: pvState.collapsed, hv: hvState.collapsed, hvCycles: hvState.cycles, hvShow: hvState.show, hvHeights: hvState.heights, hvTables: hvState.tables, pvSel: pvState.sel ? [...pvState.sel] : null, pvSizes: pvState.sizes, hvSel: hvState.sel ? [...hvState.sel] : null, zv: zvState.collapsed, zvSel: zvState.sel ? [...zvState.sel] : null, zvV: zvState.v, zvI: zvState.i, zvK0m: zvState.k0m, zvK0a: zvState.k0a, zvShow: zvState.show, zvHeights: zvState.heights, zvTables: zvState.tables, zvRio: zvState.rio, zvOff: zvState.off, zvZb: zvState.zb || null, zvCur: zvState.cur, tf: tfState.collapsed, tfSel: tfState.sel ? [...tfState.sel] : null, tfMode: tfState.mode, fold: Object.assign({}, foldState), removed: [...viewRemoved], order: sectionOrder.slice(), fa: Object.fromEntries(Object.keys(faState).map(k => [k, faState[k]])) },
             lightTheme: document.body.classList.contains('light-theme'), scrollY: window.scrollY
         };
     }
@@ -3427,7 +3495,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
     // page. The Time Line stays first (it is pinned while the sections scroll); sections up to the Digital Event Chart sit
     // in the analysis zone (the Time Line stays pinned over them), the ones after it below the zone.
     const SECTION_NAMES = { 'row-PhasorView': 'Phasor View', 'row-HarmonicView': 'Harmonic View', 'row-ImpedanceView': 'Impedance Analysis', 'row-Bewley': 'Travelling Wave (Bewley)',
-        'row-FaultLocation': 'Fault Location', 'row-TransformerAnalysis': 'Transformer Analysis', 'row-D': 'Digital Event Chart', 'row-SignalTiming': 'Signal Timing', 'row-Chronological-SOE': 'Sequence of Events' };
+        'row-FaultLocation': 'Fault Location', 'row-TransformerAnalysis': 'Transformer Analysis', 'row-TransformView': 'Transform View (αβγ / dq0)', 'row-D': 'Digital Event Chart', 'row-SignalTiming': 'Signal Timing', 'row-Chronological-SOE': 'Sequence of Events' };
     const SECTION_DEFAULT = Object.keys(SECTION_NAMES);
     let sectionOrder = [];   // the user's order (ids); empty = default
     const sectionOrderNow = () => { const own = sectionOrder.filter(id => SECTION_NAMES[id]); return own.concat(SECTION_DEFAULT.filter(id => !own.includes(id))); };
@@ -3663,10 +3731,10 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         savedZoom = state.zoom || null; cursor1 = state.cursor1 ?? null; cursor2 = state.cursor2 ?? null;
         chartOrder = Array.isArray(state.chartOrder) ? state.chartOrder : [];
         const sec = state.sections || {}; viewRemoved = new Set(Array.isArray(sec.removed) ? sec.removed : []); sectionOrder = Array.isArray(sec.order) ? sec.order.filter(id => SECTION_NAMES[id]) : []; paintViewRemoved(); tlState.sel = sec.tl || null; tlState.hidden = !!sec.tlHidden; pvState.collapsed = !!sec.pv; hvState.collapsed = !!sec.hv; hvState.cycles = sec.hvCycles || 2; hvState.heights = sec.hvHeights && typeof sec.hvHeights === 'object' ? sec.hvHeights : {}; hvState.tables = sec.hvTables && typeof sec.hvTables === 'object' ? sec.hvTables : {}; hvState.show = Array.isArray(sec.hvShow) && (sec.hvShow[0] || sec.hvShow[1]) ? [!!sec.hvShow[0], !!sec.hvShow[1]] : [true, false];
-        const toSel = (a) => Array.isArray(a) && a.length ? new Set(a) : null; pvState.sel = toSel(sec.pvSel); pvState.sizes = sec.pvSizes && typeof sec.pvSizes === 'object' ? sec.pvSizes : {}; hvState.sel = toSel(sec.hvSel); zvState.sel = toSel(sec.zvSel);
+        const toSel = (a) => Array.isArray(a) && a.length ? new Set(a) : null; pvState.sel = toSel(sec.pvSel); pvState.sizes = sec.pvSizes && typeof sec.pvSizes === 'object' ? sec.pvSizes : {}; hvState.sel = toSel(sec.hvSel); zvState.sel = toSel(sec.zvSel); tfState.sel = toSel(sec.tfSel); tfState.collapsed = !!sec.tf; tfState.mode = sec.tfMode === 'dq' ? 'dq' : 'ab';
         zvState.collapsed = !!sec.zv; zvState.v = sec.zvV || null; zvState.i = sec.zvI || null; zvState.k0m = +sec.zvK0m || 0; zvState.k0a = +sec.zvK0a || 0;
         zvState.show = Array.isArray(sec.zvShow) && (sec.zvShow[0] || sec.zvShow[1]) ? [!!sec.zvShow[0], !!sec.zvShow[1]] : [true, false];
-        zvState.heights = sec.zvHeights && typeof sec.zvHeights === 'object' ? sec.zvHeights : {}; zvState.tables = sec.zvTables && typeof sec.zvTables === 'object' ? sec.zvTables : {}; zvState.rio = sec.zvRio && Array.isArray(sec.zvRio.zones) ? sec.zvRio : null; zvState.off = sec.zvOff && typeof sec.zvOff === 'object' ? sec.zvOff : {};
+        zvState.heights = sec.zvHeights && typeof sec.zvHeights === 'object' ? sec.zvHeights : {}; zvState.tables = sec.zvTables && typeof sec.zvTables === 'object' ? sec.zvTables : {}; zvState.rio = sec.zvRio && Array.isArray(sec.zvRio.zones) ? rioReparse(sec.zvRio) : null; zvState.off = sec.zvOff && typeof sec.zvOff === 'object' ? sec.zvOff : {};
         zvState.zb = sec.zvZb && Array.isArray(sec.zvZb.zones) ? sec.zvZb : null; zvState.cur = Array.isArray(sec.zvCur) && (sec.zvCur[0] || sec.zvCur[1]) ? [!!sec.zvCur[0], !!sec.zvCur[1]] : [true, true]; const fd = sec.fold || {}; ['D', 'ST', 'SOE'].forEach(k => { foldState[k] = !!fd[k]; });
         if (sec.fa && typeof sec.fa === 'object') Object.keys(faState).forEach(k => { if (sec.fa[k] !== undefined) faState[k] = sec.fa[k]; }); faNormalize();
         if (!!state.lightTheme !== document.body.classList.contains('light-theme')) document.getElementById('themeToggleBtn').click();
@@ -4135,7 +4203,7 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
         ['#printModal .modal-header h3', 'print'], ['#visModal .modal-header h3', 'vis'], ['#exportModal .modal-header h3', 'export'],
         ['#faultModal .modal-header h3', 'fault'], ['#zbModal .modal-header h3', 'zones'], ['#recSyncModal .modal-header h3', 'tabs'],
         ['#row-TimeLine > .chart-header h3', 'timeline'], ['#row-PhasorView > .chart-header h3', 'phasor'], ['#row-HarmonicView > .chart-header h3', 'harmonic'],
-        ['#row-ImpedanceView > .chart-header h3', 'impedance'], ['#row-FaultLocation > .chart-header h3', 'location'], ['#row-TransformerAnalysis > .chart-header h3', 'transformer'], ['#row-Bewley > .chart-header h3', 'bewley'], ['#recInfoModal .modal-header h3', 'tools'], ['#aboutModal .modal-header h3', 'start'],
+        ['#row-ImpedanceView > .chart-header h3', 'impedance'], ['#row-FaultLocation > .chart-header h3', 'location'], ['#row-TransformerAnalysis > .chart-header h3', 'transformer'], ['#row-Bewley > .chart-header h3', 'bewley'], ['#row-TransformView > .chart-header h3', 'transformview'], ['#recInfoModal .modal-header h3', 'tools'], ['#aboutModal .modal-header h3', 'start'],
         ['#row-D .chart-header h3', 'digital'], ['#row-SignalTiming .chart-header h3', 'timing'], ['#row-Chronological-SOE .chart-header h3', 'soe']
     ];
     // Fault Analysis pop-up: one ? on each of its panels
@@ -4348,7 +4416,7 @@ ${t.warn.map(w => `<div class="fa-warn">${w}</div>`).join('')}<div class="fa-hin
     // ---- View presets (View menu): show one set of canvases and take the others off
     const VIEW_PRESETS = { fault: ['row-PhasorView', 'row-ImpedanceView', 'row-FaultLocation', 'row-Bewley', 'row-TransformerAnalysis'], timing: ['row-D', 'row-SignalTiming', 'row-Chronological-SOE'] };
     function applyViewPreset(p) {
-        const all = ['row-PhasorView', 'row-HarmonicView', 'row-ImpedanceView', 'row-FaultLocation', 'row-Bewley', 'row-TransformerAnalysis', 'row-D', 'row-SignalTiming', 'row-Chronological-SOE'].filter(id => document.getElementById(id));
+        const all = ['row-PhasorView', 'row-HarmonicView', 'row-ImpedanceView', 'row-FaultLocation', 'row-Bewley', 'row-TransformerAnalysis', 'row-TransformView', 'row-D', 'row-SignalTiming', 'row-Chronological-SOE'].filter(id => document.getElementById(id));
         const on = p === 'all' ? all : VIEW_PRESETS[p] || all;
         all.forEach(id => setViewSection(id, on.includes(id)));
         const first = on.map(id => document.getElementById(id)).find(Boolean); if (first && p !== 'all') first.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4418,7 +4486,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.51.0', APP_RELEASE = '20 Dec 2026';
+    const APP_VERSION = '1.52.0', APP_RELEASE = '20 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -4426,7 +4494,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // "since … ms" on the right). Dragging the title bar floats it (the corner grip resizes it); the left edge sets the
     // docked width; ⇥ docks it again. Place and size are kept in the browser, and it opens again after a refresh if it
     // was open. View → Events headsup or F4. Phones: a floating panel under the menu bar.
-    const EH_BOX_KEY = 'comtradeAnalyzer.eventsHeadsupBox', EH_DOCK_KEY = 'comtradeAnalyzer.eventsHeadsupDockW', EH_OPEN_KEY = 'comtradeAnalyzer.eventsHeadsupOpen';
+    const EH_BOX_KEY = 'comtradeAnalyzer.eventsHeadsupBox', EH_DOCK_KEY = 'comtradeAnalyzer.eventsHeadsupDockW', EH_OPEN_KEY = 'comtradeAnalyzer.eventsHeadsupOpen', EH_DOCKH_KEY = 'comtradeAnalyzer.eventsHeadsupDockH';
     let ehRestoreChecked = false;
     const ehEdgeCache = new WeakMap();   // digital sample array → indices where the signal goes high (0 if high from the start)
     function ehRisingEdges(arr) {
@@ -4436,21 +4504,24 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     }
     function ehClamp(el) {
         const W = window.innerWidth, H = window.innerHeight;
-        if (el.classList.contains('eh-docked')) { el.style.width = Math.max(240, Math.min(el.offsetWidth, W - 40)) + 'px'; return; }
+        if (el.classList.contains('eh-docked')) { el.style.width = Math.max(240, Math.min(el.offsetWidth, W - 40)) + 'px'; if (el.classList.contains('eh-dockh')) el.style.setProperty('--eh-dh', Math.max(140, Math.min(el.offsetHeight, H - el.offsetTop)) + 'px'); return; }
         const w = Math.min(el.offsetWidth, W - 8), h = Math.min(el.offsetHeight, H - 8);
         el.style.width = w + 'px'; el.style.height = h + 'px';
         el.style.left = Math.max(0, Math.min(el.offsetLeft, W - w)) + 'px'; el.style.top = Math.max(0, Math.min(el.offsetTop, H - h)) + 'px';
     }
     function ehSaveBox(el) {
         try {
-            if (el.classList.contains('eh-docked')) { localStorage.removeItem(EH_BOX_KEY); localStorage.setItem(EH_DOCK_KEY, String(el.offsetWidth)); }
+            if (el.classList.contains('eh-docked')) { localStorage.removeItem(EH_BOX_KEY); localStorage.setItem(EH_DOCK_KEY, String(el.offsetWidth)); if (el.classList.contains('eh-dockh')) localStorage.setItem(EH_DOCKH_KEY, String(el.offsetHeight)); else localStorage.removeItem(EH_DOCKH_KEY); }
             else localStorage.setItem(EH_BOX_KEY, JSON.stringify({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }));
         } catch (e) {}
     }
     function ehDock(el) {
         el.classList.add('eh-docked'); el.style.left = ''; el.style.top = ''; el.style.height = '';
         let w = 460; try { w = parseInt(localStorage.getItem(EH_DOCK_KEY), 10) || 460; } catch (e) {}
-        el.style.width = w + 'px'; ehClamp(el);
+        el.style.width = w + 'px';
+        let dh = 0; try { dh = parseInt(localStorage.getItem(EH_DOCKH_KEY), 10) || 0; } catch (e) {}   // 1.52.0: docked height set with the bottom edge
+        el.classList.toggle('eh-dockh', dh > 0); if (dh > 0) el.style.setProperty('--eh-dh', dh + 'px');
+        ehClamp(el);
     }
     // 1.51.0: the panel opens as wide as the table needs for every binary signal that goes high anywhere in the record
     // (names on one line, the widest time), so it does not have to change width as C1 moves and other signals come on.
@@ -4475,7 +4546,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         el.appendChild(m);
         const need = m.offsetWidth + (el.offsetWidth - el.clientWidth) + 18;   // + border + room for the scroll bar
         m.remove();
-        el.style.width = Math.round(Math.max(240, Math.min(need, window.innerWidth * 0.6))) + 'px'; ehClamp(el);
+        el.style.width = Math.round(Math.max(240, Math.min(need, window.innerWidth * 0.85))) + 'px'; ehClamp(el);   // 1.52.0 (SN 57.1): up to 85 % so names fit on one line
     }
     function hideEventsHeadsup() { const el = document.getElementById('eventsHeadsup'); if (el) el.remove(); try { sessionStorage.removeItem(EH_OPEN_KEY); } catch (e) {} }
     function toggleEventsHeadsup() { if (document.getElementById('eventsHeadsup')) hideEventsHeadsup(); else showEventsHeadsup(); }
@@ -4483,7 +4554,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!cfgData || document.getElementById('eventsHeadsup')) return;
         const el = document.createElement('div'); el.id = 'eventsHeadsup'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Events headsup');
         el.innerHTML = '<div class="eh-head" title="Drag to move"><b>Events headsup</b><button type="button" class="eh-dock" title="Dock on the right" aria-label="Dock on the right">&#8677;</button><button type="button" class="close-btn" title="Close (F4)" aria-label="Close the events headsup">&times;</button></div>'
-            + '<div class="eh-sub"></div><div class="eh-body"></div><div class="eh-grip" title="Drag to resize"></div><div class="eh-gripl" title="Drag to resize"></div><div class="eh-edge" title="Drag to change the width"></div>';
+            + '<div class="eh-sub"></div><div class="eh-body"></div>' + ['n', 's', 'e', 'w', 'nw', 'ne'].map(d => `<div class="eh-rs" data-dir="${d}" title="Drag to resize"></div>`).join('') + '<div class="eh-grip" data-dir="se" title="Drag to resize"></div><div class="eh-gripl" data-dir="sw" title="Drag to resize"></div>';
         document.body.appendChild(el);
         let box = null; try { box = JSON.parse(localStorage.getItem(EH_BOX_KEY)); } catch (e) {}
         if (box && isFinite(box.x) && isFinite(box.y) && box.w > 0 && box.h > 0) { el.style.left = box.x + 'px'; el.style.top = box.y + 'px'; el.style.width = box.w + 'px'; el.style.height = box.h + 'px'; ehClamp(el); }
@@ -4500,16 +4571,22 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const sx = e.clientX, sy = e.clientY, x0 = el.offsetLeft, y0 = el.offsetTop, w0 = el.offsetWidth; let h0 = el.offsetHeight;
             const move = (ev) => {
                 const dx = ev.clientX - sx, dy = ev.clientY - sy;
-                if (mode === 'gripl') {
-                    if (el.classList.contains('eh-docked')) { el.style.width = Math.max(240, Math.min(w0 - dx, window.innerWidth - 40)) + 'px'; return; }
-                    const w = Math.max(240, Math.min(w0 - dx, x0 + w0)); el.style.width = w + 'px'; el.style.left = (x0 + w0 - w) + 'px';
-                    el.style.height = Math.max(140, Math.min(h0 + dy, window.innerHeight - y0)) + 'px'; return;
+                if (mode !== 'move') {   // 1.52.0 (SN 57.4): resize from any side or corner
+                    const W = window.innerWidth, H = window.innerHeight;
+                    if (el.classList.contains('eh-docked')) {
+                        if (mode === 'w' || mode === 'sw') el.style.width = Math.max(240, Math.min(w0 - dx, W - 40)) + 'px';
+                        if (mode === 's') { const h = Math.max(140, Math.min(h0 + dy, H - y0)); el.classList.add('eh-dockh'); el.style.setProperty('--eh-dh', h + 'px'); }
+                        return;
+                    }
+                    if (mode.includes('e')) el.style.width = Math.max(240, Math.min(w0 + dx, W - x0)) + 'px';
+                    if (mode.includes('s')) el.style.height = Math.max(140, Math.min(h0 + dy, H - y0)) + 'px';
+                    if (mode.includes('w')) { const w = Math.max(240, Math.min(w0 - dx, x0 + w0)); el.style.width = w + 'px'; el.style.left = (x0 + w0 - w) + 'px'; }
+                    if (mode.includes('n')) { const h = Math.max(140, Math.min(h0 - dy, y0 + h0)); el.style.height = h + 'px'; el.style.top = (y0 + h0 - h) + 'px'; }
+                    return;
                 }
-                if (mode === 'edge') { el.style.width = Math.max(240, Math.min(w0 - dx, window.innerWidth - 40)) + 'px'; return; }
-                if (mode === 'grip') { el.style.width = Math.max(240, Math.min(w0 + dx, window.innerWidth - x0)) + 'px'; el.style.height = Math.max(140, Math.min(h0 + dy, window.innerHeight - y0)) + 'px'; return; }
                 if (el.classList.contains('eh-docked')) {   // pulled off the dock: float from the same place, at most 70 % of the window high
                     if (Math.hypot(dx, dy) < 6) return;
-                    h0 = Math.min(h0, Math.round(window.innerHeight * 0.7)); el.classList.remove('eh-docked');
+                    h0 = Math.min(h0, Math.round(window.innerHeight * 0.7)); el.classList.remove('eh-docked', 'eh-dockh');
                     el.style.left = x0 + 'px'; el.style.top = y0 + 'px'; el.style.width = w0 + 'px'; el.style.height = h0 + 'px';
                 }
                 el.style.left = Math.max(0, Math.min(x0 + dx, window.innerWidth - w0)) + 'px'; el.style.top = Math.max(0, Math.min(y0 + dy, window.innerHeight - h0)) + 'px';
@@ -4517,7 +4594,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const up = () => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); ehClamp(el); ehSaveBox(el); };
             handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
         });
-        grab(el.querySelector('.eh-head'), 'move'); grab(el.querySelector('.eh-grip'), 'grip'); grab(el.querySelector('.eh-gripl'), 'gripl'); grab(el.querySelector('.eh-edge'), 'edge');
+        grab(el.querySelector('.eh-head'), 'move'); el.querySelectorAll('.eh-rs, .eh-grip, .eh-gripl').forEach(h => grab(h, h.dataset.dir));
         try { sessionStorage.setItem(EH_OPEN_KEY, '1'); } catch (e) {}
         updateEventsHeadsup();
     }
@@ -5214,26 +5291,6 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             channelMetadata[cIdx].maxAbs = maxAbs;
         }
 
-        const afcSelect = document.getElementById('afcSourceSelect'); 
-        const currentAfc = afcSelect.value;
-        afcSelect.innerHTML = '<option value="-1">Fixed (Nominal)</option>';
-        cfgData.analogs.forEach((ch, i) => { 
-            if (ch.deleted || ch.name === 'AFC Frequency' || ch.units === 'Hz/s') return;   // 1.46.0: ROCOF charts are not offered (SN 56.5)
-            const cleanName = ch.name.replace(/\(\s*\)/g, '').replace(/CH\d+/i, '').trim(); 
-            const opt = document.createElement('option'); opt.value = i; opt.textContent = ` ${cleanName}`; afcSelect.appendChild(opt); 
-        });
-        if (Array.from(afcSelect.options).some(o => o.value === currentAfc)) afcSelect.value = currentAfc; else afcSelect.value = "-1";
-
-        const refSelect = document.getElementById('refAngleSelect'); 
-        const currentRef = refSelect.value; const currentRefText = refSelect.selectedOptions[0] ? refSelect.selectedOptions[0].textContent : ''; refSelect.innerHTML = '<option value="-1">Absolute (0°)</option>';
-        cfgData.analogs.forEach((ch, i) => { 
-            if (ch.deleted || ch.name === 'AFC Frequency' || ch.units === 'Hz/s') return;   // 1.46.0: ROCOF charts are not offered (SN 56.5)
-            const cleanName = ch.name.replace(/\(\s*\)/g, '').replace(/CH\d+/i, '').trim(); 
-            const opt = document.createElement('option'); opt.value = i; opt.textContent = ` ${cleanName}`; refSelect.appendChild(opt); 
-        });
-        const sameRef = currentRef !== '-1' && currentRefText ? Array.from(refSelect.options).find(o => o.textContent === currentRefText) : null;
-        if (sameRef) refSelect.value = sameRef.value; else if (Array.from(refSelect.options).some(o => o.value === currentRef)) refSelect.value = currentRef; else refSelect.value = "-1";
-
         customGroups.forEach(g => {
             if (!g.channelNames || g.channelNames.length === 0) { g.channelNames = g.indices.map(i => cfgData.analogs[i] ? cfgData.analogs[i].name : null).filter(n => n !== null); }
             if (g.channelNames && g.channelNames.length > 0) {
@@ -5244,6 +5301,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         });
         
         customGroups = customGroups.filter(g => g.indices.length > 0);
+        fillAfcRefSelects();
         let groupedChannels = new Set(); customGroups.forEach(g => { g.indices.forEach(idx => groupedChannels.add(idx)); });
         channelScales = new Array(cfgData.numA).fill(1);
         
@@ -5298,6 +5356,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             charts.forEach(c => { if (c !== sourceChart) { c.options.scales.x.min = minX; c.options.scales.x.max = maxX; c.update('none'); } });
             isSyncing = false; syncPending = false;
             if (zvState.cards.length) drawImpedanceView();   // the impedance locus follows the time range shown
+            if (tfState.cards.length) drawTransformView();
         });
     }
 
@@ -6751,8 +6810,110 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const zone = document.createElement('div'); zone.className = 'analysis-zone'; zone.id = 'analysisZone';
         document.getElementById('workspaceContainer').appendChild(zone);
         createTimeLineRow(groupedChannels);
-        createPhasorViewRow(groupedChannels); createHarmonicViewRow(groupedChannels); createImpedanceViewRow(); createFaultLocationRow(); createBewleyRow(); createTransformerRow();
+        createPhasorViewRow(groupedChannels); createHarmonicViewRow(groupedChannels); createImpedanceViewRow(); createFaultLocationRow(); createBewleyRow(); createTransformerRow(); createTransformViewRow();
         if (!zone.querySelector('.analysis-section')) zone.remove();
+    }
+    // ---- Transform View (1.52.0, sheet SN 58, first trial): the Clarke (αβγ) and Park (dq0) transforms of each three-phase
+    // voltage or current group, amplitude-invariant (a balanced set of peak A gives an αβ circle of radius A):
+    //   α = (2a − b − c) / 3,  β = (b − c) / √3,  γ = (a + b + c) / 3   (γ is the zero-sequence part)
+    //   d = α cos θ + β sin θ,  q = −α sin θ + β cos θ,  0 = γ
+    // θ is the reference angle of the phasors (the absolute reference: a sine at 0° at the trigger, following AFC when it
+    // tracks a signal), so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak).
+    // ACB rotation (Phase Seq) swaps b and c. Each card: the three components over time (cursors and zoom as on the analog
+    // charts), the αβ or dq locus over the time range shown with the C1 / C2 points, and the values at C1 and C2.
+    const tfState = { id: 'row-TransformView', noTimeline: true, iconToggle: true, sel: null, collapsed: false, cards: [], mode: 'ab', heights: {} };
+    const TF_LABELS = { ab: ['α', 'β', 'γ'], dq: ['d', 'q', '0'] };
+    const tfAcb = () => (document.getElementById('phaseSeqSelect') || {}).value === 'ACB';
+    function tfComponents(card) {
+        const [ia, ib, ic] = tfAcb() ? [card.indices[0], card.indices[2], card.indices[1]] : card.indices;
+        const a = signalData[ia], b = signalData[ib], c = signalData[ic], n = timeData.length, r3 = Math.sqrt(3);
+        const al = new Float64Array(n), be = new Float64Array(n), ga = new Float64Array(n), d = new Float64Array(n), q = new Float64Array(n);
+        const th = globalThetaRef && globalThetaRef.length === n ? globalThetaRef : null;
+        for (let k = 0; k < n; k++) {
+            al[k] = (2 * a[k] - b[k] - c[k]) / 3; be[k] = (b[k] - c[k]) / r3; ga[k] = (a[k] + b[k] + c[k]) / 3;
+            const t = th ? th[k] : 2 * Math.PI * cfgData.nominalFreq * k / cfgData.sampleRate, co = Math.cos(t), si = Math.sin(t);
+            d[k] = al[k] * co + be[k] * si; q[k] = -al[k] * si + be[k] * co;
+        }
+        return { ab: [al, be, ga], dq: [d, q, ga] };
+    }
+    function createTransformViewRow() {
+        const g = zvGroups(), list = g.V.concat(g.A).map(({ g, gi }) => ({ rowId: `row-G-${gi}`, title: g.name, indices: g.indices.slice() }));
+        list.forEach(c => { const r = document.getElementById(c.rowId); c.key = r ? r.dataset.orderKey : ''; }); sortByChartOrder(list, c => c.key);
+        createAnalysisSection(tfState, 'Transform View (αβγ / dq0)', list, (card, el) => {
+            const t = el.querySelector('.pv-title'); t.classList.add('hv-title');
+            const hb = document.createElement('button'); hb.type = 'button'; hb.className = 'section-toggle section-toggle-icon hv-hide'; hb.innerHTML = ICON_EYE_OFF; hb.title = `Hide ${card.title} (show it again with the Show buttons)`;
+            hb.addEventListener('click', () => hideSectionCard(tfState, card, drawTransformView));
+            const btns = document.createElement('div'); btns.className = 'hv-title-btns'; btns.appendChild(hb); t.appendChild(btns);
+            const tl = document.createElement('div'); tl.className = 'canvas-container tf-time'; tl.style.height = '200px';
+            const cv = document.createElement('canvas'); tl.appendChild(cv); el.appendChild(tl); addResizer(tl);
+            const low = document.createElement('div'); low.className = 'tf-low';
+            const xy = document.createElement('div'); xy.className = 'tf-xy'; const xcv = document.createElement('canvas'); xy.appendChild(xcv);
+            const tw = document.createElement('div'); tw.className = 'tf-table';
+            low.appendChild(xy); low.appendChild(tw); el.appendChild(low);
+            card.tfc = cv; card.xyCanvas = xcv; card.tableWrap = tw; card.comp = tfComponents(card);
+        }, drawTransformView, (tools) => {
+            // αβγ / dq0 buttons: which transform the cards show (one at a time)
+            const cb = document.createElement('div'); cb.className = 'pv-pick tf-mode';
+            const paint = () => cb.querySelectorAll('.pv-chip').forEach(b => b.classList.toggle('on', b.dataset.mode === tfState.mode));
+            [['ab', 'αβγ', 'Clarke transform: α, β and the zero-sequence part γ'], ['dq', 'dq0', 'Park transform: d, q and 0, turning with the reference angle']].forEach(([m, txt, tip]) => {
+                const b = document.createElement('button'); b.type = 'button'; b.className = 'pv-chip'; b.dataset.mode = m; b.textContent = txt; b.title = tip;
+                b.addEventListener('click', () => { if (tfState.mode === m) return; tfState.mode = m; paint(); tfState.cards.forEach(tfFillTimeChart); drawTransformView(); saveViewState(); });
+                cb.appendChild(b);
+            });
+            paint(); tools.appendChild(cb);
+        });
+        tfState.cards.forEach(tfMakeTimeChart);
+    }
+    function tfFillTimeChart(card) {
+        if (!card.chart) return;
+        const comp = card.comp[tfState.mode], lab = TF_LABELS[tfState.mode], cols = phasorColors(card), sc = channelScales[card.indices[0]] || 1, n = timeData.length;
+        card.chart.data.datasets = comp.map((arr, j) => { const data = new Array(n); for (let k = 0; k < n; k++) data[k] = { x: timeData[k], y: arr[k] / sc }; return { label: lab[j], data, borderColor: cols[j], backgroundColor: cols[j], borderWidth: 1.2, pointRadius: 0 }; });
+        card.chart.update('none');
+    }
+    function tfMakeTimeChart(card) {
+        const minX = savedZoom ? savedZoom.min : timeData[0], maxX = savedZoom ? savedZoom.max : timeData[timeData.length - 1], gridCol = getGridColor(), yLabel = getAxisLabel(card.indices[0]);
+        const chart = new Chart(card.tfc.getContext('2d'), {
+            type: 'line', data: { datasets: [] },
+            options: { responsive: true, maintainAspectRatio: false, animation: false, normalized: true, parsing: false, interaction: { mode: 'nearest', axis: 'x', intersect: false }, plugins: { legend: { display: true, labels: { boxWidth: 10, font: { size: 10 }, color: getTextColor() } }, decimation: { enabled: true, algorithm: 'min-max' }, tooltip: { enabled: false }, zoom: { zoom: { wheel: { enabled: false }, pinch: { enabled: isPhoneLayout() }, drag: zoomDragOptions(), mode: 'x', onZoomComplete: ({chart}) => syncAxes(chart) }, pan: { enabled: panEnabled(), mode: 'x', onPanStart: rejectScrollPan, onPan: ({chart}) => syncAxes(chart) } } }, scales: { x: { type: 'linear', min: minX, max: maxX, title: { display: true, text: `Time (${timeUnit})`, color: getTextColor() }, grid: { color: gridCol }, ticks: { color: getTextColor(), includeBounds: false, callback: timeTickLabel } }, y: { grid: { color: gridCol }, ticks: { color: getTextColor() }, title: { display: !!yLabel, text: yLabel, color: getTextColor() }, afterFit: (scale) => { scale.width = 75; } } } }, plugins: [cursorRendererPlugin]
+        });
+        attachCursorEvents(card.tfc, chart); charts.push(chart); card.chart = chart;
+        tfFillTimeChart(card);
+    }
+    function drawTransformView() {
+        const vis = sectionVisibleCards(tfState); if (!vis.length) return;
+        const [t0, t1] = zvTimeRange(), txt = getTextColor(), grid = getGridColor(), CC = ['#ec4899', '#06b6d4'];
+        const idx = [cursor1 !== null ? getIndexForTime(cursor1) : -1, cursor2 !== null ? getIndexForTime(cursor2) : -1];
+        const m = tfState.mode, lab = TF_LABELS[m];
+        vis.forEach(card => {
+            const comp = card.comp[m], sc = channelScales[card.indices[0]] || 1, unit = (channelMetadata[card.indices[0]] || {}).unit || '', n = timeData.length;
+            let lo = 0, hi = n - 1; while (lo < hi && timeData[lo] < t0) lo++; while (hi > lo && timeData[hi] > t1) hi--;
+            const step = Math.max(1, Math.ceil((hi - lo + 1) / 2000)), locus = []; let R = 0;
+            for (let k = lo; k <= hi; k += step) { const x = comp[0][k] / sc, y = comp[1][k] / sc; locus.push({ x, y }); R = Math.max(R, Math.abs(x), Math.abs(y)); }
+            const cols = phasorColors(card);
+            const ds = [{ label: `${lab[0]}${lab[1]}`, data: locus, showLine: true, borderColor: cols[0], backgroundColor: cols[0], borderWidth: 1.1, pointRadius: 0 }];
+            idx.forEach((k, c) => { if (k < 0) return; const x = comp[0][k] / sc, y = comp[1][k] / sc; R = Math.max(R, Math.abs(x), Math.abs(y)); ds.push({ label: `C${c + 1}`, data: [{ x, y }], showLine: false, pointRadius: 6, pointStyle: c ? 'rectRot' : 'circle', backgroundColor: CC[c], borderColor: CC[c] }); });
+            R = (R || 1) * 1.1;
+            if (!card.xy) {
+                card.xy = new Chart(card.xyCanvas.getContext('2d'), { type: 'scatter', data: { datasets: ds },
+                    options: { responsive: true, maintainAspectRatio: true, aspectRatio: 1, animation: false, parsing: false, plugins: { legend: { display: false }, decimation: { enabled: false }, zoom: { zoom: { wheel: { enabled: false }, drag: { enabled: false }, pinch: { enabled: false } }, pan: { enabled: false } }, tooltip: { enabled: true, filter: (c) => c.datasetIndex > 0, callbacks: { label: (c) => { const L = TF_LABELS[tfState.mode]; return `${c.dataset.label}: ${L[0]} ${c.parsed.x.toFixed(3)}, ${L[1]} ${c.parsed.y.toFixed(3)}`; } } } },
+                        scales: { x: { type: 'linear', title: { display: true } }, y: { type: 'linear', title: { display: true }, afterFit: (s) => { s.width = 56; } } } } });
+            } else card.xy.data.datasets = ds;
+            const o = card.xy.options, zero = (ctx) => ctx.tick && ctx.tick.value === 0 ? txt : grid;
+            o.scales.x.min = -R; o.scales.x.max = R; o.scales.y.min = -R; o.scales.y.max = R;
+            o.scales.x.title.text = `${lab[0]} (${unit})`; o.scales.y.title.text = `${lab[1]} (${unit})`; o.scales.x.title.color = txt; o.scales.y.title.color = txt;
+            o.scales.x.ticks = { color: txt, maxTicksLimit: 7 }; o.scales.y.ticks = { color: txt, maxTicksLimit: 7 }; o.scales.x.grid = { color: zero }; o.scales.y.grid = { color: zero };
+            card.xy.update('none');
+            if (card.chart && card.chart.options.plugins.legend.labels.color !== txt) { card.chart.options.plugins.legend.labels.color = txt; card.chart.update('none'); }   // theme switch
+            // values at C1 and C2, with the length and angle of the space vector (√(α² + β²), or √(d² + q²))
+            const f = (v) => isFinite(v) ? v.toFixed(3) : '--', u = escapeHtml(unit);
+            const rows = idx.map((k, c) => {
+                if (k < 0) return `<tr><td class="c${c + 1}-txt">C${c + 1}</td><td colspan="5">--</td></tr>`;
+                const x = comp[0][k] / sc, y = comp[1][k] / sc, z = comp[2][k] / sc;
+                return `<tr><td class="c${c + 1}-txt">C${c + 1}</td><td>${f(x)}</td><td>${f(y)}</td><td>${f(z)}</td><td>${f(Math.hypot(x, y))}</td><td>${f(Math.atan2(y, x) * 180 / Math.PI)}</td></tr>`;
+            }).join('');
+            card.tableWrap.innerHTML = `<table class="stats-table tf-tbl"><thead><tr><th>Cursor</th><th>${lab[0]} (${u})</th><th>${lab[1]} (${u})</th><th>${lab[2]} (${u})</th><th>|${lab[0]}${lab[1]}| (${u})</th><th>∠${lab[0]}${lab[1]} (°)</th></tr></thead><tbody>${rows}</tbody></table>`
+                + `<div class="tf-note">${m === 'ab' ? 'Clarke transform (amplitude-invariant): a balanced set traces a circle with the peak value as radius; γ is the zero-sequence part.' : 'Park transform turning with the absolute reference angle (a sine at 0° at the trigger): in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak); negative sequence shows as a ripple at twice the frequency.'}${tfAcb() ? ' Phase sequence ACB: b and c swapped.' : ''}</div>`;
+        });
     }
     // ---- Time Line: one chart of a chosen analog signal (or group) with the C1 and C2 cursors, placed after the analog
     // charts and pinned at the top of the window while the Phasor, Harmonic and Impedance sections scroll by; cursors,
@@ -6792,7 +6953,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         ['mousedown', 'focus', 'keydown'].forEach(ev => sel.addEventListener(ev, paintTimeLineOptions));
         paintTimeLineOptions();
     }
-    function drawAnalysisViews() { drawPhasorView(); drawHarmonicView(); drawImpedanceView(); refreshFaultResults(); }
+    function drawAnalysisViews() { drawPhasorView(); drawHarmonicView(); drawImpedanceView(); drawTransformView(); refreshFaultResults(); }
 
     // ---- Phasor View: the fundamental phasors at C1 and C2, as in the value tables (Fund Mag at Phase Ang, after the
     // reference angle). A three-phase group shows its phasors together in one circle, a single signal has its own.
@@ -6950,6 +7111,25 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const shown = state.cards.filter(c => c.el.style.display !== 'none' && c !== card).map(c => c.title);
         state.sel = new Set(shown); redraw(); saveViewState();
     }
+    // 1.52.0 (sheet SN 28, MAA): each bar carries its value (% of the fundamental) on top. Bars too narrow for the text
+    // turn it upright; values are given to 1 decimal (2 below 1 %), the exact value stays in the tooltip and the table.
+    const HV_BAR_LABELS = {
+        id: 'hvBarLabels',
+        afterDatasetsDraw(chart) {
+            const ctx = chart.ctx, area = chart.chartArea; ctx.save();
+            ctx.font = '9px sans-serif'; ctx.fillStyle = getTextColor(); ctx.textBaseline = 'middle';
+            chart.data.datasets.forEach((ds, di) => {
+                const meta = chart.getDatasetMeta(di); if (meta.hidden) return;
+                meta.data.forEach((bar, j) => {
+                    const v = ds.data[j]; if (v === null || v === undefined || !isFinite(v)) return;
+                    const t = v >= 1 ? v.toFixed(1) : v.toFixed(2), w = ctx.measureText(t).width, bw = bar.width || 0;
+                    if (bw >= w + 2) { ctx.textAlign = 'center'; ctx.fillText(t, bar.x, Math.max(area.top + 5, bar.y - 6)); }
+                    else { ctx.save(); ctx.translate(bar.x, Math.max(area.top + w + 3, bar.y - 3)); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'left'; ctx.fillText(t, 0, 0); ctx.restore(); }
+                });
+            });
+            ctx.restore();
+        }
+    };
     function drawHarmonicView() {
         const vis = sectionVisibleCards(hvState); if (!vis.length) return;
         const idx1 = cursor1 !== null ? getIndexForTime(cursor1) : -1, idx2 = cursor2 !== null ? getIndexForTime(cursor2) : -1;
@@ -6969,10 +7149,10 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             }));
             if (!card.bar) {
                 card.bar = new Chart(card.barCanvas.getContext('2d'), {
-                    type: 'bar', data: { labels, datasets },
+                    type: 'bar', data: { labels, datasets }, plugins: [HV_BAR_LABELS],
                     options: { responsive: true, maintainAspectRatio: false, animation: false,
                         plugins: { legend: { display: true, labels: { boxWidth: 10, font: { size: 10 } } }, tooltip: { enabled: true, callbacks: { label: (c) => `${c.dataset.label}: ${fmtP(c.parsed.y)} %` } }, decimation: { enabled: false }, zoom: { zoom: { wheel: { enabled: false }, drag: { enabled: false }, pinch: { enabled: false } }, pan: { enabled: false } } },
-                        scales: { x: { title: { display: true, text: 'Harmonic order' } }, y: { beginAtZero: true, suggestedMax: 5, title: { display: true, text: '% of fundamental' } } } }
+                        scales: { x: { title: { display: true, text: 'Harmonic order' } }, y: { beginAtZero: true, suggestedMax: 5, grace: '12%', title: { display: true, text: '% of fundamental' } } } }
                 });
             } else { card.bar.data.labels = labels; card.bar.data.datasets = datasets; }
             const o = card.bar.options; o.scales.x.ticks = { color: txt }; o.scales.y.ticks = { color: txt }; o.scales.x.grid = { color: grid }; o.scales.y.grid = { color: grid };
@@ -7398,6 +7578,14 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (/(\b|\d)(PP|LL|PH-?PH|P)\b/.test(t)) return 'LL';
         return 'ALL';
     }
+    // 1.52.0 (sheet SN 30.23): zones kept from an earlier session (refresh or a saved view file) are read again from the
+    // kept RIO text, so each zone goes on its own chart (LL on Phase-Phase, LN on Phase-Ground) with the current rules,
+    // even when they were saved by a version that read the fault loops differently
+    function rioReparse(r) {
+        if (!r || !r.text) return r;
+        try { const z = parseRioZones(r.text); if (z.length) return Object.assign({}, r, { zones: z.slice(), primary: !!z.primary, ratio: z.ratio || 0 }); } catch (e) { }
+        return r;
+    }
     function parseRioZones(text) {
         const zones = []; let cur = null, inShape = false; const meta = { vnom: 0, vprim: 0, inom: 0, iprim: 0, impPrim: false };
         const NUM = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g, SHAPES = /^(LINE|LINEP|ARC|ARCP|CIRCLE|MHO|LENS)$/;
@@ -7417,7 +7605,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             if (SHAPES.test(kw)) { const rest = line.slice(kw.length); cur.elems.push({ kw, n: (rest.match(NUM) || []).map(Number), cw: /\bCW\b/i.test(rest) }); return; }
             if (inShape) return;
             if (kw === 'LABEL') cur.label = (line.match(/"([^"]*)"/) || [, line.slice(5).trim()])[1];
-            else if (kw === 'FAULTLOOP') { cur.loop = rioLoopKind(up.slice(9).trim()); cur.loopSet = true; }
+            else if (kw === 'FAULTLOOP') { const fl = up.slice(9).trim(); cur.loop = rioLoopKind(fl); cur.loopSet = cur.loop !== 'ALL' || /^(ALL|LLE|LLG|L-L-E|L-L-G)\b/.test(fl.replace(/["']/g, '')); }   // 1.52.0: an unknown spelling falls back to the label
             else if (kw === 'TYPE') cur.type = up.slice(4).trim();
             else if (kw === 'ACTIVE') cur.active = !/\bNO\b|\bFALSE\b|\b0\b/.test(up.slice(6));
         });
@@ -7625,10 +7813,13 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 datasets.push({ label: `${lp[0]} C${c + 1}`, marker: true, data: [{ x: z[0], y: z[1] }], showLine: false, pointRadius: 6, pointHoverRadius: 7, pointStyle: ps, backgroundColor: cols[j], borderColor: CC[c], borderWidth: 2.5 });
             }); });
             // fit: the shown cursor points and the zones, with the origin, at the same ohms per pixel on both axes
+            // 1.52.0 (sheet SN 30.24, MAA): the range comes from the zones shown (imported or built) and no longer from the cursor
+            // points, so the plane stays still while C1 / C2 move along the timeline. With no zones shown it takes in the
+            // whole locus of the shown loops over the time range (the hard limit still caps it).
             let xs = [0], ys = [0];
-            at.forEach((pair, j) => pair.forEach((z, c) => { if (z && show[c] && !off.has(loops[j][0])) { xs.push(z[0]); ys.push(z[1]); } }));
             zones.forEach(z => { if (!off.has(z.label)) (z.fit || z.pts).forEach(p => { xs.push(p[0] * z.k); ys.push(p[1] * z.k); }); });
-            if (xs.length < 2) datasets.slice(0, 3).forEach(d => d.data.forEach(p => { if (isFinite(p.x)) { xs.push(p.x); ys.push(p.y); } }));
+            if (xs.length < 2) datasets.slice(0, loops.length).forEach(d => { if (!d.hidden) d.data.forEach(p => { if (isFinite(p.x) && isFinite(p.y)) { xs.push(p.x); ys.push(p.y); } }); });
+            if (xs.length < 2) at.forEach((pair, j) => pair.forEach((z, c) => { if (z && show[c] && !off.has(loops[j][0])) { xs.push(z[0]); ys.push(z[1]); } }));
             // the hard limit (±ZV_LIMIT) widens to take in the whole of the zones shown (built or imported), so Fit shows them all
             let zx = 0; zones.forEach(z => { if (!off.has(z.label)) (z.fit || z.pts).forEach(p => { zx = Math.max(zx, Math.abs(p[0] * z.k), Math.abs(p[1] * z.k)); }); });
             card.lim = Math.min(5000, Math.max(ZV_LIMIT, zx * 1.15));

@@ -66,7 +66,7 @@ These change how every value in the app is calculated.
 The menu bar holds every toolbar action in words, with the same icons. View → Canvas order… (also a header button) sets the order of the sections: select a section and move it with ▲ / ▼, or drag it (print follows it) (on phones the toolbar icons are hidden and the menu bar is used; the settings open from the settings icon at its right end):
 
 - **File:** open, recent records, record information, save/load configuration, export, print, close.
-- **View:** show or hide each section (a section switched off is removed from the page and from printing), presets (*Fault study*, *Timing*, *Show everything*), signals and groups, reset zoom, light/dark theme, fault headsup (F8), events headsup (F4: a panel on the right with the binary signals high at cursor C1 and when each last went high; it can be widened, or dragged off to float and resized).
+- **View:** show or hide each section (a section switched off is removed from the page and from printing), presets (*Fault study*, *Timing*, *Show everything*), signals and groups, reset zoom, light/dark theme, fault headsup (F8), events headsup (F4: a panel on the right with the binary signals high at cursor C1 and when each last went high; names stay on one line; docked, the left edge sets the width and the bottom edge the height; dragged off to float, it resizes from any side or corner).
 - **Tools:** group signals, transformed / scaled / math traces, sequence components, adjust trigger time, box zoom.
 - **Analysis:** Fault Analysis, fault summary, zone characteristics, transformer analysis, remote record and synchronisation.
 - **Report:** HTML event report, print, copy the headsup.
@@ -115,14 +115,16 @@ A phasor diagram for each group, with one circle at C1, one at C2 and one for C1
 
 ### 8. Harmonic View
 
-The harmonic spectrum at C1 for each signal, in % of the fundamental, with THD. The **Table** button lists the fundamental, DC, THD, I2/I1 and each harmonic (one row per signal, harmonics in columns). The window is 1, 2, 4 or 10 cycles. Use it for inrush (high 2nd harmonic), over-excitation (5th), CT saturation (DC and even harmonics) and arcing faults.
+The harmonic spectrum at C1 for each signal, in % of the fundamental (each bar shows its value on top), with THD. The **Table** button lists the fundamental, DC, THD, I2/I1 and each harmonic (one row per signal, harmonics in columns). The window is 1, 2, 4 or 10 cycles. Use it for inrush (high 2nd harmonic), over-excitation (5th), CT saturation (DC and even harmonics) and arcing faults.
+
+**Transform View (αβγ / dq0)** (first version): for each three-phase voltage or current group, the Clarke (α, β, γ) or Park (d, q, 0) components over time, the αβ or dq locus over the zoomed time range with the C1 / C2 points, and their values at C1 and C2. Amplitude-invariant; γ is the zero-sequence part. Park turns with the absolute reference angle, so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak). With Phase Seq ACB, b and c are swapped.
 
 ### 9. Impedance Analysis (R-X)
 
 Two R-X plots: **Phase-Phase** (AB, BC, CA) and **Phase-Ground** (AG, BG, CG). Each shows the impedance locus over the zoomed time range, with points at C1 and C2, and a table of Z, angle, R and X.
 
-- **Mouse:** left-drag zooms to a box, right-drag pans, drag an axis to zoom, and double-click or **Fit** fits the view. R and X always share a scale, so angles are true.
-- **Import RIO** (or drop a `.rio`): draws relay zones from an Omicron RIO test file (LINE, ARC, CIRCLE, MHO, LENS…). Secondary zones are converted with the RIO's ratios.
+- **Mouse:** left-drag zooms to a box, right-drag pans, drag an axis to zoom, and double-click or **Fit** fits the view to the zones shown (or, with no zones, to the whole locus). The view stays still while C1 and C2 move. R and X always share a scale, so angles are true.
+- **Import RIO** (or drop a `.rio`): draws relay zones from an Omicron RIO test file (LINE, ARC, CIRCLE, MHO, LENS…). Phase-ground zones (FAULTLOOP LN) go on the Phase-Ground plot only and phase-phase zones (LL) on the Phase-Phase plot only. Secondary zones are converted with the RIO's ratios.
 - **Zones:** the zone builder makes quadrilateral zones (reach %, R reach PP/PG, angle, tilt, forward/reverse, load encroachment) from the line parameters, and can export them as RIO.
 - The impedance method (Traditional k0, Classical kr-kx, Reactance RMD, Separate RF/SARC), k0 and mutual compensation come from Fault Analysis.
 

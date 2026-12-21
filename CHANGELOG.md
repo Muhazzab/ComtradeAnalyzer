@@ -2,6 +2,20 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.52.0] - 2026-12-20
+
+### Added
+- **Transform View (αβγ / dq0)** (sheet SN 58, first version): a new section (View menu, Canvas order and Print list too) with one card for each three-phase voltage or current group: the Clarke components α, β, γ or the Park components d, q, 0 over time (cursors and zoom as on the analog charts), the αβ or dq locus over the time range shown with the C1 / C2 points, and a table of the values at C1 and C2 with the length and angle of the space vector. **αβγ** / **dq0** in the header switches the transform. Amplitude-invariant (a balanced set of peak A traces a circle of radius A); γ is the zero-sequence part. Park turns with the absolute reference angle (a sine at 0° at the trigger, following AFC), so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak). Phase Seq ACB swaps b and c. Help guide section added.
+- Harmonic View: each bar shows its value (% of the fundamental) on top; narrow bars turn the text upright (sheet SN 28, MAA).
+
+### Changed
+- Impedance Analysis: the R-X plot is fitted to the zones shown (imported RIO or zone builder), as close as they allow even inside the ±100 Ω limit, and no longer to the C1 / C2 points, so it stays still while the cursors move along the timeline (sheet SN 30.24, MAA). With no zones it fits the whole locus over the time range shown. Zoom, pan, Fit and double-click work as before.
+- Events headsup: signal names stay on one line (the panel opens up to 85 % of the window wide, and scrolls sideways beyond that) (sheet SN 57.1). Floating, it resizes from every side and corner (left, right, top, bottom; the 1.51.0 bottom-left grip is the bottom-left corner); docked, the left edge sets the width and the new bottom edge its height, which is remembered (sheet SN 57.4).
+- AFC Source and Ref Angle list only signals whose chart is shown; the lists follow when a chart is hidden or shown. A signal already chosen stays listed (and in use) while its chart is hidden (sheet SN 56.11).
+
+### Fixed
+- RIO zones kept from an earlier session (after a refresh or from a saved view file) are read again from the RIO text, so phase-phase (LL) zones go only on the Phase-Phase plot and phase-ground (LN) zones only on the Phase-Ground plot, also when they were saved by an older version. A FAULTLOOP spelling the app does not know falls back to the zone label (sheet SN 30.23).
+
 ## [1.51.0] - 2026-12-20
 
 ### Changed
