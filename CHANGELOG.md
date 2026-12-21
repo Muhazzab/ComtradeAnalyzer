@@ -10,7 +10,7 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 
 ### Changed
 - Impedance Analysis: the R-X plot is fitted to the zones shown (imported RIO or zone builder), as close as they allow even inside the ±100 Ω limit, and no longer to the C1 / C2 points, so it stays still while the cursors move along the timeline (sheet SN 30.24, MAA). With no zones it fits the whole locus over the time range shown. Zoom, pan, Fit and double-click work as before.
-- Events headsup: signal names stay on one line (the panel opens up to 85 % of the window wide, and scrolls sideways beyond that) (sheet SN 57.1). Floating, it resizes from every side and corner (left, right, top, bottom); docked, the left edge sets the width and the new bottom edge its height, which is remembered (sheet SN 57.4).
+- Events headsup: signal names stay on one line (the panel opens up to 85 % of the window wide, and scrolls sideways beyond that) (sheet SN 57.1). Floating, it resizes from every side and corner (left, right, top, bottom; the 1.51.0 bottom-left grip is the bottom-left corner); docked, the left edge sets the width and the new bottom edge its height, which is remembered (sheet SN 57.4).
 - AFC Source and Ref Angle list only signals whose chart is shown; the lists follow when a chart is hidden or shown. A signal already chosen stays listed (and in use) while its chart is hidden (sheet SN 56.11).
 
 ### Fixed
@@ -23,6 +23,7 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 - Events headsup: it opens as wide as needed to show, on one line, the name of every binary signal that goes high anywhere in the record (and the widest time), so its width stays the same as C1 moves and other signals come on. At most 60 % of the window, where a longer name wraps; set again when another record is opened. Dragging the edge still resizes it.
 - Events headsup: a signal that has been high from the start of the record up to C1 shows **Beginning** as its time, in place of the `≤` time. Only a signal that is high for the whole record (from its first sample to its last) has its name in orange instead of green. A note under the list explains both.
 - Events headsup: a **pin** beside each signal number. A pinned signal is listed at the top, on a blue bar, while it is high, and is not listed while it is low. Click the pin again to unpin. Pins are kept in the browser by signal name, so they carry over to the next record from the same relay.
+- Events headsup: a second resize grip at the **bottom-left** corner, next to the bottom-right one. Dragging it moves the left edge and the bottom; when the panel is docked it sets the width.
 - Events headsup: times in the Activated since column are whole milliseconds (25, not 25.187). The tooltip still gives the exact time.
 
 ## [1.50.0] - 2026-12-20
