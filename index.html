@@ -364,7 +364,8 @@
         .hv-title-btns > button { height: 30px; box-sizing: border-box; margin: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85em; }
         .section-toggle.section-toggle-icon { padding: 4px 8px; display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
         .hv-bars .hv-resizer { bottom: -6px; } .pv-card:hover .hv-resizer { background-color: rgba(14, 165, 233, 0.1); }
-        .pv-chip.hv-tbtn.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
+        .pv-chip.hv-tbtn.on, .pv-chip.hv-vbtn.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
+        .hv-title-btns .pv-chip.hv-vbtn { font-weight: 700; font-size: 13px; min-width: 30px; line-height: 1; }
         .modal-content.fa-modal { max-width: 980px; width: 95%; }
         /* Help: the user guide pop-up (table of contents on the left) and the small ? beside each panel title */
         #helpModal { z-index: 1100; }
@@ -418,6 +419,9 @@
         #eventsHeadsup .eh-head button { background: none; border: 0; color: var(--text-muted); font-size: 1.4em; line-height: 1; padding: 0 4px; cursor: pointer; }
         #eventsHeadsup .eh-head button:hover { color: var(--text-main); }
         #eventsHeadsup .eh-head .eh-dock { font-size: 1.1em; }
+        #eventsHeadsup .eh-head .eh-orange { color: #fb923c; line-height: 0; padding: 0 4px; }   /* 1.53.0 (SN 57.8) */
+        #eventsHeadsup .eh-head .eh-orange[aria-pressed="true"] { opacity: 0.7; }
+        body.light-theme #eventsHeadsup .eh-head .eh-orange { color: #c2410c; }
         #eventsHeadsup.eh-docked .eh-dock { display: none; }
         #eventsHeadsup .eh-sub { padding: 0 12px 6px; color: var(--text-muted); font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--border-color); }
         #eventsHeadsup .eh-sub .eh-c1 { color: var(--c1-txt); }
@@ -747,7 +751,7 @@
             .section-tools, .zv-fit, .zv-tbtn { display: none !important; }
             .zv-table-wrap[style*="display: none"] { display: none !important; }
             .hv-table-wrap { max-height: none !important; overflow: visible !important; }
-            .pv-card > .hv-table-wrap { display: block !important; overflow: visible !important; max-width: 100% !important; margin-top: 6px !important; } .hv-tbtn, .hv-hide, .hv-resizer { display: none !important; }
+            .pv-card > .hv-table-wrap { display: block !important; overflow: visible !important; max-width: 100% !important; margin-top: 6px !important; } .hv-tbtn, .hv-vbtn, .hv-hide, .hv-resizer { display: none !important; }
             .stats-table.hv-table { font-size: 8pt !important; } .stats-table.zv-table { font-size: 8pt !important; } .stats-table.zv-table th, .stats-table.zv-table td { padding: 5px 6px !important; } .stats-table.hv-table th, .stats-table.hv-table td { padding: 3px 5px !important; line-height: 1.15 !important; }   /* table rows 50 % taller in print, same text size (1.45.0, sheet SN 25.5c / 25.5e) */
             .analysis-section > .chart-header, .analysis-section > .pv-pick { break-after: avoid; page-break-after: avoid; }
             .print-dig-pages { display: block !important; }
@@ -1483,7 +1487,7 @@
 <li><b>Open a saved configuration:</b> drop a <code>.json</code> made with <i>Save Configuration</i> together with (or after) the record to get back groups, math traces, colours, cursors and views. A JSON that is not such a configuration, or that was saved for a record with other channels, is not loaded, and a message says why.</li>
 <li><b>Refresh keeps the record:</b> the open record and the view (cursors, zoom, sections, settings) are kept in this browser tab, so a page refresh brings you back to the same place. <b>Home</b> closes the record.</li>
 <li><b>Fault headsup:</b> when a record is opened, a card at the top right gives the fault type, the inception (time of day and ms from the trigger), fault current, faulted voltage, distance (once the line parameters are entered in Fault Analysis) and the faulty loop. Then, each on its own line: <b>Relay trip</b> (inception to the first trip signal), <b>CB opening</b> (trip to breaker open, or to the end of the fault current, marked *), <b>Fault clearing</b> (inception to the end of the fault current) and <b>Autoreclose</b> (dead time from breaker open to the close command, and successful / unsuccessful from the 79 signals or a trip after reclosing; the line is shown only when the autoreclose started or a reclosing happened). Without 79 / breaker signals (or without a breaker-open time) the dead time comes from the analog signals: the line voltage disappears (under 20 %) or the line current stops when the breaker opens, and the voltage (back over 80 %) or current comes back when it recloses; a fault current again after reclosing means unsuccessful. A close signal, voltage or current back within 100 ms of the breaker opening or the line going dead is not taken as a reclosure. Signals are found by channel name; hover a time for its signal. <b>Possible CT saturation</b> is added when it is clear. For a transformer record it shows the transformer verdicts instead. <b>Copy</b> copies it as text; <b>Fault Analysis</b> opens the full results; &times; closes it; <b>View &rarr; Fault headsup</b> (F8) shows it again.</li>
-<li><b>Events headsup:</b> <b>View &rarr; Events headsup</b> (F4) opens a panel on the right that lists every binary (digital) signal that is high at cursor C1. Its top line gives the C1 time and how many signals are high (for example <i>C1 103.018 ms &middot; 12 of 134 high</i>); then a table with one row per signal, in channel order, in three columns: <b>Signal number</b> (the binary channel number in the recorder&rsquo;s configuration), <b>Signal Name</b> (in green; in orange only for a signal that is high for the whole record, from its first sample to its last) and <b>Activated since (in ms)</b>, the time it last went high before C1 (whole ms from the trigger; <i>Beginning</i> for a signal that has been high from the start of the record up to C1). The column headings stay on top as the list scrolls. Click the pin beside a signal number to pin that signal: while it is high it is listed at the top, on a blue bar; while it is low it is not listed. Click the pin again to unpin it. Pins are kept in the browser by signal name, so they carry over to the next record from the same relay. The panel opens as wide as it needs to show, on one line, the name of every binary signal that goes high anywhere in the record (up to 85 % of the window; names never wrap, and a longer one scrolls sideways), so its width does not change as C1 moves. Hover a line for the time of day and how long it has been high. The list follows C1 as you move it. Docked, drag the panel&rsquo;s left edge to change its width and its bottom edge to change its height; drag its title bar to take it off the side and move it anywhere. Floating, it resizes from any side or corner (left, right, top, bottom; grips at the bottom-right and bottom-left corners); docked, the bottom-left grip also sets the width, and &#8677; docks it on the right again. A finger works too; its place and size are remembered. &times; or F4 closes it.</li>
+<li><b>Events headsup:</b> <b>View &rarr; Events headsup</b> (F4) opens a panel on the right that lists every binary (digital) signal that is high at cursor C1. Its top line gives the C1 time and how many signals are high (for example <i>C1 103.018 ms &middot; 12 of 134 high</i>); then a table with one row per signal, in channel order, in three columns: <b>Signal number</b> (the binary channel number in the recorder&rsquo;s configuration), <b>Signal Name</b> (in green; in orange only for a signal that is high for the whole record, from its first sample to its last) and <b>Activated since (in ms)</b>, the time it last went high before C1 (whole ms from the trigger; <i>Beginning</i> for a signal that has been high from the start of the record up to C1). The column headings stay on top as the list scrolls. The eye icon in the title bar (orange) hides all orange signals, and shows them again; the top line then says how many are hidden. The choice is kept in the browser. Click the pin beside a signal number to pin that signal: while it is high it is listed at the top, on a blue bar; while it is low it is not listed. Click the pin again to unpin it. Pins are kept in the browser by signal name, so they carry over to the next record from the same relay. The panel opens as wide as it needs to show, on one line, the name of every binary signal that goes high anywhere in the record (up to 85 % of the window; names never wrap, and a longer one scrolls sideways), so its width does not change as C1 moves. Hover a line for the time of day and how long it has been high. The list follows C1 as you move it. Docked, drag the panel&rsquo;s left edge to change its width and its bottom edge to change its height; drag its title bar to take it off the side and move it anywhere. Floating, it resizes from any side or corner (left, right, top, bottom; grips at the bottom-right and bottom-left corners); docked, the bottom-left grip also sets the width, and &#8677; docks it on the right again. A finger works too; its place and size are remembered. &times; or F4 closes it.</li>
 <li><b>Escape</b> closes the top pop-up and cancels box zoom.</li>
 <li>Every panel title has a small <span class="help-q-demo">?</span> that opens this guide at the part for that panel. The <span class="help-q-demo">?</span> in the header opens the whole guide.</li>
 </ul>
@@ -1653,7 +1657,7 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 
 <section id="help-harmonic" data-toc="Harmonic View">
 <h2>Harmonic View</h2>
-<p>Harmonic spectrum at cursor C1 for each signal: bars in % of the fundamental (each bar carries its value on top), the THD above the bars, and a table (Table button) with fundamental, DC, THD, I2/I1 and each harmonic: one row per signal, the harmonics in columns (on screen and in print). The window is 1, 2, 4 or 10 cycles; longer windows separate harmonics better.</p>
+<p>Harmonic spectrum at cursor C1 for each signal: bars in % of the fundamental (each bar carries its value on top; the <b>%</b> button beside the Table button hides or shows these values for that chart, and the print follows it), the THD above the bars, and a table (Table button) with fundamental, DC, THD, I2/I1 and each harmonic: one row per signal, the harmonics in columns (on screen and in print). The window is 1, 2, 4 or 10 cycles; longer windows separate harmonics better.</p>
 <span class="help-f">H<sub>h</sub> = (&radic;2 / N) | &Sigma; x[k]&middot;e<sup>&minus;j h &theta;[k]</sup> |      h = 1 &hellip; 31 (or up to half the sample rate)
 DC = &Sigma; x[k] / N
 THD = &radic;( &Sigma;<sub>h&ge;2</sub> H<sub>h</sub>&sup2; ) / H<sub>1</sub> &times; 100 %</span>
@@ -1671,7 +1675,7 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <li>Left-drag: zoom to a box. Right-drag: pan. Drag on the R or X axis: zoom. Double-click or <b>Fit</b>: fit to the zones shown (imported or built), as close as they allow even inside the &plusmn;100 &Omega; limit; with no zones, to the whole locus over the time range shown. The plot does not zoom in and out as C1 and C2 move along the timeline. Pinch on a touch screen. R and X always have the same scale, so angles are true.</li>
 <li>Click a loop name in the legend to hide or show it. Drag the bottom edge to resize. <b>Table</b> shows or hides the table.</li>
 <li><b>Import RIO</b> (or drop a <code>.rio</code> on the page): draws the zones of a relay test file (Omicron RIO: LINE, LINEP, ARC, ARCP, CIRCLE, MHO, LENS; FAULTLOOP LN / LL / ALL). Phase-ground zones (LN, L-E, PG, AN, BN, CN ...) go on the phase-ground plot only, phase-phase zones (LL, L-L, PP, AB, BC, CA, LLL ...) on the phase-phase plot only, zones for all loops on both; a zone with no FAULTLOOP is placed by its label (for example <i>Z1 PG</i>, <i>Z2 L-L</i>). Secondary zones are converted with the VT/CT ratios of the RIO. Export puts the imported file back out; the bin removes the zones.</li>
-<li><b>Zones</b> opens the zone builder.</li>
+<li><b>Zones</b> opens the zone builder. It is hidden while a RIO file is imported and comes back when the imported zones are removed (trash icon).</li>
 <li><b>Zone entered:</b> while the impedance of a shown loop at cursor C1 lies inside a trip zone, that zone's boundary is drawn thicker. Move C1 through the fault to see the locus enter and leave each zone (with the C1 points switched off, C2 is used).</li>
 <li><b>On the boundary:</b> a C1 or C2 point that lies on a trip zone's boundary (within 4 pixels of the line on the plot) is drawn twice as large. Zoom into the plot to check it more closely.</li>
 </ul>
@@ -1785,7 +1789,9 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <p>Shown only for line records sampled at 20 kHz or more (fast enough for travelling waves; relay records at 1 to 10 kHz do not get it), after the Fault Location. It needs the line length from Fault Analysis. Distance from this record's bus runs across, time after the fault runs down. The waves leave the fault both ways (red), reflect at both buses and split at the fault into a reflected and a passed-on wave (blue). Dots mark the arrivals at each bus; the orange marks are the arrivals the formula uses. The tables list the first six arrivals at each bus, their time from the first one and their path (F fault, L / R bus).</p>
 <ul>
 <li><b>Single-ended</b>: d = v&middot;(t2 &minus; t1) / 2, t1 the first wave and t2 the next one at this bus. For a fault in the far half the next wave comes from the other bus instead, so d = L &minus; v&middot;(t2 &minus; t1) / 2; one end alone cannot tell the halves apart, so the automatic distance takes the half from the impedance result.</li>
-<li><b>Double-ended</b>: d = (L + v&middot;(t<sub>L</sub> &minus; t<sub>R</sub>)) / 2 from the first wave at each bus, both on one clock. This needs the recorders' own (GPS) time stamps: when both CFGs have them (and they agree with the L / R sync within 5 ms) they are used, whatever the sync setting, because the automatic sync aligns the fault inceptions, which are the very arrival times being compared; a manual offset is used as typed. Open the other end in its tab.</li>
+<li><b>Double-ended</b>: d = (L + v&middot;(t<sub>L</sub> &minus; t<sub>R</sub>)) / 2 from the first wave at each bus, both on one clock. It is offered only when the local and remote records are both on absolute (GPS) time: both CFGs have trigger time stamps, the L / R sync is not set by hand, the time stamps agree with the fault-inception sync within 5 ms, and, where the CFG gives a time quality code (COMTRADE 2013), the clock was synchronised to 10 &micro;s or better (code 0 to 5). Otherwise the option is greyed out (its tooltip says why) and the section stays single-ended. The time stamp difference is the offset, whatever the sync setting, because the automatic sync aligns the fault inceptions, which are the very arrival times being compared. Open the other end in its tab.</li>
+<li><b>Green trace</b>: the measured current waves of this record, the change per sample of the aerial-mode current used for the detection (noise taken off), drawn rightwards from this record's bus and placed in time so that its first front sits on the first arrival. When the lattice fits the record, its later spikes fall on the arrival dots at this bus; a spike between the dots means the distance or the velocity is off.</li>
+<li><b>Signals used</b>: the current group chosen in Fault Analysis &rarr; Line Signals (currents, not voltages: the current fronts are sharper at a bus with other lines). Its Clarke alpha mode (2a &minus; b &minus; c) / 3, or the beta mode (b &minus; c) / &radic;3 where alpha shows no front.</li>
 <li><b>d</b>: the fault distance from this bus. Empty (Auto): from the travelling waves (the first and next fronts of the Clarke alpha current change, against the noise before the fault; the beta mode where alpha shows no front, as in a B&ndash;C fault); if no front is found, the two-ended impedance result (double-ended, both records open), else the Fault Analysis distance. Type a value to draw any other distance.</li>
 <li><b>v</b>: wave velocity in km/ms (default 294, about 0.98 of light, for overhead lines; cables about 150 to 180). <b>Span</b>: the time shown, in line transit times L/v.</li>
 </ul>
@@ -1819,7 +1825,7 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <p>A first version. One card for each three-phase voltage or current group: the three components over time (cursors and zoom as on the analog charts), the &alpha;&beta; (or dq) locus over the time range shown with the C1 and C2 points, and a table of the values at C1 and C2 with the length and angle of the space vector. <b>&alpha;&beta;&gamma;</b> / <b>dq0</b> in the header picks the transform. The values are instantaneous, in the units of the group&rsquo;s chart (primary or secondary as the Scale setting).</p>
 <span class="help-f">Clarke:  &alpha; = (2a &minus; b &minus; c) / 3     &beta; = (b &minus; c) / &radic;3     &gamma; = (a + b + c) / 3
 Park:    d = &alpha; cos &theta; + &beta; sin &theta;     q = &minus;&alpha; sin &theta; + &beta; cos &theta;     0 = &gamma;</span>
-<p>Amplitude-invariant: a balanced set of peak A traces an &alpha;&beta; circle of radius A. &gamma; (and 0) is the zero-sequence part, a third of the residual. &theta; is the angle of the absolute reference (a sine at 0&deg; at the trigger, as the phasors; it follows the AFC source when one is chosen), so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak); unbalance (negative sequence) shows as a ripple at twice the frequency, and a DC offset as a ripple at the frequency. With Phase Seq ACB, b and c are swapped.</p>
+<p>Amplitude-invariant: a balanced set of peak A traces an &alpha;&beta; circle of radius A. &gamma; (and 0) is the zero-sequence part, a third of the residual. &theta; is the angle of the absolute reference (a sine at 0&deg; at the trigger, as the phasors; it follows the AFC source when one is chosen), so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak). With a signal chosen as <b>Ref Angle</b>, d and q turn with it as the phasors do (that signal's angle at C1 is 0&deg;, for both cursors), so a positive-sequence part in phase with it lies on d; &alpha;&beta;&gamma; is a fixed frame and does not change. Unbalance (negative sequence) shows as a ripple at twice the frequency, and a DC offset as a ripple at the frequency. With Phase Seq ACB, b and c are swapped.</p>
 </section>
 
 <section id="help-digital" data-toc="Digital Event Chart">
@@ -3483,7 +3489,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
             hiddenAnalogs: cfgData.analogs.map(ch => ch.hidden), deletedAnalogs: cfgData.originalAnalogs.map(ch => ch.deleted || false), digitalVisible: digitalVisible,
             triggerTimeStr: cfgData.triggerTimeStr, startTimeSec: cfgData.startTimeSec,
             controls: { scalingMode: document.querySelector('input[name="scalingMode"]:checked').value, calcMethod: sel('calcMethodSelect'), afcSource: sel('afcSourceSelect'), rocofWindow: sel('rocofWindowSelect'), rmsWindow: sel('rmsWindowSelect'), fftWindow: sel('fftWindowSelect'), refAngle: sel('refAngleSelect'), phaseSeq: sel('phaseSeqSelect') },
-            zoom: zoom, cursor1: cursor1, cursor2: cursor2, chartOrder: chartOrder, sections: { tl: tlState.sel, tlHidden: tlState.hidden, pv: pvState.collapsed, hv: hvState.collapsed, hvCycles: hvState.cycles, hvShow: hvState.show, hvHeights: hvState.heights, hvTables: hvState.tables, pvSel: pvState.sel ? [...pvState.sel] : null, pvSizes: pvState.sizes, hvSel: hvState.sel ? [...hvState.sel] : null, zv: zvState.collapsed, zvSel: zvState.sel ? [...zvState.sel] : null, zvV: zvState.v, zvI: zvState.i, zvK0m: zvState.k0m, zvK0a: zvState.k0a, zvShow: zvState.show, zvHeights: zvState.heights, zvTables: zvState.tables, zvRio: zvState.rio, zvOff: zvState.off, zvZb: zvState.zb || null, zvCur: zvState.cur, tf: tfState.collapsed, tfSel: tfState.sel ? [...tfState.sel] : null, tfMode: tfState.mode, fold: Object.assign({}, foldState), removed: [...viewRemoved], order: sectionOrder.slice(), fa: Object.fromEntries(Object.keys(faState).map(k => [k, faState[k]])) },
+            zoom: zoom, cursor1: cursor1, cursor2: cursor2, chartOrder: chartOrder, sections: { tl: tlState.sel, tlHidden: tlState.hidden, pv: pvState.collapsed, hv: hvState.collapsed, hvCycles: hvState.cycles, hvShow: hvState.show, hvHeights: hvState.heights, hvTables: hvState.tables, hvVals: hvState.vals, pvSel: pvState.sel ? [...pvState.sel] : null, pvSizes: pvState.sizes, hvSel: hvState.sel ? [...hvState.sel] : null, zv: zvState.collapsed, zvSel: zvState.sel ? [...zvState.sel] : null, zvV: zvState.v, zvI: zvState.i, zvK0m: zvState.k0m, zvK0a: zvState.k0a, zvShow: zvState.show, zvHeights: zvState.heights, zvTables: zvState.tables, zvRio: zvState.rio, zvOff: zvState.off, zvZb: zvState.zb || null, zvCur: zvState.cur, tf: tfState.collapsed, tfSel: tfState.sel ? [...tfState.sel] : null, tfMode: tfState.mode, fold: Object.assign({}, foldState), removed: [...viewRemoved], order: sectionOrder.slice(), fa: Object.fromEntries(Object.keys(faState).map(k => [k, faState[k]])) },
             lightTheme: document.body.classList.contains('light-theme'), scrollY: window.scrollY
         };
     }
@@ -3730,7 +3736,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         setSelect('calcMethodSelect', c.calcMethod); setSelect('afcSourceSelect', c.afcSource); setSelect('rocofWindowSelect', c.rocofWindow); setSelect('rmsWindowSelect', c.rmsWindow); setSelect('fftWindowSelect', c.fftWindow); setSelect('refAngleSelect', c.refAngle); setSelect('phaseSeqSelect', c.phaseSeq || 'ABC'); setPhaseSeq();
         savedZoom = state.zoom || null; cursor1 = state.cursor1 ?? null; cursor2 = state.cursor2 ?? null;
         chartOrder = Array.isArray(state.chartOrder) ? state.chartOrder : [];
-        const sec = state.sections || {}; viewRemoved = new Set(Array.isArray(sec.removed) ? sec.removed : []); sectionOrder = Array.isArray(sec.order) ? sec.order.filter(id => SECTION_NAMES[id]) : []; paintViewRemoved(); tlState.sel = sec.tl || null; tlState.hidden = !!sec.tlHidden; pvState.collapsed = !!sec.pv; hvState.collapsed = !!sec.hv; hvState.cycles = sec.hvCycles || 2; hvState.heights = sec.hvHeights && typeof sec.hvHeights === 'object' ? sec.hvHeights : {}; hvState.tables = sec.hvTables && typeof sec.hvTables === 'object' ? sec.hvTables : {}; hvState.show = Array.isArray(sec.hvShow) && (sec.hvShow[0] || sec.hvShow[1]) ? [!!sec.hvShow[0], !!sec.hvShow[1]] : [true, false];
+        const sec = state.sections || {}; viewRemoved = new Set(Array.isArray(sec.removed) ? sec.removed : []); sectionOrder = Array.isArray(sec.order) ? sec.order.filter(id => SECTION_NAMES[id]) : []; paintViewRemoved(); tlState.sel = sec.tl || null; tlState.hidden = !!sec.tlHidden; pvState.collapsed = !!sec.pv; hvState.collapsed = !!sec.hv; hvState.cycles = sec.hvCycles || 2; hvState.heights = sec.hvHeights && typeof sec.hvHeights === 'object' ? sec.hvHeights : {}; hvState.tables = sec.hvTables && typeof sec.hvTables === 'object' ? sec.hvTables : {}; hvState.vals = sec.hvVals && typeof sec.hvVals === 'object' ? sec.hvVals : {}; hvState.show = Array.isArray(sec.hvShow) && (sec.hvShow[0] || sec.hvShow[1]) ? [!!sec.hvShow[0], !!sec.hvShow[1]] : [true, false];
         const toSel = (a) => Array.isArray(a) && a.length ? new Set(a) : null; pvState.sel = toSel(sec.pvSel); pvState.sizes = sec.pvSizes && typeof sec.pvSizes === 'object' ? sec.pvSizes : {}; hvState.sel = toSel(sec.hvSel); zvState.sel = toSel(sec.zvSel); tfState.sel = toSel(sec.tfSel); tfState.collapsed = !!sec.tf; tfState.mode = sec.tfMode === 'dq' ? 'dq' : 'ab';
         zvState.collapsed = !!sec.zv; zvState.v = sec.zvV || null; zvState.i = sec.zvI || null; zvState.k0m = +sec.zvK0m || 0; zvState.k0a = +sec.zvK0a || 0;
         zvState.show = Array.isArray(sec.zvShow) && (sec.zvShow[0] || sec.zvShow[1]) ? [!!sec.zvShow[0], !!sec.zvShow[1]] : [true, false];
@@ -3798,7 +3804,8 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         try { const c = faChannels(); const ig = c.A.find(x => x.g.name === faState.i) || c.A[0]; const tm = ig ? faTiming(ig) : null; if (tm) inc = timeData[tm.kInc] / (timeUnit === 'ms' ? 1000 : 1); if (ig) incPh = faPhaseInception(ig); } catch (e) {}
         try { recStoreEnd(faCompute()); } catch (e) {}
         let tw = null; try { const P = bwParams(); tw = bwDetect(P.len, P.v); } catch (e) {}
-        info[recTab] = { name: filesLoaded.baseName, station: cfgData.stationName, trigUs: parseComtradeTime(cfgData.triggerTimeStr), inc, incPh, tw };
+        const tq = /^([0-9a-f])\s*,\s*[0-3]$/i.exec(cfgData.tmqLine || '');   // COMTRADE 2013 time quality code (0 = clock locked)
+        info[recTab] = { name: filesLoaded.baseName, station: cfgData.stationName, trigUs: parseComtradeTime(cfgData.triggerTimeStr), inc, incPh, tw, tmq: tq ? tq[1].toUpperCase() : null };
         sessSet(REC_INFO_KEY, info); paintRecTabs();
     }
     // the time offset in seconds: a time t on the local record is t + offset on the remote record
@@ -4486,7 +4493,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.52.0', APP_RELEASE = '20 Dec 2026';
+    const APP_VERSION = '1.53.0', APP_RELEASE = '21 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -4531,6 +4538,15 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const EH_PIN_KEY = 'comtradeAnalyzer.eventsHeadsupPins';
     let ehPins = null;
     function ehPinSet() { if (!ehPins) { ehPins = new Set(); try { (JSON.parse(localStorage.getItem(EH_PIN_KEY)) || []).forEach(n => ehPins.add(String(n))); } catch (e) {} } return ehPins; }
+    // 1.53.0 (SN 57.8): hide / show every orange signal (high for the whole record); kept in the browser
+    const EH_HIDEW_KEY = 'comtradeAnalyzer.eventsHeadsupHideOrange';
+    function ehHideWhole() { try { return localStorage.getItem(EH_HIDEW_KEY) === '1'; } catch (e) { return false; } }
+    function ehPaintOrangeBtn(el) {
+        const b = el && el.querySelector('.eh-orange'); if (!b) return; const h = ehHideWhole();
+        b.innerHTML = h ? ICON_EYE_OFF : ICON_EYE; b.setAttribute('aria-pressed', String(h));
+        b.title = h ? 'Show the orange signals (high for the whole record)' : 'Hide the orange signals (high for the whole record)';
+        b.setAttribute('aria-label', b.title);
+    }
     function ehTogglePin(name) { const p = ehPinSet(); if (p.has(name)) p.delete(name); else p.add(name); try { localStorage.setItem(EH_PIN_KEY, JSON.stringify([...p])); } catch (e) {} }
     const EH_PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.8a2 2 0 0 1-1.1 1.7l-1.8.9A2 2 0 0 0 5 15.2z"/></svg>';
     function ehNumCell(num, name, pinned) { return `<td class="eh-num"><button type="button" class="eh-pin" data-name="${escapeHtml(name)}" aria-pressed="${pinned}" title="${pinned ? 'Unpin' : 'Pin: list first while high'}" aria-label="${pinned ? 'Unpin' : 'Pin'} ${escapeHtml(name)}">${EH_PIN_SVG}</button>${num}</td>`; }
@@ -4553,7 +4569,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     function showEventsHeadsup() {
         if (!cfgData || document.getElementById('eventsHeadsup')) return;
         const el = document.createElement('div'); el.id = 'eventsHeadsup'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Events headsup');
-        el.innerHTML = '<div class="eh-head" title="Drag to move"><b>Events headsup</b><button type="button" class="eh-dock" title="Dock on the right" aria-label="Dock on the right">&#8677;</button><button type="button" class="close-btn" title="Close (F4)" aria-label="Close the events headsup">&times;</button></div>'
+        el.innerHTML = '<div class="eh-head" title="Drag to move"><b>Events headsup</b><button type="button" class="eh-orange"></button><button type="button" class="eh-dock" title="Dock on the right" aria-label="Dock on the right">&#8677;</button><button type="button" class="close-btn" title="Close (F4)" aria-label="Close the events headsup">&times;</button></div>'
             + '<div class="eh-sub"></div><div class="eh-body"></div>' + ['n', 's', 'e', 'w', 'nw', 'ne'].map(d => `<div class="eh-rs" data-dir="${d}" title="Drag to resize"></div>`).join('') + '<div class="eh-grip" data-dir="se" title="Drag to resize"></div><div class="eh-gripl" data-dir="sw" title="Drag to resize"></div>';
         document.body.appendChild(el);
         let box = null; try { box = JSON.parse(localStorage.getItem(EH_BOX_KEY)); } catch (e) {}
@@ -4561,6 +4577,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         else if (isPhoneLayout()) { el.style.left = '8px'; el.style.width = (window.innerWidth - 16) + 'px'; el.style.height = Math.round(window.innerHeight * 0.4) + 'px'; ehClamp(el); }
         else ehDock(el);
         el.querySelector('.close-btn').addEventListener('click', hideEventsHeadsup);
+        ehPaintOrangeBtn(el);
+        el.querySelector('.eh-orange').addEventListener('click', () => { try { localStorage.setItem(EH_HIDEW_KEY, ehHideWhole() ? '0' : '1'); } catch (e) {} ehPaintOrangeBtn(el); updateEventsHeadsup(); });
         el.querySelector('.eh-body').addEventListener('click', (e) => { const b = e.target.closest('.eh-pin'); if (!b) return; ehTogglePin(b.dataset.name); updateEventsHeadsup(); const nb = [...el.querySelectorAll('.eh-pin')].find(x => x.dataset.name === b.dataset.name); if (nb) nb.focus(); });
         ehAutoWidth(el);
         el.querySelector('.eh-dock').addEventListener('click', () => { ehDock(el); ehAutoWidth(el); ehSaveBox(el); });
@@ -4618,8 +4636,10 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const whole = k === 0 && ed.length === 1 && a.indexOf(0) < 0;   // high at every sample of the record: orange
             rows.push({ ch, whole, num: Number.isFinite(d.index) ? d.index : ch + 1, name: d.name || 'D' + (ch + 1), k, fromStart: k === 0 });
         });
-        sub.innerHTML = `<span class="eh-c1">C1 ${(tC1 * msF).toFixed(3)} ms</span> · ${rows.length} of ${nD} high`;
-        if (!rows.length) { body.innerHTML = '<div class="eh-empty">No binary signal is high at C1.</div>'; return; }
+        const nHigh = rows.length, nWhole = rows.filter(r => r.whole).length, hideW = ehHideWhole() && nWhole > 0;
+        if (hideW) rows.splice(0, rows.length, ...rows.filter(r => !r.whole));   // 1.53.0 (SN 57.8)
+        sub.innerHTML = `<span class="eh-c1">C1 ${(tC1 * msF).toFixed(3)} ms</span> · ${nHigh} of ${nD} high` + (hideW ? ` · <span class="eh-key">${nWhole} orange hidden</span>` : '');
+        if (!rows.length) { body.innerHTML = `<div class="eh-empty">${nHigh ? 'Only orange signals (high for the whole record) are high at C1; they are hidden.' : 'No binary signal is high at C1.'}</div>`; return; }
         const sel = window.clickedDigitalSignalIndex, pins = ehPinSet();
         rows.forEach(r => { r.pinned = pins.has(r.name); });
         rows.sort((x, y) => (y.pinned - x.pinned) || (x.ch - y.ch));   // pinned signals first, each group in channel order
@@ -6688,7 +6708,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const ICON_GEAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
     const ICON_EYE_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>', ICON_EYE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
     const pvState = { id: 'row-PhasorView', noTimeline: true, iconToggle: true, sel: null, collapsed: false, cards: [], sizes: {} };
-    const hvState = { id: 'row-HarmonicView', noTimeline: true, iconToggle: true, sel: null, collapsed: false, cards: [], cycles: 2, show: [true, false], heights: {}, tables: {} };   // show: C1, C2 (at least one on)
+    const hvState = { id: 'row-HarmonicView', noTimeline: true, iconToggle: true, sel: null, collapsed: false, cards: [], cycles: 2, show: [true, false], heights: {}, tables: {}, vals: {} };   // vals: title -> false when the % values on the bars are off (1.53.0)   // show: C1, C2 (at least one on)
     const cleanChName = (i) => cfgData.analogs[i].name.replace(/\(\s*\)/g, '').replace(/CH\d+/i, '').trim();
     // frequency and ROCOF traces (unit Hz or Hz/s): no phasor or harmonic content to show
     function isFreqChannel(i) { const a = cfgData && cfgData.analogs[i]; return !!a && /^hz(\/s)?$/i.test((a.units || '').trim()); }   // the CFG unit (the shown one may carry a k prefix)
@@ -6836,6 +6856,23 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         }
         return { ab: [al, be, ga], dq: [d, q, ga] };
     }
+    // 1.53.0 (sheet SN 58.1): dq0 follows Ref Angle. With a channel as the reference, d and q turn by that channel's angle
+    // at C1 (as the phasors do: both cursors from the C1 reference), so the reference channel's positive-sequence part
+    // lies on d. Absolute (0°) keeps the absolute reference. αβγ is a fixed frame and does not change.
+    function tfRefRad() {
+        const sel = document.getElementById('refAngleSelect'), v = sel ? parseInt(sel.value) : -1; if (!(v >= 0) || !cfgData.analogs[v]) return 0;
+        const cd = cfgData.analogs[v].complexData, k = cursor1 !== null ? getIndexForTime(cursor1) : -1;
+        if (!cd || k < 0 || !isFinite(cd.r[k]) || !isFinite(cd.i[k])) return 0;
+        return Math.atan2(cd.i[k], cd.r[k]);
+    }
+    function tfComp(card, m) {
+        if (m !== 'dq') return card.comp.ab;
+        const ref = tfRefRad(); if (!ref) return card.comp.dq;
+        if (card.dqRot && card.dqRot.ref === ref && card.dqRot.src === card.comp) return card.dqRot.arr;
+        const [d, q, z] = card.comp.dq, n = d.length, co = Math.cos(ref), si = Math.sin(ref), d2 = new Float64Array(n), q2 = new Float64Array(n);
+        for (let k = 0; k < n; k++) { d2[k] = d[k] * co + q[k] * si; q2[k] = -d[k] * si + q[k] * co; }   // (d + jq)·e^(−j ref)
+        card.dqRot = { ref, src: card.comp, arr: [d2, q2, z] }; return card.dqRot.arr;
+    }
     function createTransformViewRow() {
         const g = zvGroups(), list = g.V.concat(g.A).map(({ g, gi }) => ({ rowId: `row-G-${gi}`, title: g.name, indices: g.indices.slice() }));
         list.forEach(c => { const r = document.getElementById(c.rowId); c.key = r ? r.dataset.orderKey : ''; }); sortByChartOrder(list, c => c.key);
@@ -6866,7 +6903,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     }
     function tfFillTimeChart(card) {
         if (!card.chart) return;
-        const comp = card.comp[tfState.mode], lab = TF_LABELS[tfState.mode], cols = phasorColors(card), sc = channelScales[card.indices[0]] || 1, n = timeData.length;
+        const comp = tfComp(card, tfState.mode), lab = TF_LABELS[tfState.mode], cols = phasorColors(card), sc = channelScales[card.indices[0]] || 1, n = timeData.length;
+        card.filled = comp;
         card.chart.data.datasets = comp.map((arr, j) => { const data = new Array(n); for (let k = 0; k < n; k++) data[k] = { x: timeData[k], y: arr[k] / sc }; return { label: lab[j], data, borderColor: cols[j], backgroundColor: cols[j], borderWidth: 1.2, pointRadius: 0 }; });
         card.chart.update('none');
     }
@@ -6885,7 +6923,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const idx = [cursor1 !== null ? getIndexForTime(cursor1) : -1, cursor2 !== null ? getIndexForTime(cursor2) : -1];
         const m = tfState.mode, lab = TF_LABELS[m];
         vis.forEach(card => {
-            const comp = card.comp[m], sc = channelScales[card.indices[0]] || 1, unit = (channelMetadata[card.indices[0]] || {}).unit || '', n = timeData.length;
+            if (card.chart && card.filled !== tfComp(card, m)) tfFillTimeChart(card);   // the reference angle changed (1.53.0)
+            const comp = tfComp(card, m), sc = channelScales[card.indices[0]] || 1, unit = (channelMetadata[card.indices[0]] || {}).unit || '', n = timeData.length;
             let lo = 0, hi = n - 1; while (lo < hi && timeData[lo] < t0) lo++; while (hi > lo && timeData[hi] > t1) hi--;
             const step = Math.max(1, Math.ceil((hi - lo + 1) / 2000)), locus = []; let R = 0;
             for (let k = lo; k <= hi; k += step) { const x = comp[0][k] / sc, y = comp[1][k] / sc; locus.push({ x, y }); R = Math.max(R, Math.abs(x), Math.abs(y)); }
@@ -6912,7 +6951,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 return `<tr><td class="c${c + 1}-txt">C${c + 1}</td><td>${f(x)}</td><td>${f(y)}</td><td>${f(z)}</td><td>${f(Math.hypot(x, y))}</td><td>${f(Math.atan2(y, x) * 180 / Math.PI)}</td></tr>`;
             }).join('');
             card.tableWrap.innerHTML = `<table class="stats-table tf-tbl"><thead><tr><th>Cursor</th><th>${lab[0]} (${u})</th><th>${lab[1]} (${u})</th><th>${lab[2]} (${u})</th><th>|${lab[0]}${lab[1]}| (${u})</th><th>∠${lab[0]}${lab[1]} (°)</th></tr></thead><tbody>${rows}</tbody></table>`
-                + `<div class="tf-note">${m === 'ab' ? 'Clarke transform (amplitude-invariant): a balanced set traces a circle with the peak value as radius; γ is the zero-sequence part.' : 'Park transform turning with the absolute reference angle (a sine at 0° at the trigger): in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak); negative sequence shows as a ripple at twice the frequency.'}${tfAcb() ? ' Phase sequence ACB: b and c swapped.' : ''}</div>`;
+                + `<div class="tf-note">${m === 'ab' ? 'Clarke transform (amplitude-invariant): a balanced set traces a circle with the peak value as radius; γ is the zero-sequence part.' : (tfRefRad() ? `Park transform turning with Ref Angle (${escapeHtml((document.getElementById('refAngleSelect').selectedOptions[0] || {}).textContent || '').trim()} at C1 = 0°)` : 'Park transform turning with the absolute reference angle (a sine at 0° at the trigger)') + ': in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak); negative sequence shows as a ripple at twice the frequency.'}${tfAcb() ? ' Phase sequence ACB: b and c swapped.' : ''}</div>`;
         });
     }
     // ---- Time Line: one chart of a chosen analog signal (or group) with the C1 and C2 cursors, placed after the analog
@@ -7064,7 +7103,11 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             // Table button beside the hide icon, same height
             const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'pv-chip hv-tbtn chip-icon'; tb.innerHTML = ICON_TABLE; tb.title = 'Show or hide the harmonic table under the bar chart';
             tb.addEventListener('click', () => openHarmonicTable(card));
-            const btns = document.createElement('div'); btns.className = 'hv-title-btns'; btns.appendChild(tb); btns.appendChild(hb); t.appendChild(btns);
+            // 1.53.0 (sheet SN 28.9): % button shows or hides the values on top of the bars (on by default; print follows it)
+            const vb = document.createElement('button'); vb.type = 'button'; vb.className = 'pv-chip hv-vbtn chip-icon'; vb.textContent = '%';
+            vb.addEventListener('click', () => toggleHarmonicValues(card));
+            const btns = document.createElement('div'); btns.className = 'hv-title-btns'; btns.appendChild(vb); btns.appendChild(tb); btns.appendChild(hb); t.appendChild(btns);
+            card.valBtn = vb; paintHarmonicValBtn(card);
             const info = document.createElement('div'); info.className = 'hv-info';
             const thd = document.createElement('div'); thd.className = 'hv-thd'; info.appendChild(thd); el.appendChild(info);
             const wrap = document.createElement('div'); wrap.className = 'hv-wrap';
@@ -7105,6 +7148,16 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         card.el.querySelector('.hv-tbtn').classList.toggle('on', card.tableOpen);
         drawHarmonicView(); saveViewState();
     }
+    function harmonicValuesOn(card) { return hvState.vals[card.title] !== false; }
+    function paintHarmonicValBtn(card) {
+        const b = card.valBtn; if (!b) return; const on = harmonicValuesOn(card);
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+        b.title = on ? 'Hide the % values on top of the bars (also in print)' : 'Show the % values on top of the bars (also in print)';
+    }
+    function toggleHarmonicValues(card) {
+        if (harmonicValuesOn(card)) hvState.vals[card.title] = false; else delete hvState.vals[card.title];
+        paintHarmonicValBtn(card); if (card.bar) { card.bar.$hvNoVals = !harmonicValuesOn(card); card.bar.update('none'); } saveViewState();
+    }
     // the hide icon on a bar chart: keeps every other chart shown now and drops this one from the Show selection
     function hideHarmonicCard(card) { hideSectionCard(hvState, card, drawHarmonicView); }
     function hideSectionCard(state, card, redraw) {
@@ -7116,6 +7169,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const HV_BAR_LABELS = {
         id: 'hvBarLabels',
         afterDatasetsDraw(chart) {
+            if (chart.$hvNoVals) return;   // 1.53.0: the card's % button is off
             const ctx = chart.ctx, area = chart.chartArea; ctx.save();
             ctx.font = '9px sans-serif'; ctx.fillStyle = getTextColor(); ctx.textBaseline = 'middle';
             chart.data.datasets.forEach((ds, di) => {
@@ -7155,6 +7209,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                         scales: { x: { title: { display: true, text: 'Harmonic order' } }, y: { beginAtZero: true, suggestedMax: 5, grace: '12%', title: { display: true, text: '% of fundamental' } } } }
                 });
             } else { card.bar.data.labels = labels; card.bar.data.datasets = datasets; }
+            card.bar.$hvNoVals = !harmonicValuesOn(card);
             const o = card.bar.options; o.scales.x.ticks = { color: txt }; o.scales.y.ticks = { color: txt }; o.scales.x.grid = { color: grid }; o.scales.y.grid = { color: grid };
             o.scales.x.title.color = txt; o.scales.y.title.color = txt; o.plugins.legend.labels.color = txt;
             card.bar.update('none');
@@ -7287,6 +7342,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         [ex, x].forEach(b => { if (b) b.style.display = on ? '' : 'none'; });
         if (ex) ex.title = manual ? 'Export the zones from the zone builder as an OMICRON RIO file' : zvState.rio ? `Export the imported relay zones (${zvState.rio.name})` : '';
         if (x) x.title = 'Remove the zones from the R-X plots' + (zvState.rio ? ` (imported: ${zvState.rio.name})` : '') + (manual ? '. The zone builder keeps its zones: open Zones to show them again.' : '');
+        // 1.53.0 (sheet SN 30.25): the Zones (zone builder) button is gone while a RIO file is imported and back once it is removed
+        const zbb = document.querySelector('#' + zvState.id + ' .zb-open'); if (zbb) zbb.style.display = zvState.rio ? 'none' : '';
     }
     function importRioFile(f) {
         if (!f) return; const rd = new FileReader();
@@ -8739,7 +8796,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     let bwChart = null;
     function bwParams() {
         const len = parseFloat(faState.len), v = parseFloat(faState.bwV) > 0 ? parseFloat(faState.bwV) : BW_V0;
-        return { len, v, span: [2, 3, 4, 6, 8].includes(+faState.bwN) ? +faState.bwN : 4, mode: faState.bwMode === 'double' ? 'double' : 'single' };
+        // 1.53.0 (sheet SN 53.3): double-ended only when both ends are on absolute (GPS) time, otherwise single-ended
+        const gps = bwGpsSync();
+        return { len, v, span: [2, 3, 4, 6, 8].includes(+faState.bwN) ? +faState.bwN : 4, mode: faState.bwMode === 'double' && gps.ok ? 'double' : 'single', gps };
     }
     // the travelling-wave arrivals in a record sampled fast enough (20 kHz or more): the Clarke aerial modes (alpha, beta) of
     // the phase currents, its sample-to-sample change against the noise before the fault; the first front (t1) and
@@ -8751,7 +8810,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const [a, b, cc] = ig.g.indices.map(i => signalData[i]), n = timeData.length, fs = cfgData.sampleRate, N = tm.N, f = timeUnit === 'ms' ? 1000 : 1;
         // 1.46.0: the alpha mode first, as before; where it shows no front (a B-C fault has none in alpha) the beta mode
         const modes = [(k) => (2 * a[k] - b[k] - cc[k]) / 3, (k) => (b[k] - cc[k]) / Math.sqrt(3)];
-        for (const al of modes) {
+        for (const [mi, al] of modes.entries()) {
             const d = (k) => al(k) - al(k - 1);
             // the noise: the change before the fault (spread of the 50/60 Hz slope included)
             const k0 = Math.max(2, tm.kInc - 2 * N), k1 = Math.max(k0 + 4, tm.kInc - Math.round(N / 4)); let s = 0, m = 0;
@@ -8763,7 +8822,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             // the next front: after the first front has passed (4 samples), within the longest path 2L/v (plus 4 samples)
             const kMax = len > 0 && v > 0 ? kA + Math.ceil(2 * len / v / 1000 * fs) + 4 : kA + N / 4;
             let kB = -1; for (let k = kA + 4; k < Math.min(n, kMax); k++) if (Math.abs(d(k)) > Math.max(thr, 0.2 * p1)) { kB = k; break; }
-            return { t1: timeData[kA] / f, t2: kB > 0 ? timeData[kB] / f : null, k1: kA, k2: kB, fs };
+            return { t1: timeData[kA] / f, t2: kB > 0 ? timeData[kB] / f : null, k1: kA, k2: kB, fs, mode: mi, idx: ig.g.indices.slice(), group: ig.g.name };
         }
         return null;
     }
@@ -8797,15 +8856,17 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const info = recInfo(), me = info[recTab] || {};
         if (P.mode === 'double' && info.L && info.R && info.L.tw && info.R.tw) {
             // both on the local record's clock: a remote time minus the sync offset
-            const so = bwSyncOffset(), tL = info.L.tw.t1, tR = info.R.tw.t1 - so.off, d = (P.len + P.v * 1000 * (tL - tR)) / 2;
-            if (isFinite(d)) return { d: fromL(d), src: 'travelling waves, both ends', tw: { tL, tR, how: so.how } };
+            const so = P.gps, tL = info.L.tw.t1, tR = info.R.tw.t1 - so.off, d = (P.len + P.v * 1000 * (tL - tR)) / 2;
+            // 1.53.0 (SN 53.5 tests): a result off the line (more than 2 % beyond either end) means a front was missed or
+            // taken from noise (e.g. a fault at a voltage zero launches almost no wave); it is not used
+            if (isFinite(d) && d >= -0.02 * P.len && d <= 1.02 * P.len) return { d: fromL(Math.min(P.len, Math.max(0, d))), src: 'travelling waves, both ends', tw: { tL, tR, how: so.how } };
         }
         const tw = me.tw || null;
         if (P.mode === 'single' && tw && tw.t2 !== null) {
             // near half: t2 is the wave from the fault (d = v dt / 2); far half: from the other bus (d = L - v dt / 2).
             // One end cannot tell them apart, so the half is taken from the impedance distance when there is one.
             const dN = P.v * 1000 * (tw.t2 - tw.t1) / 2, zi = r && r.main && isFinite(r.main.d) ? r.main.d : NaN, far = isFinite(zi) && Math.abs(zi - (P.len - dN)) < Math.abs(zi - dN);
-            if (isFinite(dN)) return { d: far ? P.len - dN : dN, src: `travelling waves, this end (${far ? 'far' : 'near'} half${isFinite(zi) ? ', from the impedance distance' : ''})`, tw };
+            if (isFinite(dN) && dN <= 1.02 * P.len) return { d: far ? P.len - dN : dN, src: `travelling waves, this end (${far ? 'far' : 'near'} half${isFinite(zi) ? ', from the impedance distance' : ''})`, tw };
         }
         if (P.mode === 'double') { const te = twoEndCompute(r); if (te && te.best) { const b = te.rows.find(x => x.id === te.best); if (b && isFinite(b.d)) return { d: fromL(b.d), src: `two-ended impedance (${b.name})` }; } }
         if (r && r.main && isFinite(r.main.d)) return { d: r.main.d, src: 'Fault Analysis (impedance, this end)' };
@@ -8814,13 +8875,24 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // 1.46.0 (sheet SN 53.4): the two-ended travelling-wave distance needs both ends on one clock to about a microsecond, which
     // only the recorders' own (GPS) time stamps give. The automatic L / R sync aligns the 50 Hz fault inceptions, and these
     // are themselves the wave arrivals at each end, so it took away the very time difference the method measures (a 30 km
-    // fault read as 62 km). The CFG time stamps are used here whenever both records have them and they agree with the
-    // inception sync within 5 ms; a manual offset is kept as it is.
-    function bwSyncOffset() {
-        const info = recInfo(), L = info.L, R = info.R, s = recSync(), o = recOffset();
-        if (s.mode === 'manual' || !L || !R || !L.trigUs || !R.trigUs) return o;
+    // fault read as 62 km). 1.53.0 (sheet SN 53.3): double-ended is offered ONLY when both records carry absolute time:
+    // both CFG time stamps, the L/R sync not set by hand, the time stamps within 5 ms of the fault-inception sync (two
+    // clocks that disagree more are not synchronised), and, where the CFG gives it (COMTRADE 2013), a time quality code of
+    // 10 µs or better (0 = clock locked, 1-5 = within 1 ns to 10 µs). The offset is then the time stamp difference.
+    function bwGpsSync() {
+        const info = recInfo(), L = info.L, R = info.R, s = recSync();
+        if (!L || !R) return { ok: false, why: 'Double-ended needs the other end: open it in its tab (L / R).' };
+        if (!L.trigUs || !R.trigUs) return { ok: false, why: 'Double-ended needs absolute time: a record has no trigger time stamp.' };
+        if (s.mode === 'manual') return { ok: false, why: 'Double-ended needs absolute (GPS) time; the L / R sync is set by hand.' };
+        const bad = ['L', 'R'].filter(e => info[e].tmq && parseInt(info[e].tmq, 16) > 5);
+        if (bad.length) return { ok: false, why: `Double-ended needs GPS-synchronised recorders; the ${bad.join(' and ')} record's time quality code (${bad.map(e => info[e].tmq).join(', ')}) says its clock was not synchronised to 10 µs.` };
         const byTs = (L.trigUs - R.trigUs) / 1e6;
-        return Math.abs(byTs - o.off) <= 0.005 ? { off: byTs, how: 'time stamps (GPS), as travelling waves need' } : o;
+        let byInc = null;
+        if (L.incPh && R.incPh) { const ph = [0, 1, 2].filter(p => L.incPh[p] !== null && R.incPh[p] !== null).sort((a, b) => L.incPh[a] - L.incPh[b]); if (ph.length) byInc = R.incPh[ph[0]] - L.incPh[ph[0]]; }
+        if (byInc === null && isFinite(L.inc) && isFinite(R.inc) && L.inc !== null && R.inc !== null) byInc = R.inc - L.inc;
+        if (byInc !== null && Math.abs(byTs - byInc) > 0.005) return { ok: false, why: `Double-ended needs GPS-synchronised recorders; the time stamps put the two fault inceptions ${(Math.abs(byTs - byInc) * 1000).toFixed(1)} ms apart, so the clocks are not synchronised.` };
+        const q = [L.tmq, R.tmq].filter(Boolean);
+        return { ok: true, off: byTs, how: 'absolute time from the CFG time stamps' + (q.length === 2 ? ` (time quality ${L.tmq} / ${R.tmq})` : ' (assumed GPS: the CFG gives no time quality)') };
     }
     function createBewleyRow() {
         const old = document.getElementById('row-Bewley'); if (old) old.remove(); if (bwChart) { bwChart.destroy(); bwChart = null; }
@@ -8829,7 +8901,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (faState.bwMode === undefined) faState.bwMode = 'single';
         const row = document.createElement('div'); row.className = 'chart-row print-new-page analysis-section'; row.id = 'row-Bewley'; row.style.flexDirection = 'column';
         row.innerHTML = `<div class="chart-header"><h3 style="margin:0; color:var(--primary-text);">Travelling Wave (Bewley Lattice)</h3><div class="section-tools bw-tools">
-<select class="bw-mode" title="Single-ended: the waves seen at this end. Double-ended: the first waves at both ends (open the other end in its tab)"><option value="single">Single-ended</option><option value="double">Double-ended</option></select>
+<select class="bw-mode" title="Single-ended: the waves seen at this end. Double-ended: the first waves at both ends; offered only when the local and remote records are both on absolute (GPS) time"><option value="single">Single-ended</option><option value="double">Double-ended</option></select>
 <label title="Fault distance from the local (L) bus in km. Empty: automatic (travelling waves when the record is sampled at 20 kHz or more, otherwise the impedance result)">d <input type="number" class="bw-d" step="any" min="0" placeholder="Auto"> km</label>
 <label title="Wave velocity in km/ms (light: 299.8; overhead line about 290-296; cable about 150-180)">v <input type="number" class="bw-v" step="any" min="1" placeholder="${BW_V0}"> km/ms</label>
 <select class="bw-n" title="Time shown, in line transit times (L / v)">${[2, 3, 4, 6, 8].map(x => `<option value="${x}">${x} × L/v</option>`).join('')}</select>
@@ -8849,6 +8921,10 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const row = document.getElementById('row-Bewley'); if (!row || faState.bwCollapsed || row.style.display === 'none') return;
         const side = row.querySelector('.bw-side'), box = row.querySelector('.bw-chart'), P = bwParams();
         if (bwChart) { bwChart.destroy(); bwChart = null; }
+        // 1.53.0 (SN 53.3): Double-ended can be picked only when both records are on absolute (GPS) time
+        const msel = row.querySelector('.bw-mode'), dOpt = msel && msel.querySelector('option[value="double"]');
+        if (dOpt) { dOpt.disabled = !P.gps.ok; dOpt.textContent = P.gps.ok ? 'Double-ended' : 'Double-ended (needs GPS time at both ends)'; msel.value = P.mode; msel.title = 'Single-ended: the waves seen at this end. Double-ended: the first waves at both ends; offered only when the local and remote records are both on absolute (GPS) time' + (P.gps.ok ? '' : '. ' + P.gps.why); }
+        const dblNote = faState.bwMode === 'double' && !P.gps.ok ? `<div class="fa-hint">Single-ended shown. ${escapeHtml(P.gps.why)}</div>` : '';
         const msg = (t) => { box.style.display = 'none'; side.innerHTML = `<div class="fa-hint">${t}</div>`; };
         if (!(P.len > 0)) return msg('Enter the line length in Fault Analysis (Settings) to draw the lattice.');
         const D = bwDistance(r, P);
@@ -8867,6 +8943,25 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             { label: 'Arrivals', data: aL.map(a => ({ x: 0, y: a.t })).concat(aR.map(a => ({ x: P.len, y: a.t }))), showLine: false, pointRadius: 3, pointBackgroundColor: txt, borderColor: txt },
             { label: single ? 'Used: t1, t2 (local)' : 'Used: tL, tR', data: use, showLine: false, pointRadius: 7, pointStyle: 'rectRot', pointBackgroundColor: '#f59e0b', borderColor: '#b45309' }
         ];
+        // 1.53.0 (sheet SN 53.1): the measured current waves of this record on the lattice, so it can be seen whether the
+        // lattice matches the record. The trace is the sample-to-sample change of the aerial-mode current that the
+        // detection uses (Clarke α, or β where α shows no front), drawn rightwards from this record's bus and placed in
+        // time so that its first front falls on the first arrival at this bus; the later spikes then fall on the next
+        // arrival dots when the distance is right.
+        let tr = null, trNote = ''; try { tr = bwDetect(P.len, P.v); } catch (e) {}
+        if (tr && aL[0] && tr.idx && tr.idx.length >= 3) {
+            const [ia, ib, ic] = tr.idx.map(i => signalData[i]), md = tr.mode ? (k) => (ib[k] - ic[k]) / Math.sqrt(3) : (k) => (2 * ia[k] - ib[k] - ic[k]) / 3;
+            const f = timeUnit === 'ms' ? 1000 : 1, n = timeData.length, kS = Math.max(1, tr.k1 - 3), us = (k) => aL[0].t + (timeData[k] / f - tr.t1) * 1e6;
+            // the noise before the first front (rms of the change per sample) is taken off, so only the wave fronts stand out
+            let s2 = 0, m2 = 0; for (let k = Math.max(1, tr.k1 - 400); k < tr.k1 - 20; k++) { const y = md(k) - md(k - 1); s2 += y * y; m2++; }
+            const nz = 3 * Math.sqrt(s2 / Math.max(1, m2)), raw = []; let mx = 0;
+            for (let k = kS; k < n && us(k) <= tmax; k++) { const y = Math.max(0, Math.abs(md(k) - md(k - 1)) - nz); raw.push([us(k), y]); mx = Math.max(mx, y); }
+            if (mx > 0 && raw.length > 2) {
+                const W = 0.18 * P.len;
+                ds.push({ label: `Measured |Δi| ${tr.mode ? 'β' : 'α'} (${tr.group}, this end)`, data: raw.map(([t, y]) => ({ x: y / mx * W, y: t })), showLine: true, borderColor: '#10b981', backgroundColor: '#10b981', borderWidth: 1.3, pointRadius: 0, measured: true });
+                trNote = `<div class="fa-hint"><b style="color:#10b981">Green</b>: the measured current waves at this end (change per sample of the ${tr.mode ? 'β' : 'α'} aerial mode of ${escapeHtml(tr.group)}), placed so the first front sits on the first arrival. When the lattice fits the record, the later spikes fall on the arrival dots at the ${me} bus.</div>`;
+            }
+        }
         const marks = { id: 'bwMarks', afterDraw: (c) => {
             const a = c.chartArea, xs = c.scales.x, ys = c.scales.y, ctx = c.ctx, px = xs.getPixelForValue(d); ctx.save();
             ctx.strokeStyle = '#dc2626'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
@@ -8878,7 +8973,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         } };
         bwChart = new Chart(box.querySelector('canvas').getContext('2d'), { type: 'scatter', data: { datasets: ds }, plugins: [marks],
             options: { responsive: true, maintainAspectRatio: false, animation: false, showLine: true, clip: false, layout: { padding: { top: 18, right: 8 } },
-                plugins: { legend: { display: true, position: 'bottom', labels: { color: txt, boxWidth: 14, font: { size: 10 } } }, tooltip: { enabled: true, callbacks: { label: (c) => `${c.parsed.x.toFixed(2)} km, ${c.parsed.y.toFixed(1)} µs` } }, zoom: { zoom: { wheel: { enabled: false }, drag: { enabled: false }, pinch: { enabled: false } }, pan: { enabled: false } } },
+                plugins: { legend: { display: true, position: 'bottom', labels: { color: txt, boxWidth: 14, font: { size: 10 } } }, tooltip: { enabled: true, filter: (c) => !c.dataset.measured, callbacks: { label: (c) => `${c.parsed.x.toFixed(2)} km, ${c.parsed.y.toFixed(1)} µs` } }, zoom: { zoom: { wheel: { enabled: false }, drag: { enabled: false }, pinch: { enabled: false } }, pan: { enabled: false } } },
                 scales: { x: { type: 'linear', min: 0, max: P.len, title: { display: true, text: `Distance from the ${me} bus, this record's end (km)`, color: txt }, ticks: { color: txt }, grid: { color: grid } },
                     y: { type: 'linear', min: 0, max: tmax, reverse: true, title: { display: true, text: 'Time after the fault (µs)', color: txt }, ticks: { color: txt, includeBounds: false }, grid: { color: grid } } } } });
         // the table: arrivals at each bus, and the distance from them
@@ -8897,8 +8992,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         else if (P.mode === 'double' && !(recInfo().L && recInfo().R)) meas = 'Open the other end in its tab for the double-ended travelling-wave location; until then the lattice uses the impedance distance.';
         else if (P.mode === 'double') meas = 'A travelling-wave front was not found in both records; the lattice uses the impedance distance.';
         else meas = 'No travelling-wave front was found in the currents.';
-        side.innerHTML = `<div class="bw-src">Fault at <b>${d.toFixed(2)} km</b> (${(100 * d / P.len).toFixed(1)} % of ${P.len} km), from ${D.src}. v = ${P.v} km/ms, line transit time L/v = ${f1(tT)} µs.</div>
-<div class="fa-hint">${meas}</div><div class="bw-calc">${calc}</div><div class="bw-tables">${list(aL, me + ' bus')}${list(aR, ot + ' bus')}</div>`;
+        side.innerHTML = dblNote + `<div class="bw-src">Fault at <b>${d.toFixed(2)} km</b> (${(100 * d / P.len).toFixed(1)} % of ${P.len} km), from ${D.src}. v = ${P.v} km/ms, line transit time L/v = ${f1(tT)} µs.</div>
+<div class="fa-hint">${meas}</div>${trNote}<div class="bw-calc">${calc}</div><div class="bw-tables">${list(aL, me + ' bus')}${list(aR, ot + ' bus')}</div>`;
     }
 
     function exportComtrade() {
