@@ -336,7 +336,7 @@
         .section-toggle:hover { border-color: var(--primary-color); color: var(--primary-text); }
         .analysis-section.section-collapsed > :not(.chart-header) { display: none !important; }
         .section-tools label.pv-pick { display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 4px; white-space: nowrap; margin: 0; }
-        .zv-plot { position: relative; width: 100%; height: 420px; margin-top: 4px; }
+        .zv-plot { position: relative; width: 100%; height: 640px; margin-top: 4px; }
         .zv-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .zv-tbtn { font-size: 0.85em; } .pv-chip.zv-tbtn.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
         .zv-plot .zv-resizer { bottom: -6px; } .pv-card:hover .zv-resizer { background-color: rgba(14, 165, 233, 0.1); } .zv-resizer { touch-action: none; }
@@ -1696,12 +1696,12 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <p>The voltage and current groups, k0, mutual compensation and the impedance method (Traditional k0, Classical kr-kx, Reactance RMD, Separate RF / SARC) come from the <a data-go="fault">Fault Analysis</a> settings, see <a data-go="formulas">Calculations</a>. Before line parameters are entered, the phase-ground loop is uncompensated.</p>
 <h3>Using the R-X plot</h3>
 <ul>
-<li>Left-drag: zoom to a box. Right-drag: pan. Drag on the R or X axis: zoom. Double-click or <b>Fit</b>: fit to the zones shown (imported or built), as close as they allow even inside the &plusmn;100 &Omega; limit; with no zones, to the whole locus over the time range shown. The plot does not zoom in and out as C1 and C2 move along the timeline. Pinch on a touch screen. R and X always have the same scale, so angles are true.</li>
+<li>Left-drag: zoom to a box. Right-drag: pan. Drag on the R or X axis: zoom. Double-click or <b>Fit</b>: the standard range, 120&nbsp;% of the largest R or X value of the zones and the load cut-out shown (for example &plusmn;144&nbsp;&Omega; when the largest value is 120&nbsp;&Omega;), or &plusmn;100&nbsp;&Omega; with no zones. R and X both cover this range on a square plot; drag the bottom edge of the diagram to make it larger. The plot never zooms in or out to follow the locus or the C1 and C2 points; parts outside the range are not shown (the tables still give the values). Pinch on a touch screen. R and X always have the same scale, so angles are true.</li>
 <li>Click a loop name in the legend to hide or show it. Drag the bottom edge to resize. <b>Table</b> shows or hides the table.</li>
 <li><b>Import RIO</b> (or drop a <code>.rio</code> on the page): draws the zones of a relay test file (Omicron RIO: LINE, LINEP, ARC, ARCP, CIRCLE, MHO, LENS; FAULTLOOP LN / LL / ALL). Phase-ground zones (LN, L-E, PG, AN, BN, CN ...) go on the phase-ground plot only, phase-phase zones (LL, L-L, PP, AB, BC, CA, LLL ...) on the phase-phase plot only, zones for all loops on both; a zone with no FAULTLOOP is placed by its label (for example <i>Z1 PG</i>, <i>Z2 L-L</i>). Secondary zones are converted with the VT/CT ratios of the RIO. Export puts the imported file back out; the bin removes the zones.</li>
 <li><b>Zones</b> opens the zone builder. It is hidden while a RIO file is imported and comes back when the imported zones are removed (trash icon).</li>
 <li><b>Zone entered:</b> while the impedance of a shown loop at cursor C1 lies inside a trip zone, that zone's boundary is drawn thicker. Move C1 through the fault to see the locus enter and leave each zone (with the C1 points switched off, C2 is used).</li>
-<li><b>On the boundary:</b> a C1 or C2 point that lies on a trip zone's boundary (within 4 pixels of the line on the plot) is drawn twice as large. Zoom into the plot to check it more closely.</li>
+<li><b>On the boundary:</b> a C1 or C2 point is drawn larger as its loop impedance comes within 5&nbsp;% of a trip zone's boundary impedance, up to twice the size exactly on it. Only the two impedance values count (|Z<sub>loop</sub> &minus; Z<sub>boundary</sub>| / |Z<sub>boundary</sub>|, to the nearest point of the boundary), so zooming or resizing the plot does not change the size.</li>
 </ul>
 </section>
 
@@ -2085,7 +2085,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
     }
 
     // Charts taller than this (screen px) are drawn shorter for printing so each fits on a page.
-    const PRINT_STACK_W = 1000, PRINT_GROUP_H = 430, PRINT_SINGLE_H = 125, PRINT_FREQ_H = 160;   // stacked print layout: chart width and heights (A4 landscape)
+    const PRINT_STACK_W = 1000, PRINT_GROUP_H = 430, PRINT_ZV_H = 420, PRINT_SINGLE_H = 125, PRINT_FREQ_H = 160;   // stacked print layout: chart width and heights (A4 landscape)
     const PRINT_MAX_CHART_PX = 480, PRINT_MIN_CHART_PX = 150, PRINT_TALL_TABLES_PX = 600, PRINT_EST_CANVAS_W = 655;
     function refreshDigitalChart() { const d = charts.find(c => c.canvas && c.canvas.closest('#row-D')); if (d) { d.options.scales.y.position = digitalNamesOnRight() ? 'right' : 'left'; d.update('none'); } }
     function preparePrintLayout() {
@@ -2094,6 +2094,11 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         document.querySelectorAll('#row-HarmonicView .hv-bars').forEach(bc => {
             if (bc.dataset.printOrigHvH !== undefined) return; bc.dataset.printOrigHvH = bc.style.height;
             bc.style.height = Math.round(bc.getBoundingClientRect().height * 1.5) + 'px'; const ch = Chart.getChart(bc.querySelector('canvas')); if (ch) ch.resize();
+        });
+        // R-X plots: drawn at the paper width, so the square plot keeps its shape and fits one page with its tables (1.58.0)
+        zvState.cards.forEach(c => {
+            const pc = c.plotEl; if (!c.rx || !pc || pc.dataset.printOrigHeight !== undefined || !(pc.offsetWidth > 0)) return;
+            pc.dataset.printOrigHeight = pc.style.height; pc.dataset.printOrigWidth = pc.style.width; pc.style.width = PRINT_STACK_W + 'px'; pc.style.height = PRINT_ZV_H + 'px'; c.rx.resize();
         });
         charts.forEach(chart => {
             const cont = chart.canvas && chart.canvas.parentElement;
@@ -2130,6 +2135,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         document.querySelectorAll('[data-print-orig-height]').forEach(cont => { cont.style.height = cont.dataset.printOrigHeight; delete cont.dataset.printOrigHeight; });
         document.querySelectorAll('[data-print-orig-table-height]').forEach(tb => { tb.style.height = tb.dataset.printOrigTableHeight; delete tb.dataset.printOrigTableHeight; });
         document.querySelectorAll('[data-print-orig-width]').forEach(cont => { cont.style.width = cont.dataset.printOrigWidth; delete cont.dataset.printOrigWidth; });
+        zvState.cards.forEach(c => { if (c.rx) c.rx.resize(); });
         charts.forEach(c => c.resize());
         document.querySelectorAll('.chart-row.print-tall').forEach(row => row.classList.remove('print-tall'));
         document.body.classList.remove('print-stack'); document.querySelectorAll('.chart-row.print-break-after').forEach(row => row.classList.remove('print-break-after'));
@@ -4541,7 +4547,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.57.0', APP_RELEASE = '22 Dec 2026';
+    const APP_VERSION = '1.58.0', APP_RELEASE = '22 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -7314,7 +7320,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         });
         return out;
     }
-    const zvDefaultHeight = () => isPhoneLayout() ? 320 : 420;
+    const zvDefaultHeight = () => isPhoneLayout() ? 320 : 640;
     function createImpedanceViewRow() {
         zvState.cards = []; zvState.cache = null;
         const gs = zvGroups(); if (!gs.V.length || !gs.A.length) return;
@@ -7331,7 +7337,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const t = el.querySelector('.pv-title'); t.classList.add('zv-title'); const btns = document.createElement('div'); btns.className = 'hv-title-btns'; btns.appendChild(tb); btns.appendChild(hb); t.appendChild(btns);
             const pc = document.createElement('div'); pc.className = 'zv-plot'; pc.style.height = (zvState.heights[card.title] || zvDefaultHeight()) + 'px';
             const cv = document.createElement('canvas'); pc.appendChild(cv);
-            const fit = document.createElement('button'); fit.type = 'button'; fit.className = 'zv-fit'; fit.innerHTML = ICON_FIT; fit.title = 'Fit the R-X plot to the points and zones (or double-click the plot). Left-drag: zoom to a box; right-drag: pan; drag on the R or X axis to zoom; pinch on a touch screen.';
+            const fit = document.createElement('button'); fit.type = 'button'; fit.className = 'zv-fit'; fit.innerHTML = ICON_FIT; fit.title = 'Fit the R-X plot to the zones and the load cut-out (or double-click the plot). Left-drag: zoom to a box; right-drag: pan; drag on the R or X axis to zoom; pinch on a touch screen.';
             fit.addEventListener('click', () => { card.rxUser = false; drawImpedanceView(); }); pc.appendChild(fit);
             const box = document.createElement('div'); box.className = 'zv-box'; pc.appendChild(box); card.boxEl = box;
             addRxBoxZoom(card, pc, cv);
@@ -7640,7 +7646,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 const move = (ev) => {
                     let dx = -(ev.clientX - p0[0]) * kx, dy = (ev.clientY - p0[1]) * ky;
                     dx = Math.max(-(card.lim || ZV_LIMIT) - X0[0], Math.min((card.lim || ZV_LIMIT) - X0[1], dx)); dy = Math.max(-(card.lim || ZV_LIMIT) - Y0[0], Math.min((card.lim || ZV_LIMIT) - Y0[1], dy));
-                    const o = card.rx.options; o.scales.x.min = X0[0] + dx; o.scales.x.max = X0[1] + dx; o.scales.y.min = Y0[0] + dy; o.scales.y.max = Y0[1] + dy; card.rxUser = true; card.rx.update('none');
+                    const o = card.rx.options; o.scales.x.min = X0[0] + dx; o.scales.x.max = X0[1] + dx; o.scales.y.min = Y0[0] + dy; o.scales.y.max = Y0[1] + dy; if (dx || dy) card.rxUser = true; card.rx.update('none');
                 };
                 const up = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); cv.style.cursor = ''; setTimeout(() => { card.boxMode = false; }, 0); };
                 window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true);
@@ -7875,8 +7881,31 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const mx = (sx.max - sx.min) * 0.5, my = (sy.max - sy.min) * 0.5, b = { x0: sx.min - mx, x1: sx.max + mx, y0: sy.min - my, y1: sy.max + my };
         chart.data.datasets.forEach(ds => { if (ds.zone && ds.raw) ds.data = zvClipPolyline(ds.raw, b); });
     } };
-    const ZV_ON_EDGE_PX = 4;   // 1.50.0: a cursor point this close (pixels) to a zone boundary counts as on it
-    const ZV_LIMIT = 100;   // the R-X plots show at most ±100 Ω
+    // the plot area is a square in the middle of the diagram, so R and X both run over the same range at the same ohms per
+    // pixel: the room left over goes into the padding (what the axes and the legend take is known from the last layout)
+    const zvSquarePlugin = { id: 'zvSquare',
+        beforeLayout: (chart) => {
+            const [ow, oh] = chart.zvUsed || [70, 80], w = chart.width - ow, h = chart.height - oh, side = Math.min(w, h), px = Math.max(0, (w - side) / 2), py = Math.max(0, (h - side) / 2);
+            chart.options.layout.padding = side > 0 ? { left: px, right: px, top: py, bottom: py } : 0;
+        },
+        afterLayout: (chart) => {
+            const a = chart.chartArea, p = chart.options.layout.padding || 0, W = a.right - a.left, H = a.bottom - a.top; if (!(W > 0 && H > 0)) return;
+            chart.zvUsed = [chart.width - W - 2 * (p.left || 0), chart.height - H - 2 * (p.top || 0)];
+        } };
+    const ZV_EDGE_TOL = 0.05;   // 1.58.0: a cursor point starts to grow this close to a zone boundary: |Z loop - Z boundary| / |Z boundary|
+    const ZV_RANGE = 1.2;   // 1.58.0: the R-X range over the largest R or X of the zones and the load cut-out
+    const ZV_LIMIT = 100;   // ±Ω: the range with no zones, and how far one can zoom out by hand (more with larger zones)
+    // how close a loop impedance q is to a zone boundary, by the ohm values alone (not pixels, so the zoom, the plot size and
+    // P / S do not matter): the distance to the nearest boundary impedance as a fraction of that impedance; 0 = on it
+    function zvEdgeError(q, pts) {
+        let d = Infinity, zb = 0;
+        for (let i = 0; i + 1 < pts.length; i++) {
+            const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
+            const t = L ? Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / L)) : 0, x = a.x + t * dx, y = a.y + t * dy, e = Math.hypot(q.x - x, q.y - y);
+            if (e < d) { d = e; zb = Math.hypot(x, y); }
+        }
+        return d === 0 ? 0 : zb > 0 ? d / zb : Infinity;
+    }
     function drawImpedanceView() {
         paintZvTools(); const vis = sectionVisibleCards(zvState); if (!vis.length) return;
         const idx = [cursor1 !== null ? getIndexForTime(cursor1) : -1, cursor2 !== null ? getIndexForTime(cursor2) : -1], tms = [cursor1, cursor2];
@@ -7917,30 +7946,28 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 if (hit && !card.entered.includes(z.label)) card.entered.push(z.label);
                 datasets.push({ label: z.label, zone: true, raw: z.pts.map(p => ({ x: p[0] * zk, y: p[1] * zk })), data: z.pts.map(p => ({ x: p[0] * zk, y: p[1] * zk })), showLine: true, borderColor: col, backgroundColor: col, fill: false, borderWidth: z.dash ? 1.3 : hit ? 4.5 : 1.6, entered: hit, tripZone: z.trip !== false && !z.dash, borderDash: z.dash || (z.trip === false ? [5, 4] : []), pointRadius: 0, hidden: off.has(z.label) });
             });
+            const edges = datasets.filter(d => d.tripZone && !d.hidden).map(d => d.raw.filter(q => isFinite(q.x) && isFinite(q.y)));
+            card.onEdge = [];
             [[0, 'circle'], [1, 'rectRot']].forEach(([c, ps]) => { if (show[c]) loops.forEach((lp, j) => {
                 const z = at[j][c]; if (!z) return;
                 if (off.has(lp[0])) return;
-                datasets.push({ label: `${lp[0]} C${c + 1}`, marker: true, data: [{ x: z[0], y: z[1] }], showLine: false, pointRadius: 6, pointHoverRadius: 7, pointStyle: ps, backgroundColor: cols[j], borderColor: CC[c], borderWidth: 2.5 });
+                // 1.58.0: the point grows as its impedance nears a trip zone's boundary impedance, to twice the size on it
+                const err = Math.min(Infinity, ...edges.map(E => zvEdgeError({ x: z[0], y: z[1] }, E))), r = 6 + 6 * Math.max(0, 1 - err / ZV_EDGE_TOL);
+                if (r > 6) card.onEdge.push(`${lp[0]} C${c + 1}`);
+                datasets.push({ label: `${lp[0]} C${c + 1}`, marker: true, data: [{ x: z[0], y: z[1] }], showLine: false, pointRadius: r, pointHoverRadius: r + 1, pointStyle: ps, backgroundColor: cols[j], borderColor: CC[c], borderWidth: 2.5 });
             }); });
-            // fit: the shown cursor points and the zones, with the origin, at the same ohms per pixel on both axes
-            // 1.52.0 (sheet SN 30.24, MAA): the range comes from the zones shown (imported or built) and no longer from the cursor
-            // points, so the plane stays still while C1 / C2 move along the timeline. With no zones shown it takes in the
-            // whole locus of the shown loops over the time range (the hard limit still caps it).
-            let xs = [0], ys = [0];
-            zones.forEach(z => { if (!off.has(z.label)) (z.fit || z.pts).forEach(p => { xs.push(p[0] * z.k); ys.push(p[1] * z.k); }); });
-            if (xs.length < 2) datasets.slice(0, loops.length).forEach(d => { if (!d.hidden) d.data.forEach(p => { if (isFinite(p.x) && isFinite(p.y)) { xs.push(p.x); ys.push(p.y); } }); });
-            if (xs.length < 2) at.forEach((pair, j) => pair.forEach((z, c) => { if (z && show[c] && !off.has(loops[j][0])) { xs.push(z[0]); ys.push(z[1]); } }));
-            // the hard limit (±ZV_LIMIT) widens to take in the whole of the zones shown (built or imported), so Fit shows them all
-            let zx = 0; zones.forEach(z => { if (!off.has(z.label)) (z.fit || z.pts).forEach(p => { zx = Math.max(zx, Math.abs(p[0] * z.k), Math.abs(p[1] * z.k)); }); });
-            card.lim = Math.min(5000, Math.max(ZV_LIMIT, zx * 1.15));
-            const lim = (v) => Math.max(-card.lim, Math.min(card.lim, v));
-            let x0 = lim(Math.min(...xs)), x1 = lim(Math.max(...xs)), y0 = lim(Math.min(...ys)), y1 = lim(Math.max(...ys));
-            if (!(x1 - x0 > 0) && !(y1 - y0 > 0)) { x0 = -1; x1 = 1; y0 = -1; y1 = 1; }
+            // 1.58.0 (MAA): the range is ±120 % of the largest R or X (absolute) of the zones and load cut-out shown, and never
+            // depends on the locus or the cursor points: what lies outside is not drawn. With no zones it is ±ZV_LIMIT.
+            let zx = 0; zones.forEach(z => { if (!off.has(z.label)) (z.fit || z.pts).forEach(p => { [p[0], p[1]].forEach(v => { if (isFinite(v)) zx = Math.max(zx, Math.abs(v * z.k)); }); }); });
+            card.range = zx > 0 ? zx * ZV_RANGE : ZV_LIMIT;
+            card.lim = Math.max(ZV_LIMIT, card.range);
+            const plotSize = () => { const a = card.rx.chartArea, W = a ? a.right - a.left : 0, H = a ? a.bottom - a.top : 0; return W > 0 && H > 0 ? [W, H] : [360, 360]; };   // a plot in a hidden section has no size yet
+            const zoomLimits = { x: { min: -card.lim, max: card.lim }, y: { min: -card.lim, max: card.lim } };
             const ohm = 'Ω';
             if (!card.rx) {
                 card.rx = new Chart(card.rxCanvas.getContext('2d'), {
-                    type: 'scatter', data: { datasets }, plugins: [zvClipPlugin],
-                    options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false,
+                    type: 'scatter', data: { datasets }, plugins: [zvClipPlugin, zvSquarePlugin],
+                    options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false, layout: { padding: 0 },
                         onResize: () => { clearTimeout(card.rsT); card.rsT = setTimeout(() => drawImpedanceView(), 30); },   // keep R and X at the same scale when the plot changes size
                         plugins: { legend: { display: true, onClick: (e, item) => {
                                 // a legend entry switches off everything with that name: a loop with its C1/C2 points, a zone with all its parts
@@ -7949,11 +7976,11 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                             }, labels: { boxWidth: 10, font: { size: 10 }, filter: (it, d) => { const ds = d.datasets[it.datasetIndex]; return !ds.marker && !(ds.zone && d.datasets.findIndex(x => x.zone && x.label === ds.label) !== it.datasetIndex); } } },
                             tooltip: { enabled: true, filter: (c) => !!c.dataset.marker, callbacks: { label: (c) => `${c.dataset.label}: R ${zvFmt(c.parsed.x)}, X ${zvFmt(c.parsed.y)} ${ohm}` } },
                             decimation: { enabled: false },
-                            zoom: { limits: { x: { min: -card.lim, max: card.lim }, y: { min: -card.lim, max: card.lim } }, zoom: { wheel: { enabled: false }, pinch: { enabled: true }, drag: { enabled: false }, mode: 'xy', onZoomComplete: () => { card.rxUser = true; if (card.keepShape) card.keepShape(); } }, pan: { enabled: true, mode: 'xy', onPanStart: ({ event }) => !card.boxMode && !(event && event.pointerType === 'mouse'), onPanComplete: () => { card.rxUser = true; if (card.keepShape) card.keepShape(); } } } },
+                            zoom: { limits: zoomLimits, zoom: { wheel: { enabled: false }, pinch: { enabled: true }, drag: { enabled: false }, mode: 'xy', onZoomComplete: () => { card.rxUser = true; if (card.keepShape) card.keepShape(); } }, pan: { enabled: true, mode: 'xy', onPanStart: ({ event }) => !card.boxMode && !(event && event.pointerType === 'mouse'), onPanComplete: () => { card.rxUser = true; if (card.keepShape) card.keepShape(); } } } },
                         scales: { x: { type: 'linear', title: { display: true, text: 'R' } }, y: { type: 'linear', title: { display: true, text: 'X' }, afterFit: (s) => { s.width = 64; } } } }
                 });
             } else card.rx.data.datasets = datasets;
-            card.rx.options.plugins.zoom.limits = { x: { min: -card.lim, max: card.lim }, y: { min: -card.lim, max: card.lim } };
+            card.rx.options.plugins.zoom.limits = zoomLimits;
             const o = card.rx.options, zeroLine = (ctx) => ctx.tick && ctx.tick.value === 0 ? txt : grid;
             o.scales.x.ticks = { color: txt, maxTicksLimit: 14, includeBounds: false }; o.scales.y.ticks = { color: txt, maxTicksLimit: 10, includeBounds: false };
             o.scales.x.grid = { color: zeroLine }; o.scales.y.grid = { color: zeroLine };
@@ -7961,20 +7988,18 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             // the same ohms per pixel on R and X (the plot keeps its true shape), never more than ±card.lim on either axis
             // card.aspect: X ohms per pixel over R ohms per pixel, 1 (true shape) unless an axis was zoomed on its own
             const place = (cx, cy, k) => {
-                const a = card.rx.chartArea; const W = a ? a.right - a.left : 600, H = a ? a.bottom - a.top : 360, asp = card.aspect || 1;
+                const [W, H] = plotSize(), asp = card.aspect || 1;
                 k = Math.min(k, 2 * card.lim / W, 2 * card.lim / H / asp);
-                const hx = k * W / 2, hy = k * asp * H / 2, cl = (c, h) => Math.max(-card.lim + h, Math.min(card.lim - h, c));
+                const hx = k * W / 2, hy = k * asp * H / 2, cl = (c, h) => { const m = Math.max(0, card.lim - h); return Math.max(-m, Math.min(m, c)); };
                 cx = cl(cx, hx); cy = cl(cy, hy);
                 const oo = card.rx.options; oo.scales.x.min = cx - hx; oo.scales.x.max = cx + hx; oo.scales.y.min = cy - hy; oo.scales.y.max = cy + hy;
             };
             const setRange = () => {
-                const a = card.rx.chartArea; const W = a ? a.right - a.left : 600, H = a ? a.bottom - a.top : 360;
-                // centred on the origin (R = 0, X = 0), wide enough for everything shown
-                const hx = Math.max(Math.abs(x0), Math.abs(x1)) * 1.08 || 1, hy = Math.max(Math.abs(y0), Math.abs(y1)) * 1.1 || 1;
-                card.aspect = 1; place(0, 0, Math.max(2 * hx / W, 2 * hy / H));
+                // centred on the origin (R = 0, X = 0)
+                const o = card.rx.options; card.aspect = 1; ['x', 'y'].forEach(k => { o.scales[k].min = -card.range; o.scales[k].max = card.range; });
             };
             // after a zoom, pan or resize keep the centre and the R scale, and set X to match
-            const keepShape = () => { const sx = card.rx.scales.x, sy = card.rx.scales.y, a = card.rx.chartArea; if (!sx || !a) return; place((sx.min + sx.max) / 2, (sy.min + sy.max) / 2, (sx.max - sx.min) / (a.right - a.left)); };
+            const keepShape = () => { const sx = card.rx.scales.x, sy = card.rx.scales.y, a = card.rx.chartArea; if (!sx || !a || !(a.right > a.left)) return; place((sx.min + sx.max) / 2, (sy.min + sy.max) / 2, (sx.max - sx.min) / (a.right - a.left)); };
             card.keepShape = () => { keepShape(); card.rx.update('none'); };
             card.zoomToBox = (bx0, bx1, by0, by1) => { const a = card.rx.chartArea; card.rxUser = true; place((bx0 + bx1) / 2, (by0 + by1) / 2, Math.max((bx1 - bx0) / (a.right - a.left), (by1 - by0) / (a.bottom - a.top) / (card.aspect || 1))); card.rx.update('none'); keepShape(); card.rx.update('none'); };
             // one axis zoomed on its own: the other keeps its range, the ratio of the scales changes
@@ -7988,20 +8013,6 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             for (let pass = 0; pass < 3; pass++) { if (!card.rxUser) setRange(); else if (pass) keepShape(); card.rx.update('none'); }
             if (card.rxUser) keepShape(); else setRange();
             card.rx.update('none');
-            // 1.50.0: a C1 / C2 point that sits on a trip zone's boundary (within ZV_ON_EDGE_PX pixels of it on the plot) is drawn larger
-            {
-                const sx = card.rx.scales.x, sy = card.rx.scales.y, px = (q) => [sx.getPixelForValue(q.x), sy.getPixelForValue(q.y)];
-                const segD = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
-                const edges = card.rx.data.datasets.filter(d => d.zone && d.tripZone && !d.hidden && d.raw).map(d => d.raw.filter(q => isFinite(q.x) && isFinite(q.y)).map(px));
-                let changed = false; card.onEdge = [];
-                card.rx.data.datasets.forEach(d => {
-                    if (!d.marker || !d.data[0]) return;
-                    const p = px(d.data[0]), on = edges.some(E => E.some((a, i) => i + 1 < E.length && segD(p, a, E[i + 1]) <= ZV_ON_EDGE_PX));
-                    const r = on ? 12 : 6; if (d.pointRadius !== r) { d.pointRadius = r; d.pointHoverRadius = r + 1; changed = true; }
-                    if (on) card.onEdge.push(d.label);
-                });
-                if (changed) card.rx.update('none');
-            }
             // tables: a C1 table and a C2 table side by side, each with the three loops
             if (card.tableWrap.style.display !== 'none' || true) {
                 let tables = '';
