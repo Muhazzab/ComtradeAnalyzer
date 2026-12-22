@@ -1704,7 +1704,7 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <li><b>Import RIO</b> (or drop a <code>.rio</code> on the page): draws the zones of a relay test file (Omicron RIO: LINE, LINEP, ARC, ARCP, CIRCLE, MHO, LENS; FAULTLOOP LN / LL / ALL). Phase-ground zones (LN, L-E, PG, AN, BN, CN ...) go on the phase-ground plot only, phase-phase zones (LL, L-L, PP, AB, BC, CA, LLL ...) on the phase-phase plot only, zones for all loops on both; a zone with no FAULTLOOP is placed by its label (for example <i>Z1 PG</i>, <i>Z2 L-L</i>). Secondary zones are converted with the VT/CT ratios of the RIO. Export puts the imported file back out; the bin removes the zones.</li>
 <li><b>Zones</b> opens the zone builder. It is hidden while a RIO file is imported and comes back when the imported zones are removed (trash icon).</li>
 <li><b>Zone entered:</b> while the impedance of a shown loop at cursor C1 lies inside a trip zone, that zone's boundary is drawn thicker. Move C1 through the fault to see the locus enter and leave each zone (with the C1 points switched off, C2 is used).</li>
-<li><b>On the boundary:</b> a C1 or C2 point is drawn larger as its loop impedance comes within 5&nbsp;% of a trip zone's boundary impedance, up to twice the size exactly on it. Only the two impedance values count (|Z<sub>loop</sub> &minus; Z<sub>boundary</sub>| / |Z<sub>boundary</sub>|, to the nearest point of the boundary), so zooming or resizing the plot does not change the size.</li>
+<li><b>On the boundary:</b> a C1 or C2 point is drawn twice as large while its loop impedance is on a trip zone's boundary (within 2&nbsp;% of the boundary impedance), and changes back at once when it leaves the line. Only the two impedance values count (|Z<sub>loop</sub> &minus; Z<sub>boundary</sub>| / |Z<sub>boundary</sub>|, to the nearest point of the boundary), so zooming or resizing the plot does not change the size.</li>
 </ul>
 </section>
 
@@ -7891,7 +7891,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const mx = (sx.max - sx.min) * 0.5, my = (sy.max - sy.min) * 0.5, b = { x0: sx.min - mx, x1: sx.max + mx, y0: sy.min - my, y1: sy.max + my };
         chart.data.datasets.forEach(ds => { if (ds.zone && ds.raw) ds.data = zvClipPolyline(ds.raw, b); });
     } };
-    const ZV_EDGE_TOL = 0.05;   // 1.58.0: a cursor point starts to grow this close to a zone boundary: |Z loop - Z boundary| / |Z boundary|
+    const ZV_EDGE_TOL = 0.02;   // 1.58.0: a cursor point this close to a zone boundary counts as on it: |Z loop - Z boundary| / |Z boundary|
     const ZV_RANGE = 1.2;   // 1.58.0: the X (and least R) range over the largest X (R) of the load cut-out edge and the zones
     const ZV_LIMIT = 100;   // ±Ω: the range with no zones, and how far one can zoom out by hand (more with larger zones)
     // how close a loop impedance q is to a zone boundary, by the ohm values alone (not pixels, so the zoom, the plot size and
@@ -7953,8 +7953,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             [[0, 'circle'], [1, 'rectRot']].forEach(([c, ps]) => { if (show[c]) loops.forEach((lp, j) => {
                 const z = at[j][c]; if (!z) return;
                 if (off.has(lp[0])) return;
-                // 1.58.0: the point grows as its impedance nears a trip zone's boundary impedance, to twice the size on it
-                const err = Math.min(Infinity, ...edges.map(E => zvEdgeError({ x: z[0], y: z[1] }, E))), r = 6 + 6 * Math.max(0, 1 - err / ZV_EDGE_TOL);
+                // 1.58.0: the point is twice as large while its impedance is on a trip zone's boundary, and the normal size otherwise
+                const err = Math.min(Infinity, ...edges.map(E => zvEdgeError({ x: z[0], y: z[1] }, E))), r = err <= ZV_EDGE_TOL ? 12 : 6;
                 if (r > 6) card.onEdge.push(`${lp[0]} C${c + 1}`);
                 datasets.push({ label: `${lp[0]} C${c + 1}`, marker: true, data: [{ x: z[0], y: z[1] }], showLine: false, pointRadius: r, pointHoverRadius: r + 1, pointStyle: ps, backgroundColor: cols[j], borderColor: CC[c], borderWidth: 2.5 });
             }); });
