@@ -87,15 +87,30 @@
         .tx-body { padding: 6px 12px 12px; }
         .tx-chart { position: relative; height: 300px; margin: 8px 0; }
         .tx-group { max-width: 220px; }
-        .bw-tools label { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85em; color: var(--text-muted); }
-        .bw-tools input { width: 74px; height: 28px; padding: 2px 6px; }
-        .bw-tools select { height: 28px; padding: 2px 6px; }
-        .bw-body { display: flex; flex-wrap: wrap; gap: 14px; padding: 6px 12px 12px; }
-        .bw-chart { position: relative; flex: 3 1 420px; height: 420px; min-width: 0; }
-        .bw-side { flex: 2 1 300px; min-width: 0; font-size: 0.9em; }
-        .bw-side > div { margin: 4px 0 8px; }
-        .bw-tables { display: flex; flex-wrap: wrap; gap: 10px; }
-        .bw-tables .bw-table { flex: 1 1 140px; width: auto; }
+        .bw-body { padding: 8px 12px 12px; }
+        .bw-set { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; }
+        .bw-f { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.8em; color: var(--text-muted); margin: 0; }
+        .bw-set select, .bw-set input, .bw-auto { height: 32px; width: 100% !important; max-width: none !important; min-width: 0; margin: 0; padding: 2px 8px; font-size: 13px; box-sizing: border-box; }
+        .bw-set .bw-auto { flex: 1 1 170px; width: auto !important; border: 1px solid var(--border-color); border-radius: 6px; background: transparent; color: var(--text-main); cursor: pointer; }
+        .bw-auto:hover { border-color: var(--primary-color); }
+        .bw-num { position: relative; display: block; } .bw-set .bw-num input { padding-right: 42px; } .bw-num em { position: absolute; right: 9px; top: 8px; font-style: normal; font-size: 12px; pointer-events: none; }
+        .bw-num input, .bw-known input { appearance: textfield; -moz-appearance: textfield; }
+        .bw-num input::-webkit-inner-spin-button, .bw-known input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+        .bw-info, .bw-msg { font-size: 0.8em; color: var(--text-muted); margin: 8px 0; line-height: 1.5; overflow-wrap: anywhere; } .bw-info b { color: var(--text-main); }
+        .bw-msg:empty { display: none; } .bw-msg button { margin-left: 8px; }
+        .bw-plot { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--border-color); border-radius: 8px; } .bw-plot canvas { display: block; }
+        .bw-read { font: 12px ui-monospace, Consolas, monospace; color: var(--text-muted); margin: 6px 0 12px; min-height: 16px; }
+        .bw-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border-color); border-radius: 8px; }
+        .bw-card { padding: 12px 14px; font-size: 0.8em; line-height: 1.6; color: var(--text-muted); min-width: 0; } .bw-card + .bw-card { border-left: 1px solid var(--border-color); }
+        .bw-card h4 { margin: 0; font-size: 0.95em; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
+        .bw-big { font-size: 1.65em; font-weight: 600; color: var(--text-main); line-height: 1.5; font-variant-numeric: tabular-nums; }
+        .bw-ok { color: var(--lo-txt); } .bw-mid { color: var(--dt-txt); } .bw-bad { color: var(--hi-txt); } .bw-dim { color: var(--text-muted); }
+        .bw-known { display: block; margin: 6px 0 0; font-size: 1em; color: var(--text-muted); } .bw-card .bw-known input { width: 72px !important; height: 26px; padding: 2px 6px; font-size: 1em; }
+        .bw-scroll { overflow-x: auto; margin-top: 12px; }
+        .bw-arr { width: 100%; border-collapse: collapse; font-size: 0.85em; font-variant-numeric: tabular-nums; } .bw-arr th { text-align: left; font-weight: 600; color: var(--text-muted); } .bw-arr th, .bw-arr td { padding: 7px 8px; border-bottom: 1px solid var(--border-color); white-space: nowrap; } .bw-arr td:nth-child(6) { white-space: normal; min-width: 180px; }
+        @media screen and (max-width: 900px) { .bw-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bw-card:nth-child(3) { border-left: none; } .bw-card:nth-child(n+3) { border-top: 1px solid var(--border-color); } }
+        @media screen and (max-width: 520px) { .bw-cards { grid-template-columns: 1fr; } .bw-card + .bw-card { border-left: none; border-top: 1px solid var(--border-color); } .bw-f { flex-basis: 130px; } }
+        @media print { .bw-set, .bw-read { display: none !important; } .bw-plot { overflow: visible !important; } .bw-plot canvas { width: 100% !important; height: auto !important; } .bw-cards, .bw-plot { break-inside: avoid; } .bw-known input:placeholder-shown { visibility: hidden; } .bw-known:has(input:placeholder-shown) { display: none; } .bw-arr th, .bw-arr td { padding: 3px 6px; color: #000; } }
         .mb-ico { width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; flex: none; color: #fff; }
         .mb-ico svg { width: 12px; height: 12px; }
         .mb-ico.mb-ico-plain { color: var(--text-muted); }
@@ -1786,15 +1801,25 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 
 <section id="help-bewley" data-toc="Travelling Wave (Bewley)">
 <h2>Travelling Wave (Bewley lattice)</h2>
-<p>Shown only for line records sampled at 20 kHz or more (fast enough for travelling waves; relay records at 1 to 10 kHz do not get it), after the Fault Location. It needs the line length from Fault Analysis. Distance from this record's bus runs across, time after the fault runs down. The waves leave the fault both ways (red), reflect at both buses and split at the fault into a reflected and a passed-on wave (blue). Dots mark the arrivals at each bus; the orange marks are the arrivals the formula uses. The tables list the first six arrivals at each bus, their time from the first one and their path (F fault, L / R bus).</p>
+<p>Shown only for line records sampled at 20 kHz or more (relay records at 1 to 10 kHz do not get it), after the Fault Location. It needs the line length from Fault Analysis. Open the local record in the <b>L</b> tab and the remote one in the <b>R</b> tab; both tabs show the same picture, and all distances are from the <b>local</b> bus.</p>
+<h3>The picture</h3>
+<p>Three panels on one time axis (&micro;s after the fault, downwards): the waves <b>measured at the local bus</b> (blue), the <b>Bewley lattice</b>, and the waves <b>measured at the remote bus</b> (red). The first waves on the lattice are orange, later reflections grey and fainter with each reflection. A dotted line joins each detected wave to its bus: when the lattice fits the records, it meets a tick, where a lattice wave arrives. The line above the picture counts how many measured waves do. The shaded band is the detection threshold. Move the pointer over the picture for the time and distance. The orange marks above the lattice are the results: DE double-ended, SE-L and SE-R single-ended.</p>
+<h3>The results</h3>
 <ul>
-<li><b>Single-ended</b>: d = v&middot;(t2 &minus; t1) / 2, t1 the first wave and t2 the next one at this bus. For a fault in the far half the next wave comes from the other bus instead, so d = L &minus; v&middot;(t2 &minus; t1) / 2; one end alone cannot tell the halves apart, so the automatic distance takes the half from the impedance result.</li>
-<li><b>Double-ended</b>: d = (L + v&middot;(t<sub>L</sub> &minus; t<sub>R</sub>)) / 2 from the first wave at each bus, both on one clock. It is offered only when the local and remote records are both on absolute (GPS) time: both CFGs have trigger time stamps, the L / R sync is not set by hand, the time stamps agree with the fault-inception sync within 5 ms, and, where the CFG gives a time quality code (COMTRADE 2013), the clock was synchronised to 10 &micro;s or better (code 0 to 5). Otherwise the option is greyed out (its tooltip says why) and the section stays single-ended. The time stamp difference is the offset, whatever the sync setting, because the automatic sync aligns the fault inceptions, which are the very arrival times being compared. Open the other end in its tab.</li>
-<li><b>Green trace</b>: the measured current waves of this record, the change per sample of the aerial-mode current used for the detection (noise taken off), drawn rightwards from this record's bus and placed in time so that its first front sits on the first arrival. When the lattice fits the record, its later spikes fall on the arrival dots at this bus; a spike between the dots means the distance or the velocity is off.</li>
-<li><b>Signals used</b>: the current group chosen in Fault Analysis &rarr; Line Signals (currents, not voltages: the current fronts are sharper at a bus with other lines). Its Clarke alpha mode (2a &minus; b &minus; c) / 3, or the beta mode (b &minus; c) / &radic;3 where alpha shows no front.</li>
-<li><b>d</b>: the fault distance from this bus. Empty (Auto): from the travelling waves (the first and next fronts of the Clarke alpha current change, against the noise before the fault; the beta mode where alpha shows no front, as in a B&ndash;C fault); if no front is found, the two-ended impedance result (double-ended, both records open), else the Fault Analysis distance. Type a value to draw any other distance.</li>
-<li><b>v</b>: wave velocity in km/ms. Left empty, it is worked out from the line's X1 and B1 (or C1) in Fault Analysis, v = 1/&radic;(L1&middot;C1) = &omega;/&radic;(X1&middot;B1), and shown in the box and the text below the lattice; without B1 / C1 it is 294 (about 0.98 of light, for overhead lines; cables about 150 to 180). A v typed in is always used. <b>Span</b>: the time shown, in line transit times L/v.</li>
+<li><b>Double-ended</b>: d = (L + v&middot;(t<sub>L</sub> &minus; t<sub>R</sub>)) / 2 from the first wave at each bus. Given only when both records are on absolute (GPS) time: both CFGs have trigger time stamps, the L / R sync is not set by hand, the time stamps agree with the fault-inception sync within 5 ms, and, where the CFG gives a time quality code (COMTRADE 2013), the clock was synchronised to 10 &micro;s or better (code 0 to 5). Otherwise the card says what is missing.</li>
+<li><b>Single-ended, local / remote</b>: from the time &Delta;t between the first two waves at one bus. The second wave is either the <b>fault reflection</b> (v&middot;&Delta;t / 2 from that bus) or the <b>far-bus reflection</b> (L &minus; v&middot;&Delta;t / 2). Both are listed and the tick marks the one taken. A fault very close to a bus cannot be found from that bus, because its reflection runs into the first wave (about 3 km at 200 kHz). A result of any card is marked doubtful when it does not agree with the other results, or when the waves are barely above the noise.</li>
+<li><b>Reference</b>: the impedance result. Type a <b>Known location</b> (found by the line crew, or a simulated record) to draw the lattice for it and to see the error of each method.</li>
 </ul>
+<h3>Settings</h3>
+<ul>
+<li><b>Signal</b>: the current group (preferred) or voltage group chosen in Fault Analysis &rarr; Line Signals.</li>
+<li><b>Modal component</b>: Clarke mode. <i>Aerial, auto</i> takes &alpha; or &beta;, whichever has the larger waves (a B&ndash;C fault has none in &alpha;).</li>
+<li><b>TW extraction</b>: the differentiator-smoother turns each wave front into a peak and removes the 50/60 Hz signal. 50 &micro;s is steadier on noisy records; 20 &micro;s separates waves better.</li>
+<li><b>Detection sensitivity</b>: the threshold, 8 % (high), 15 % (normal) or 30 % (low) of the largest wave, and never below 5 times the noise before the fault.</li>
+<li><b>Single-ended choice</b>: the reading closest to the double-ended result (or to the impedance result when there is none), closest to the impedance result, or always the fault or the far-bus reflection.</li>
+<li><b>Wave speed</b> (km/s): empty, it comes from the line's X1 and B1 (or C1), v = 1/&radic;(L1&middot;C1); without them it is 294 000. A value typed in is always used. <b>Time window</b>: empty, 3.2 line transit times. <b>Auto speed and window</b> clears both.</li>
+</ul>
+<p>The table lists every detected wave with its polarity, size, path on the lattice and time difference to it. A fault near a voltage zero launches almost no wave, so no travelling-wave result is given for it.</p>
 <p><b>Example records:</b> simulated local / remote travelling-wave records (200 kHz, 100 km line, several fault types and distances) are in the <a href="https://github.com/saungram/ComtradeAnalyzer/tree/main/examples/travelling-wave" target="_blank" rel="noopener">examples/travelling-wave</a> folder of the app's GitHub repository, with a README that gives the line data and the true fault distances.</p>
 </section>
 
@@ -2204,7 +2229,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
             chart.update('none');
         });
         printDigitalPages();
-        drawAnalysisViews();
+        drawAnalysisViews(); bwHover = null; bwPaint();
     });
 
     let printUnfolded = [];
@@ -2235,7 +2260,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
             chart.resize();
             chart.update('none');
         });
-        drawAnalysisViews();
+        drawAnalysisViews(); bwPaint();
     });
 
     // Print Modal Execution Logic
@@ -3416,7 +3441,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         // and the Fault Analysis line parameters (typed or imported) are cleared. (A configuration JSON's groups, colours and
         // traces were already dropped above.) Not for a refresh or an L / R tab switch (restoreState), nor for a record opened in
         // the R tab, which shares the local end's line parameters.
-        if (!restoreState && !pend) { zvState.rio = null; if (recTab !== 'R') FA_PARAMS.concat(['lpNote']).forEach(k => { faState[k] = ''; }); }   // the R tab keeps the shared line
+        if (!restoreState && !pend) { zvState.rio = null; if (recTab !== 'R') FA_PARAMS.concat(['lpNote', 'bwD', 'bwV', 'bwT']).forEach(k => { faState[k] = ''; }); }   // the R tab keeps the shared line
         // 1.54.0 (sheet SN 56.12): a newly opened record starts with the default view: the analog charts, Digital Event Chart,
         // Signal Timing and Sequence of Events. The analysis canvases are off (switch them on in the View menu or a View preset).
         if (!restoreState) { viewRemoved = new Set(VIEW_DEFAULT_OFF); paintViewRemoved(); }
@@ -3817,9 +3842,9 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         let incPh = null;
         try { const c = faChannels(); const ig = c.A.find(x => x.g.name === faState.i) || c.A[0]; const tm = ig ? faTiming(ig) : null; if (tm) inc = timeData[tm.kInc] / (timeUnit === 'ms' ? 1000 : 1); if (ig) incPh = faPhaseInception(ig); } catch (e) {}
         try { recStoreEnd(faCompute()); } catch (e) {}
-        let tw = null; try { const P = bwParams(); tw = bwDetect(P.len, P.v); } catch (e) {}
+        try { bwStoreEnd(); } catch (e) {}
         const tq = /^([0-9a-f])\s*,\s*[0-3]$/i.exec(cfgData.tmqLine || '');   // COMTRADE 2013 time quality code (0 = clock locked)
-        info[recTab] = { name: filesLoaded.baseName, station: cfgData.stationName, trigUs: parseComtradeTime(cfgData.triggerTimeStr), inc, incPh, tw, tmq: tq ? tq[1].toUpperCase() : null };
+        info[recTab] = { name: filesLoaded.baseName, station: cfgData.stationName, trigUs: parseComtradeTime(cfgData.triggerTimeStr), inc, incPh, tmq: tq ? tq[1].toUpperCase() : null };
         sessSet(REC_INFO_KEY, info); paintRecTabs();
     }
     // the time offset in seconds: a time t on the local record is t + offset on the remote record
@@ -3879,7 +3904,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
     function switchRecTab(t) {
         if (!cfgData || t === recTab) return;
         saveViewState();
-        const carry = recCarry(), from = recTab, shared = {}; FA_PARAMS.concat(['units', 'twoEndSel', 'pre', 'at', 'lpNote']).forEach(k => { shared[k] = faState[k]; });
+        const carry = recCarry(), from = recTab, shared = {}; FA_PARAMS.concat(['units', 'twoEndSel', 'pre', 'at', 'lpNote'], BW_KEYS).forEach(k => { shared[k] = faState[k]; });
         persistDbRequest('readonly', store => store.get(recKey(t))).then(record => {
             if (!record || !record.cfg || !record.dat) { pendingRecTab = { t, carry, shared, at: Date.now() }; showRecHome(t); return; }
             recTab = t; try { sessionStorage.setItem(REC_TAB_KEY, t); } catch (e) {}
@@ -4507,7 +4532,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.55.0', APP_RELEASE = '22 Dec 2026';
+    const APP_VERSION = '1.56.0', APP_RELEASE = '22 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -7989,7 +8014,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const faState = { v: null, i: null, ip: '', at: 'auto', pre: 'auto', units: 'P', twoEndSel: 'best', len: '', R1: '', X1: '', B1: '', C1: '', R0: '', X0: '', B0: '', R0M: '', X0M: '', lpNote: '',
         mutOn: false, mutRatio: '80', ipInv: false, rmdRef: 'I2', rmdAngPP: '0', rmdAngPG: '0', locPP: 'react', locPG: 'react', impPP: 'loop', impPG: 'k0', type: 'auto', collapsed: false,
         recType: 'auto', tx2: '15', tx5: '30', txSat: '20', txGroup: null, txCollapsed: false,
-        bwMode: 'single', bwD: '', bwV: '', bwN: '4', bwCollapsed: false };
+        bwSig: 'I', bwComp: 'auto', bwExt: 'ds20', bwSens: 'normal', bwPick: 'de', bwD: '', bwV: '', bwT: '', bwCollapsed: false };
     // 1.55.0: C1 (µF/km) and B1 (µS/km) are the same line data, B1 = 2πf C1 at the record's line frequency; typing one fills
     // in the other. Returns the other one's text ('' when the typed one is empty).
     const faOmega = () => 2 * Math.PI * (cfgData && cfgData.nominalFreq > 0 ? cfgData.nominalFreq : 50);
@@ -8813,13 +8838,16 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         });
     }
 
-    // ---- Travelling wave: Bewley lattice diagram (after the Fault Location). Distance along the line across, time
-    // from the fault inception downwards. The waves leave the fault both ways, reflect at both buses and split at the
-    // fault (reflected and passed on). Single-ended: the local bus sees the first wave at d/v and the wave reflected
-    // from the fault at 3d/v, so d = v (t2 - t1) / 2. Double-ended: the first waves reach the local bus at d/v and the
-    // remote bus at (L - d)/v, so d = (L + v (tL - tR)) / 2 with both times on one clock (the L/R sync offset).
+    // ---- Travelling wave: fault location and Bewley lattice (1.56.0, redesigned after the sheet's SN 53 comments).
+    // One time axis (µs after the fault inception, downwards) for three panels: the waves measured at the local bus, the
+    // Bewley lattice, and the waves measured at the remote bus; so a wave in a record and its arrival on the lattice are
+    // on the same horizontal line. Distances are from the local bus in both tabs. The waves are the travelling-wave part
+    // of the currents (or voltages): a Clarke mode through a differentiator-smoother, peaks above a threshold.
+    //  - Double-ended: d = (L + v (tL - tR)) / 2 from the first wave at each bus, only with both records on GPS time
+    //  - Single-ended: from the time between the first two waves at one bus: d = v Δt / 2 from that bus when the second one
+    //    was reflected at the fault, L - v Δt / 2 when it came from the far bus
     const BW_V0 = 294;   // km/ms, about 0.98 of the speed of light (overhead line)
-    let bwChart = null;
+    const BW_KEYS = ['bwSig', 'bwComp', 'bwExt', 'bwSens', 'bwPick', 'bwD', 'bwV', 'bwT'];   // shared by the L and R tabs
     // 1.55.0: with X1 and B1 (or C1) entered, the wave speed of the line, v = 1 / sqrt(L1 C1) = ω / sqrt(X1 B1) (lossless line),
     // in km/ms; null without them. Used while v is left empty (a v typed in wins). Same in primary or secondary values.
     function bwLineV() {
@@ -8829,83 +8857,151 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         return v > 1 && v < 300 ? v : null;   // not faster than light (a typing slip)
     }
     function bwParams() {
-        const len = parseFloat(faState.len), vLine = bwLineV(), v = parseFloat(faState.bwV) > 0 ? parseFloat(faState.bwV) : vLine || BW_V0;
-        const inp = document.querySelector('#row-Bewley .bw-v'); if (inp) { inp.placeholder = vLine ? vLine.toFixed(1) : String(BW_V0); }
-        // 1.53.0 (sheet SN 53.3): double-ended only when both ends are on absolute (GPS) time, otherwise single-ended
-        const gps = bwGpsSync();
-        return { len, v, span: [2, 3, 4, 6, 8].includes(+faState.bwN) ? +faState.bwN : 4, mode: faState.bwMode === 'double' && gps.ok ? 'double' : 'single', gps };
+        const len = parseFloat(faState.len), vLine = bwLineV(), typed = parseFloat(faState.bwV) > 0, v = typed ? parseFloat(faState.bwV) : vLine || BW_V0;
+        const autoT = len > 0 ? Math.ceil(3.2 * len / v * 1000 / 50) * 50 : 0, tw = parseFloat(faState.bwT);   // µs
+        return { len, v, vSrc: typed ? 'typed in' : vLine ? 'from X1 and B1' : 'default', vAuto: vLine || BW_V0, autoT, win: tw > 0 ? Math.min(tw, 8000) : autoT, gps: bwGpsSync(),
+            sig: faState.bwSig === 'V' ? 'V' : 'I', comp: faState.bwComp || 'auto', ext: faState.bwExt || 'ds20', sens: faState.bwSens || 'normal', pick: faState.bwPick || 'de' };
     }
-    // the travelling-wave arrivals in a record sampled fast enough (20 kHz or more): the Clarke aerial modes (alpha, beta) of
-    // the phase currents, its sample-to-sample change against the noise before the fault; the first front (t1) and
-    // the next front within 2L/v (t2). Times in seconds on the record's own clock.
-    function bwDetect(len, v) {
-        if (!cfgData || !(cfgData.sampleRate >= 20000)) return null;
-        const c = faChannels(), ig = c.A.find(x => x.g.name === faState.i) || c.A[0]; if (!ig || ig.g.indices.length < 3) return null;
-        const tm = faTiming(ig); if (!tm) return null;
-        const [a, b, cc] = ig.g.indices.map(i => signalData[i]), n = timeData.length, fs = cfgData.sampleRate, N = tm.N, f = timeUnit === 'ms' ? 1000 : 1;
-        // 1.46.0: the alpha mode first, as before; where it shows no front (a B-C fault has none in alpha) the beta mode
-        const modes = [(k) => (2 * a[k] - b[k] - cc[k]) / 3, (k) => (b[k] - cc[k]) / Math.sqrt(3)];
-        for (const [mi, al] of modes.entries()) {
-            const d = (k) => al(k) - al(k - 1);
-            // the noise: the change before the fault (spread of the 50/60 Hz slope included)
-            const k0 = Math.max(2, tm.kInc - 2 * N), k1 = Math.max(k0 + 4, tm.kInc - Math.round(N / 4)); let s = 0, m = 0;
-            for (let k = k0; k < k1; k++) { const x = Math.abs(d(k)); s += x * x; m++; }
-            const thr = 6 * Math.sqrt(s / Math.max(1, m)) + 1e-12;
-            let kA = -1; for (let k = Math.max(2, tm.kInc - N); k < Math.min(n, tm.kInc + N); k++) if (Math.abs(d(k)) > thr) { kA = k; break; }
-            if (kA < 0) continue;
-            let p1 = 0; for (let k = kA; k < Math.min(n, kA + 4); k++) p1 = Math.max(p1, Math.abs(d(k)));
-            // the next front: after the first front has passed (4 samples), within the longest path 2L/v (plus 4 samples)
-            const kMax = len > 0 && v > 0 ? kA + Math.ceil(2 * len / v / 1000 * fs) + 4 : kA + N / 4;
-            let kB = -1; for (let k = kA + 4; k < Math.min(n, kMax); k++) if (Math.abs(d(k)) > Math.max(thr, 0.2 * p1)) { kB = k; break; }
-            return { t1: timeData[kA] / f, t2: kB > 0 ? timeData[kB] / f : null, k1: kA, k2: kB, fs, mode: mi, idx: ig.g.indices.slice(), group: ig.g.name };
+    // The samples around the fault inception (4 ms before to 8 ms after) of the phase currents and voltages, kept for each
+    // end (16-bit, in the session store) so that both ends are drawn whichever tab is open.
+    const BW_WIN_KEY = (t) => 'comtradeAnalyzer.bwWin.' + t;
+    const bwMem = {};
+    function bwStoreEnd() {
+        const t = recTab, drop = () => { delete bwMem[t]; try { sessionStorage.removeItem(BW_WIN_KEY(t)); } catch (e) {} };
+        if (!cfgData || !(cfgData.sampleRate >= 20000)) return drop();
+        const c = faChannels(), ig = c.A.find(x => x.g.name === faState.i) || c.A[0], vg = c.V.find(x => x.g.name === faState.v) || c.V[0];
+        if (!ig || ig.g.indices.length < 3) return drop();
+        const tm = faTiming(ig); if (!tm) return drop();
+        const src = ig.g.indices.concat(vg && vg.g.indices.length >= 3 ? vg.g.indices : []).map(i => signalData[i]), key = [filesLoaded.baseName, tm.kInc, src.length].join('|');
+        if (bwMem[t] && bwMem[t].key === key && bwMem[t].src && bwMem[t].src.every((a, k) => a === src[k])) return;
+        const fs = cfgData.sampleRate, f = timeUnit === 'ms' ? 1000 : 1, k0 = Math.max(0, tm.kInc - Math.round(0.004 * fs)), k1 = Math.min(timeData.length, tm.kInc + Math.round(0.008 * fs), k0 + 24000);
+        const ch = src.map(a => Float32Array.from(a.slice(k0, k1)));
+        const S = { key, name: filesLoaded.baseName, fs, t0: timeData[k0] / f, inc: tm.kInc - k0, group: ig.g.name, vgroup: src.length > 3 ? vg.g.name : null, ch, src };
+        bwMem[t] = S;
+        try {
+            const pk = ch.map(a => { let m = 0; for (const x of a) m = Math.max(m, Math.abs(x)); m = m || 1; const q = Int16Array.from(a, x => Math.round(x / m * 32767)), b = new Uint8Array(q.buffer); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return [m, btoa(s)]; });
+            sessionStorage.setItem(BW_WIN_KEY(t), JSON.stringify({ key, name: S.name, fs, t0: S.t0, inc: S.inc, group: S.group, vgroup: S.vgroup, ch: pk }));
+        } catch (e) { try { sessionStorage.removeItem(BW_WIN_KEY(t)); } catch (e2) {} }
+    }
+    function bwEndData(t) {
+        const inf = recInfo()[t]; if (!inf) return null;
+        if (!bwMem[t]) {
+            const s = sessGet(BW_WIN_KEY(t), null); if (!s) return null;
+            s.ch = s.ch.map(([m, b]) => { const x = atob(b), u = new Uint8Array(x.length); for (let i = 0; i < x.length; i++) u[i] = x.charCodeAt(i); return Float32Array.from(new Int16Array(u.buffer), q => q * m / 32767); });
+            bwMem[t] = s;
         }
-        return null;
+        return bwMem[t].name === inf.name ? bwMem[t] : null;
     }
-    // the lattice: segments [x0, t0, x1, t1, kind], kind 0 = first waves, 1 = later reflections; arrivals at both buses
-    function bwLattice(len, d, v, tmax) {
-        const seg = [], arr = { L: [], R: [] }, eps = 1e-9, seen = new Set();
-        const q = [{ x: d, t: 0, dir: -1, g: 0, p: 'F' }, { x: d, t: 0, dir: 1, g: 0, p: 'F' }];
-        while (q.length && seg.length < 3000) {
-            const w = q.shift(); if (w.t >= tmax - eps) continue;
-            const key = `${w.x.toFixed(6)}|${w.t.toFixed(6)}|${w.dir}`; if (seen.has(key)) continue; seen.add(key);
-            let x1;
-            if (w.dir < 0) x1 = w.x > d + eps ? d : 0; else x1 = w.x < d - eps ? d : len;
-            const t1 = w.t + Math.abs(x1 - w.x) / v;
-            if (t1 > tmax) { seg.push([w.x, w.t, w.x + w.dir * (tmax - w.t) * v, tmax, w.g ? 1 : 0]); continue; }
-            seg.push([w.x, w.t, x1, t1, w.g ? 1 : 0]);
-            if (Math.abs(x1) < eps || Math.abs(x1 - len) < eps) {
-                const end = Math.abs(x1) < eps ? 'L' : 'R'; arr[end].push({ t: t1, p: w.p + end }); q.push({ x: x1, t: t1, dir: -w.dir, g: w.g + 1, p: w.p + end });
-            } else {   // at the fault: reflected back and passed on
-                q.push({ x: x1, t: t1, dir: -w.dir, g: w.g + 1, p: w.p + 'F' }); q.push({ x: x1, t: t1, dir: w.dir, g: w.g + 1, p: w.p });
+    // the travelling-wave part of one mode ('a' alpha, 'b' beta, '0' ground). Differentiator-smoother: the mean of the M
+    // samples from k on minus the mean of the M before it (M = half its length), so a step gives a peak of the step's
+    // height between samples k - 1 and k; M = 1 is the plain sample-to-sample change. The slow part (the 50/60 Hz slope and
+    // the decay after a front) is taken off as the running median over ±100 µs, which a short wave does not move.
+    function bwFilter(S, sig, mode, ext, len) {
+        const o = sig === 'V' ? 3 : 0, a = S.ch[o], b = S.ch[o + 1], c = S.ch[o + 2]; if (!a || !b || !c) return null;
+        const n = a.length, M = len ? len : ext === 'diff' ? 1 : Math.max(1, Math.round((ext === 'ds50' ? 25e-6 : 10e-6) * S.fs)), cum = new Float64Array(n + 1), y = new Float64Array(n);
+        for (let k = 0; k < n; k++) { const x = mode === 'a' ? (2 * a[k] - b[k] - c[k]) / 3 : mode === 'b' ? (b[k] - c[k]) / Math.sqrt(3) : (a[k] + b[k] + c[k]) / 3; cum[k + 1] = cum[k] + (isFinite(x) ? x : 0); }
+        for (let k = M; k <= n - M; k++) y[k] = (cum[k + M] - 2 * cum[k] + cum[k - M]) / M;
+        const h = Math.max(3 * M, Math.round(1e-4 * S.fs)), st = Math.max(1, h >> 2), nd = []; for (let k = 0; k < n + st; k += st) { const w = y.slice(Math.max(M, k - h), Math.min(n - M, k + h + 1)).sort(); nd.push(w.length ? w[w.length >> 1] : 0); }
+        const z = new Float64Array(n); for (let k = M; k < n - M; k++) { const i = Math.floor(k / st), u = k / st - i; z[k] = y[k] - (nd[i] * (1 - u) + nd[Math.min(i + 1, nd.length - 1)] * u); }
+        return { y: z, M };
+    }
+    // the waves: peaks of |y| above the threshold (a share of the largest one, and at least 5 times the noise before the
+    // fault), timed at their first front. Times in seconds on the record's own clock.
+    const BW_WEAK = 25;   // times the noise before the fault: below it a wave may be noise (30,240 simulated pairs: wrong double-ended ones up to 10, right ones from 390)
+    const BW_SENS = { high: 0.08, normal: 0.15, low: 0.3 };
+    function bwWaves(S, sig, mode, ext, sens) {
+        const id = [sig, mode, ext, sens].join(), memo = S.memo || (S.memo = {}); if (memo[id] !== undefined) return memo[id];
+        const F = bwFilter(S, sig, mode, ext); if (!F) return (memo[id] = null);
+        const { y, M } = F, n = y.length, kN = Math.max(2 * M + 4, S.inc - Math.round(0.0015 * S.fs)); let s2 = 0, mx = 0;
+        for (let k = M; k < kN; k++) s2 += y[k] * y[k];
+        const noise = Math.sqrt(s2 / Math.max(1, kN - M)); for (let k = kN; k < n; k++) mx = Math.max(mx, Math.abs(y[k]));
+        const thr = Math.max(BW_SENS[sens] * mx, 5 * noise, 1e-9), W = [];
+        // the arrival is the first front of the wave, not the top of a peak that reflections close behind it have widened:
+        // the first maximum of a finer difference (a quarter of the length) that reaches half of the largest one there
+        const m = Math.max(1, Math.round(M / 4)), g = m === M ? y : bwFilter(S, sig, mode, ext, m).y;
+        const front = (k, from) => {
+            const sg = Math.sign(y[k]); let a = k; while (a > from && y[a - 1] * sg > 0.5 * thr) a--;
+            a = Math.max(from, a - M, 1); const b = Math.min(n - 2, k + M); let gm = 0; for (let j = a; j <= b; j++) gm = Math.max(gm, g[j] * sg);
+            for (let j = a; j <= b; j++) { const A = g[j] * sg; if (A >= 0.5 * gm && A >= g[j - 1] * sg && A >= g[j + 1] * sg) { const p = g[j - 1] * sg, q = g[j + 1] * sg, den = p - 2 * A + q; return j + (m > 1 && den < 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (p - q) / den)) : 0); } }
+            return k;
+        };
+        for (let k = Math.max(kN, 1); k < n - 1; k++) {
+            const A = Math.abs(y[k]); if (A < thr) continue;
+            let top = true; for (let j = 1; j <= M && top; j++) if ((Math.abs(y[k - j] || 0) >= A && y[k - j] * y[k] > 0) || (Math.abs(y[k + j] || 0) > A && y[k + j] * y[k] > 0)) top = false;
+            if (!top) continue;
+            // two peaks without a dip to half the smaller one between them are one wave (reflections running into each other)
+            const l = W[W.length - 1];
+            if (l) { let lo = Infinity; for (let j = l.k; j <= k; j++) lo = Math.min(lo, y[j] * Math.sign(y[k])); if (lo > 0.5 * Math.min(Math.abs(l.a), A) && l.a * y[k] > 0) { if (A > Math.abs(l.a)) l.a = y[k]; l.k = k; continue; } }
+            W.push({ t: S.t0 + (front(k, l ? l.k + M : kN) - 0.5) / S.fs, a: y[k], k });
+        }
+        return (memo[id] = { y, M, thr, mx, noise, waves: W });
+    }
+    // The fault location from both ends (either may be null). Both ends use the same mode: automatic = the aerial mode (alpha or
+    // beta) with the larger waves (a B-C fault has none in alpha). zi: the impedance distance from the local bus (or NaN).
+    function bwLocate(E, P, zi) {
+        const L = P.len, vu = P.v * 1000;   // km/s
+        const get = (m) => ({ L: E.L ? bwWaves(E.L, P.sig, m, P.ext, P.sens) : null, R: E.R ? bwWaves(E.R, P.sig, m, P.ext, P.sens) : null });
+        let mode = { alpha: 'a', beta: 'b', ground: '0' }[P.comp];
+        if (!mode) { const s = (m) => { const g = get(m); return ['L', 'R'].reduce((x, e) => x + (g[e] && g[e].waves.length ? g[e].mx : 0), 0); }; mode = s('b') > s('a') ? 'b' : 'a'; }
+        const W = get(mode), o = { mode, W, de: null, L: null, R: null };
+        const first = (e) => W[e] && W[e].waves[0] || null, fL = first('L'), fR = first('R');
+        if (!E.L || !E.R) o.deWhy = `Needs the ${E.L ? 'remote' : 'local'} record: open it in the ${E.L ? 'R' : 'L'} tab.`;
+        else if (!P.gps.ok) o.deWhy = P.gps.why;
+        else if (!fL || !fR) o.deWhy = `No first wave found at the ${!fL && !fR ? 'local and remote buses' : !fL ? 'local bus' : 'remote bus'}.`;
+        else {
+            const tL = fL.t, tR = fR.t - P.gps.off, d = (L + vu * (tL - tR)) / 2;
+            // more than 2 % beyond either end: a wave was missed or taken from noise, not used (1.53.0)
+            if (d >= -0.02 * L && d <= 1.02 * L) o.de = { d: Math.min(L, Math.max(0, d)), t0: (tL + tR - L / vu) / 2, snr: Math.min(Math.abs(fL.a) / W.L.noise, Math.abs(fR.a) / W.R.noise) }; else o.deWhy = `The first waves do not fit the line (${d.toFixed(1)} km), so the result is not used.`;
+        }
+        // waves barely above the noise (a fault near a voltage zero), or far from the impedance result: shown as doubtful
+        if (o.de) { o.de.weak = o.de.snr < BW_WEAK; o.de.doubt = isFinite(zi) && Math.abs(o.de.d - zi) > 0.1 * L; }
+        // the distance that decides between the two single-ended readings
+        const by = P.pick === 'de' && o.de ? { d: o.de.d, n: 'the double-ended result', tw: true } : (P.pick === 'de' || P.pick === 'z') && isFinite(zi) ? { d: zi, n: 'the impedance result' } : null;
+        o.by = by;
+        ['L', 'R'].forEach(e => {
+            const w = W[e]; if (!w || !w.waves.length) { if (E[e]) o[e] = { why: 'No travelling wave found above the threshold.' }; return; }
+            const w1 = w.waves[0], tEnd = w1.t + 2 * L / vu * 1.01 + 1 / E[e].fs, blind = vu * w.M / E[e].fs;   // nearer waves run into one peak
+            // a wave within that distance is an echo between the fault and the bus next to it, not a separate reflection
+            const tMin = w1.t + 2.02 * w.M / E[e].fs; let w2 = w.waves.find(z => z.t > tMin && z.t <= tEnd) || null;
+            // a weak reflection (a bus with a surge impedance near the line's) can stay under the threshold: look again with the high sensitivity
+            if (!w2 && P.sens !== 'high') {
+                const x = bwWaves(E[e], P.sig, mode, P.ext, 'high').waves.find(z => z.t > tMin && z.t <= tEnd);
+                if (x) { w2 = Object.assign({ low: true }, x); W[e] = Object.assign({}, w, { waves: w.waves.concat(w2).sort((p, q) => p.t - q.t) }); }
             }
-            q.sort((a, b) => a.t - b.t);
-        }
-        ['L', 'R'].forEach(e => { arr[e].sort((a, b) => a.t - b.t); arr[e] = arr[e].filter((x, i, A) => i === 0 || x.t - A[i - 1].t > 1e-7); });
-        return { seg, arr };
+            if (!w2) { o[e] = { w1, why: `Only one wave found within 2L/v. A fault within about ${blind.toFixed(1)} km of this bus cannot be separated from its reflection.` }; return; }
+            const dt = w2.t - w1.t, x = vu * dt / 2, nr = e === 'L' ? x : L - x, fr = e === 'L' ? L - x : x;   // from the local bus
+            const far = P.pick === 'far' ? true : P.pick === 'near' || !by ? false : Math.abs(fr - by.d) < Math.abs(nr - by.d);
+            const res = far ? fr : nr, off = by && P.pick !== 'near' && P.pick !== 'far' ? Math.abs(res - by.d) : 0;
+            // neither reading near the other result: the second wave is something else (a hidden close-in reflection, another line)
+            o[e] = { w1, w2, dt, near: nr, far: fr, pickFar: far, d: res, opp: w1.a * w2.a < 0, weak: Math.min(Math.abs(w1.a), Math.abs(w2.a) * 1.25) < BW_WEAK * w.noise, snr: Math.abs(w1.a) / w.noise, doubt: off > (by && by.tw ? Math.max(blind, 0.02 * L) : 0.1 * L) };
+        });
+        return o;
     }
-    // the distance from this record's bus: typed in, or the travelling-wave result, or the two-ended result, or the
-    // Fault Analysis one (the two-ended results are from the L bus)
-    function bwDistance(r, P) {
-        const fromL = (d) => recTab === 'R' ? P.len - d : d;
-        if (faState.bwD !== '' && faState.bwD !== undefined && isFinite(parseFloat(faState.bwD))) return { d: parseFloat(faState.bwD), src: 'typed in' };
-        const info = recInfo(), me = info[recTab] || {};
-        if (P.mode === 'double' && info.L && info.R && info.L.tw && info.R.tw) {
-            // both on the local record's clock: a remote time minus the sync offset
-            const so = P.gps, tL = info.L.tw.t1, tR = info.R.tw.t1 - so.off, d = (P.len + P.v * 1000 * (tL - tR)) / 2;
-            // 1.53.0 (SN 53.5 tests): a result off the line (more than 2 % beyond either end) means a front was missed or
-            // taken from noise (e.g. a fault at a voltage zero launches almost no wave); it is not used
-            if (isFinite(d) && d >= -0.02 * P.len && d <= 1.02 * P.len) return { d: fromL(Math.min(P.len, Math.max(0, d))), src: 'travelling waves, both ends', tw: { tL, tR, how: so.how } };
+    // the lattice: every wave path from the fault (x = d, t = 0) up to tmax (µs), v in km/µs. seg: [x0, t0, x1, t1, reflections];
+    // arr: the arrivals at each bus with their paths. Paths that meet (same place, time and direction) go on as one.
+    // Path codes: F launched at the fault, L / R reflected at a bus, F after a bus reflected at the fault, f passed through it.
+    function bwLattice(len, d, v, tmax) {
+        const seg = [], arr = { L: [], R: [] }, q = [], pend = new Map(), eps = 1e-9;
+        const push = (n) => {
+            if (n.t > tmax) return; const key = `${n.x.toFixed(5)}|${n.t.toFixed(5)}|${n.dir}`, o = pend.get(key);
+            if (o) { o.cnt += n.cnt; o.g = Math.min(o.g, n.g); o.p = o.p.concat(n.p).sort((a, b) => a.length - b.length).slice(0, 2); return; }
+            pend.set(key, n); n.key = key; let i = q.length; while (i > 0 && q[i - 1].t > n.t) i--; q.splice(i, 0, n);
+        };
+        push({ x: d, t: 0, dir: -1, g: 0, p: ['F'], cnt: 1 }); push({ x: d, t: 0, dir: 1, g: 0, p: ['F'], cnt: 1 });
+        while (q.length && seg.length < 4000) {
+            const w = q.shift(); pend.delete(w.key);
+            const x1 = w.dir < 0 ? (w.x > d + eps ? d : 0) : (w.x < d - eps ? d : len), t1 = w.t + Math.abs(x1 - w.x) / v;
+            if (t1 > tmax) { seg.push([w.x, w.t, w.x + w.dir * (tmax - w.t) * v, tmax, w.g]); continue; }
+            seg.push([w.x, w.t, x1, t1, w.g]);
+            const add = (c) => w.p.map(p => p + c);
+            if (x1 === 0 || x1 === len) { const e = x1 === 0 ? 'L' : 'R'; arr[e].push({ t: t1, p: add(e), cnt: w.cnt, g: w.g }); push({ x: x1, t: t1, dir: -w.dir, g: w.g + 1, p: add(e), cnt: w.cnt }); }
+            else { push({ x: x1, t: t1, dir: -w.dir, g: w.g + 1, p: add('F'), cnt: w.cnt }); push({ x: x1, t: t1, dir: w.dir, g: w.g + 1, p: add('f'), cnt: w.cnt }); }
         }
-        const tw = me.tw || null;
-        if (P.mode === 'single' && tw && tw.t2 !== null) {
-            // near half: t2 is the wave from the fault (d = v dt / 2); far half: from the other bus (d = L - v dt / 2).
-            // One end cannot tell them apart, so the half is taken from the impedance distance when there is one.
-            const dN = P.v * 1000 * (tw.t2 - tw.t1) / 2, zi = r && r.main && isFinite(r.main.d) ? r.main.d : NaN, far = isFinite(zi) && Math.abs(zi - (P.len - dN)) < Math.abs(zi - dN);
-            if (isFinite(dN) && dN <= 1.02 * P.len) return { d: far ? P.len - dN : dN, src: `travelling waves, this end (${far ? 'far' : 'near'} half${isFinite(zi) ? ', from the impedance distance' : ''})`, tw };
-        }
-        if (P.mode === 'double') { const te = twoEndCompute(r); if (te && te.best) { const b = te.rows.find(x => x.id === te.best); if (b && isFinite(b.d)) return { d: fromL(b.d), src: `two-ended impedance (${b.name})` }; } }
-        if (r && r.main && isFinite(r.main.d)) return { d: r.main.d, src: 'Fault Analysis (impedance, this end)' };
-        return null;
+        ['L', 'R'].forEach(e => {
+            arr[e].sort((a, b) => a.t - b.t); const m = [];
+            arr[e].forEach(a => { const l = m[m.length - 1]; if (l && a.t - l.t < 1e-3) { l.p = l.p.concat(a.p).sort((x, y) => x.length - y.length).slice(0, 2); l.cnt += a.cnt; l.g = Math.min(l.g, a.g); } else m.push(a); }); arr[e] = m;
+        });
+        return { seg, arr };
     }
     // 1.46.0 (sheet SN 53.4): the two-ended travelling-wave distance needs both ends on one clock to about a microsecond, which
     // only the recorders' own (GPS) time stamps give. The automatic L / R sync aligns the 50 Hz fault inceptions, and these
@@ -8930,105 +9026,158 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         return { ok: true, off: byTs, how: 'absolute time from the CFG time stamps' + (q.length === 2 ? ` (time quality ${L.tmq} / ${R.tmq})` : ' (assumed GPS: the CFG gives no time quality)') };
     }
     function createBewleyRow() {
-        const old = document.getElementById('row-Bewley'); if (old) old.remove(); if (bwChart) { bwChart.destroy(); bwChart = null; }
+        const old = document.getElementById('row-Bewley'); if (old) { if (bwResize) bwResize.disconnect(); old.remove(); } bwModel = null;
         // only for records sampled fast enough for travelling waves (Nahid: off below 20 kHz)
         const c = faChannels(); if (!cfgData || !c.A.length || faRecType() === 'xfmr' || !(cfgData.sampleRate >= 20000)) return;
-        if (faState.bwMode === undefined) faState.bwMode = 'single';
         const row = document.createElement('div'); row.className = 'chart-row print-new-page analysis-section'; row.id = 'row-Bewley'; row.style.flexDirection = 'column';
-        row.innerHTML = `<div class="chart-header"><h3 style="margin:0; color:var(--primary-text);">Travelling Wave (Bewley Lattice)</h3><div class="section-tools bw-tools">
-<select class="bw-mode" title="Single-ended: the waves seen at this end. Double-ended: the first waves at both ends; offered only when the local and remote records are both on absolute (GPS) time"><option value="single">Single-ended</option><option value="double">Double-ended</option></select>
-<label title="Fault distance from the local (L) bus in km. Empty: automatic (travelling waves when the record is sampled at 20 kHz or more, otherwise the impedance result)">d <input type="number" class="bw-d" step="any" min="0" placeholder="Auto"> km</label>
-<label title="Wave velocity in km/ms (light: 299.8; overhead line about 290-296; cable about 150-180)">v <input type="number" class="bw-v" step="any" min="1" placeholder="${BW_V0}"> km/ms</label>
-<select class="bw-n" title="Time shown, in line transit times (L / v)">${[2, 3, 4, 6, 8].map(x => `<option value="${x}">${x} × L/v</option>`).join('')}</select>
-<button type="button" class="section-toggle section-toggle-icon bw-tog"></button></div></div>
-<div class="bw-body"><div class="bw-chart"><canvas></canvas></div><div class="bw-side"></div></div>`;
+        const sel = (k, name, tip, opts) => `<label class="bw-f" title="${tip}"><span>${name}</span><select data-k="${k}">${opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
+        const num = (k, name, tip, unit) => `<label class="bw-f" title="${tip}"><span>${name}</span><span class="bw-num"><input type="number" data-k="${k}" step="any" min="0"><em>${unit}</em></span></label>`;
+        const card = (k, t) => `<div class="bw-card" data-c="${k}"><h4>${t}</h4><div class="bw-cb"></div>${k === 'ref' ? '<label class="bw-known" title="The real fault location when it is known (found by the line crew, or a simulated record). The lattice is then drawn for it and the other cards show their error. Leave it empty for a normal analysis.">Known location <input type="number" data-k="bwD" step="any" min="0" placeholder="none"> km from local</label>' : ''}</div>`;
+        row.innerHTML = `<div class="chart-header"><h3 style="margin:0; color:var(--primary-text);">Travelling Wave (Bewley Lattice)</h3><div class="section-tools bw-tools"><button type="button" class="section-toggle section-toggle-icon bw-tog"></button></div></div>
+<div class="bw-body"><div class="bw-set">
+${sel('bwSig', 'Signal', 'The signals the waves are taken from: the current (or voltage) group chosen in Fault Analysis, Line Signals. Current is preferred: its fronts are sharp at a bus with other lines, and CTs pass them better than CVTs', [['I', 'Current'], ['V', 'Voltage']])}
+${sel('bwComp', 'Modal component', 'Clarke mode. Aerial, auto takes alpha or beta, whichever has the larger waves, the same at both ends', [['auto', 'Aerial, auto (α or β)'], ['alpha', 'Aerial α'], ['beta', 'Aerial β'], ['ground', 'Ground (0)']])}
+${sel('bwExt', 'TW extraction', 'How the travelling waves are separated from the 50/60 Hz signal. A longer smoother is steadier on noisy records but merges waves that are close together', [['ds20', 'Differentiator-smoother (20 µs)'], ['ds50', 'Differentiator-smoother (50 µs)'], ['diff', 'Sample-to-sample change']])}
+${sel('bwSens', 'Detection sensitivity', 'The threshold as a share of the largest wave: high 8 %, normal 15 %, low 30 % (never below 5 times the noise before the fault)', [['high', 'High'], ['normal', 'Normal'], ['low', 'Low']])}
+${sel('bwPick', 'Single-ended choice', 'Which of the two single-ended readings to take. Without a double-ended result the impedance result decides', [['de', 'Closest to double-ended'], ['z', 'Closest to impedance'], ['near', 'Fault reflection'], ['far', 'Far-bus reflection']])}
+${num('bwV', 'Wave speed', 'Empty: worked out from X1 and B1 (or C1) of the line, or 294 000 km/s without them (light: 299 792; cables about 150 000 to 180 000)', 'km/s')}
+${num('bwT', 'Time window', 'The time shown after the fault. Empty: 3.2 line transit times', 'µs')}
+<button type="button" class="bw-auto" title="Clear both boxes: wave speed from the line data, time window from the line length">Auto speed and window</button></div>
+<div class="bw-info"></div><div class="bw-msg"></div>
+<div class="bw-main"><div class="bw-plot"><canvas role="img" aria-label="Waves at the local bus, Bewley lattice and waves at the remote bus on one time axis"></canvas></div><div class="bw-read"></div>
+<div class="bw-cards">${card('de', 'Double-ended')}${card('L', 'Single-ended, local')}${card('R', 'Single-ended, remote')}${card('ref', 'Reference')}</div>
+<div class="bw-tbl"></div></div></div>`;
         const zone = document.getElementById('analysisZone') || document.getElementById('workspaceContainer'), fl = document.getElementById('row-FaultLocation');
         if (fl && fl.parentElement === zone) fl.after(row); else zone.appendChild(row);
-        const q = (s) => row.querySelector(s);
-        q('.bw-mode').value = faState.bwMode; q('.bw-d').value = faState.bwD || ''; q('.bw-v').value = faState.bwV || ''; q('.bw-n').value = String(faState.bwN || 4);
-        const ch = () => { faState.bwMode = q('.bw-mode').value; faState.bwD = q('.bw-d').value; faState.bwV = q('.bw-v').value; faState.bwN = q('.bw-n').value; saveViewState(); refreshFaultResults(); };
-        ['.bw-mode', '.bw-n'].forEach(s => q(s).addEventListener('change', ch)); ['.bw-d', '.bw-v'].forEach(s => q(s).addEventListener('input', ch));
+        const q = (s) => row.querySelector(s), fields = [...row.querySelectorAll('[data-k]')], def = { bwSig: 'I', bwComp: 'auto', bwExt: 'ds20', bwSens: 'normal', bwPick: 'de' };
+        // the wave speed is kept in km/ms, as before; a value below 1000 typed in the km/s box is taken as km/ms
+        const fill = () => fields.forEach(el => { const k = el.dataset.k; el.value = k === 'bwV' ? (parseFloat(faState.bwV) > 0 ? String(+(parseFloat(faState.bwV) * 1000).toFixed(3)) : '') : faState[k] || def[k] || ''; });
+        const done = () => { saveViewState(); refreshFaultResults(); };
+        fields.forEach(el => el.addEventListener('change', () => { const k = el.dataset.k, x = parseFloat(el.value); if (k === 'bwV') faState.bwV = x > 0 ? String(x < 1000 ? x : x / 1000) : ''; else if (el.tagName === 'INPUT') faState[k] = isFinite(x) && (k === 'bwD' ? x >= 0 : x > 0) ? String(x) : ''; else faState[k] = el.value; fill(); done(); }));
+        q('.bw-auto').addEventListener('click', () => { faState.bwV = ''; faState.bwT = ''; fill(); done(); });
+        row.bwFill = () => { if (!row.querySelector('.bw-set :focus, .bw-known :focus')) fill(); }; fill();
+        const cv = q('canvas'), move = (e) => { const b = cv.getBoundingClientRect(); bwHover = b.width ? [e.clientX - b.left, e.clientY - b.top] : null; bwPaint(); };
+        cv.addEventListener('pointermove', move); cv.addEventListener('pointerdown', move); cv.addEventListener('pointerleave', () => { bwHover = null; bwPaint(); });
+        bwResize = new ResizeObserver(() => bwPaint()); bwResize.observe(q('.bw-plot'));
         const tog = q('.bw-tog'), apply = () => { row.classList.toggle('section-collapsed', !!faState.bwCollapsed); tog.innerHTML = faState.bwCollapsed ? ICON_EYE : ICON_EYE_OFF; tog.title = faState.bwCollapsed ? 'Show the Bewley lattice' : 'Hide the Bewley lattice (it is still printed; switch it off in the View menu to leave it out)'; };
         tog.addEventListener('click', () => { faState.bwCollapsed = !faState.bwCollapsed; apply(); saveViewState(); refreshFaultResults(); });
         apply();
     }
+    let bwModel = null, bwHover = null, bwResize = null;
+    const bwNum = (x) => { const a = Math.abs(x); return a >= 1e5 ? x.toExponential(2) : a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : x.toPrecision(3); };
     function drawBewley(r) {
         const row = document.getElementById('row-Bewley'); if (!row || faState.bwCollapsed || row.style.display === 'none') return;
-        const side = row.querySelector('.bw-side'), box = row.querySelector('.bw-chart'), P = bwParams();
-        if (bwChart) { bwChart.destroy(); bwChart = null; }
-        // 1.53.0 (SN 53.3): Double-ended can be picked only when both records are on absolute (GPS) time
-        const msel = row.querySelector('.bw-mode'), dOpt = msel && msel.querySelector('option[value="double"]');
-        if (dOpt) { dOpt.disabled = !P.gps.ok; dOpt.textContent = P.gps.ok ? 'Double-ended' : 'Double-ended (needs GPS time at both ends)'; msel.value = P.mode; msel.title = 'Single-ended: the waves seen at this end. Double-ended: the first waves at both ends; offered only when the local and remote records are both on absolute (GPS) time' + (P.gps.ok ? '' : '. ' + P.gps.why); }
-        const dblNote = faState.bwMode === 'double' && !P.gps.ok ? `<div class="fa-hint">Single-ended shown. ${escapeHtml(P.gps.why)}</div>` : '';
-        const msg = (t) => { box.style.display = 'none'; side.innerHTML = `<div class="fa-hint">${t}</div>`; };
-        if (!(P.len > 0)) return msg('Enter the line length in Fault Analysis (Settings) to draw the lattice.');
-        const D = bwDistance(r, P);
-        if (!D) return msg('No fault distance yet: type one in (d), or enter the line parameters in Fault Analysis.');
-        const d = Math.min(P.len, Math.max(0, D.d)), tT = P.len / P.v * 1000, tmax = P.span * tT;   // µs
-        const v = P.v / 1000;   // km/µs
-        const lat = bwLattice(P.len, d, v, tmax);
-        box.style.display = '';
-        const txt = getTextColor(), grid = getGridColor(), pts = (k) => { const o = []; lat.seg.filter(s => s[4] === k).forEach(s => { o.push({ x: s[0], y: s[1] }, { x: s[2], y: s[3] }, { x: NaN, y: NaN }); }); return o; };
-        const single = P.mode === 'single', aL = lat.arr.L, aR = lat.arr.R, me = recTab, ot = recTab === 'L' ? 'R' : 'L';
-        // the arrivals the formula uses
-        const use = single ? aL.slice(0, 2).map(a => ({ x: 0, y: a.t })) : [aL[0] && { x: 0, y: aL[0].t }, aR[0] && { x: P.len, y: aR[0].t }].filter(Boolean);
-        const ds = [
-            { label: 'First waves', data: pts(0), borderColor: '#dc2626', borderWidth: 2, pointRadius: 0, spanGaps: false },
-            { label: 'Reflections', data: pts(1), borderColor: '#3b82f6', borderWidth: 1.1, pointRadius: 0, spanGaps: false },
-            { label: 'Arrivals', data: aL.map(a => ({ x: 0, y: a.t })).concat(aR.map(a => ({ x: P.len, y: a.t }))), showLine: false, pointRadius: 3, pointBackgroundColor: txt, borderColor: txt },
-            { label: single ? 'Used: t1, t2 (local)' : 'Used: tL, tR', data: use, showLine: false, pointRadius: 7, pointStyle: 'rectRot', pointBackgroundColor: '#f59e0b', borderColor: '#b45309' }
-        ];
-        // 1.53.0 (sheet SN 53.1): the measured current waves of this record on the lattice, so it can be seen whether the
-        // lattice matches the record. The trace is the sample-to-sample change of the aerial-mode current that the
-        // detection uses (Clarke α, or β where α shows no front), drawn rightwards from this record's bus and placed in
-        // time so that its first front falls on the first arrival at this bus; the later spikes then fall on the next
-        // arrival dots when the distance is right.
-        let tr = null, trNote = ''; try { tr = bwDetect(P.len, P.v); } catch (e) {}
-        if (tr && aL[0] && tr.idx && tr.idx.length >= 3) {
-            const [ia, ib, ic] = tr.idx.map(i => signalData[i]), md = tr.mode ? (k) => (ib[k] - ic[k]) / Math.sqrt(3) : (k) => (2 * ia[k] - ib[k] - ic[k]) / 3;
-            const f = timeUnit === 'ms' ? 1000 : 1, n = timeData.length, kS = Math.max(1, tr.k1 - 3), us = (k) => aL[0].t + (timeData[k] / f - tr.t1) * 1e6;
-            // the noise before the first front (rms of the change per sample) is taken off, so only the wave fronts stand out
-            let s2 = 0, m2 = 0; for (let k = Math.max(1, tr.k1 - 400); k < tr.k1 - 20; k++) { const y = md(k) - md(k - 1); s2 += y * y; m2++; }
-            const nz = 3 * Math.sqrt(s2 / Math.max(1, m2)), raw = []; let mx = 0;
-            for (let k = kS; k < n && us(k) <= tmax; k++) { const y = Math.max(0, Math.abs(md(k) - md(k - 1)) - nz); raw.push([us(k), y]); mx = Math.max(mx, y); }
-            if (mx > 0 && raw.length > 2) {
-                const W = 0.18 * P.len;
-                ds.push({ label: `Measured |Δi| ${tr.mode ? 'β' : 'α'} (${tr.group}, this end)`, data: raw.map(([t, y]) => ({ x: y / mx * W, y: t })), showLine: true, borderColor: '#10b981', backgroundColor: '#10b981', borderWidth: 1.3, pointRadius: 0, measured: true });
-                trNote = `<div class="fa-hint"><b style="color:#10b981">Green</b>: the measured current waves at this end (change per sample of the ${tr.mode ? 'β' : 'α'} aerial mode of ${escapeHtml(tr.group)}), placed so the first front sits on the first arrival. When the lattice fits the record, the later spikes fall on the arrival dots at the ${me} bus.</div>`;
-            }
-        }
-        const marks = { id: 'bwMarks', afterDraw: (c) => {
-            const a = c.chartArea, xs = c.scales.x, ys = c.scales.y, ctx = c.ctx, px = xs.getPixelForValue(d); ctx.save();
-            ctx.strokeStyle = '#dc2626'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
-            ctx.setLineDash([]); ctx.strokeStyle = txt; ctx.lineWidth = 2; [0, P.len].forEach(x => { const p = xs.getPixelForValue(x); ctx.beginPath(); ctx.moveTo(p, a.top); ctx.lineTo(p, a.bottom); ctx.stroke(); });
-            ctx.fillStyle = txt; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(`${me} bus`, xs.getPixelForValue(0) + 22, a.top - 4); ctx.fillText(`${ot} bus`, xs.getPixelForValue(P.len) - 22, a.top - 4);
-            ctx.fillStyle = '#dc2626'; ctx.fillText(`F ${d.toFixed(2)} km`, Math.min(a.right - 40, Math.max(a.left + 40, px)), a.top - 4);
+        try { bwStoreEnd(); } catch (e) { console.warn('Travelling wave data:', e); }
+        const q = (s) => row.querySelector(s), P = bwParams(), E = { L: bwEndData('L'), R: bwEndData('R') }, NM = { L: 'Local', R: 'Remote' };
+        row.bwFill();
+        q('[data-k="bwV"]').placeholder = String(Math.round(P.vAuto * 1000)); q('[data-k="bwT"]').placeholder = P.autoT ? String(P.autoT) : 'Auto';
+        q('[data-k="bwSig"] option[value="V"]').disabled = !(E[recTab] && E[recTab].vgroup);
+        const msg = q('.bw-msg'), stop = (t) => { bwModel = null; q('.bw-main').style.display = 'none'; q('.bw-info').textContent = ''; msg.innerHTML = t; };
+        if (!(P.len > 0)) { stop('Enter the line length (and X1, B1 for the wave speed) to locate the fault. <button type="button">Fault Analysis settings</button>'); msg.querySelector('button').addEventListener('click', () => openFaultAnalysis()); return; }
+        if (!E.L && !E.R) return stop('No fault inception was found in the currents of this record.');
+        // the impedance distance, from the local bus: two-ended when both records are open, otherwise from this end
+        let zi = NaN, ziN = ''; try { const te = twoEndCompute(r), b = te && te.best && te.rows.find(x => x.id === te.best); if (b && isFinite(b.d)) { zi = b.d; ziN = `Impedance, two-ended (${b.name})`; } } catch (e) {}
+        if (!isFinite(zi) && r && r.main && isFinite(r.main.d)) { zi = recTab === 'R' ? P.len - r.main.d : r.main.d; ziN = `Impedance, ${NM[recTab].toLowerCase()} end`; }
+        const o = bwLocate(E, P, zi), vus = P.v / 1000, known = faState.bwD !== '' && isFinite(parseFloat(faState.bwD)) ? Math.min(P.len, parseFloat(faState.bwD)) : NaN;
+        // the distance the lattice is drawn for
+        const G = isFinite(known) ? { d: known, n: 'the known location' } : o.de ? { d: o.de.d, n: 'the double-ended result' } : o.L && isFinite(o.L.d) ? { d: o.L.d, n: 'the single-ended local result' } : o.R && isFinite(o.R.d) ? { d: o.R.d, n: 'the single-ended remote result' } : isFinite(zi) && zi >= 0 && zi <= P.len ? { d: zi, n: 'the impedance result' } : null;
+        const lat = G ? bwLattice(P.len, Math.min(0.999 * P.len, Math.max(0.001 * P.len, G.d)), vus, P.win) : null;
+        // the fault inception on each record's clock: from both first waves on GPS time, otherwise first wave minus its travel time
+        const t0 = {}; ['L', 'R'].forEach(e => {
+            const w = o.W[e]; if (!w || !E[e]) return;
+            if (o.de) t0[e] = o.de.t0 + (e === 'R' ? P.gps.off : 0); else if (w.waves.length && G) t0[e] = w.waves[0].t - (e === 'L' ? G.d : P.len - G.d) / (P.v * 1000);
+            else if (w.waves.length) t0[e] = w.waves[0].t; else t0[e] = E[e].t0 + E[e].inc / E[e].fs;
+        });
+        // the measured waves in the window and the lattice arrival each one falls on
+        const list = []; ['L', 'R'].forEach(e => {
+            if (!o.W[e]) return; const tol = Math.max(2.5e6 / E[e].fs, 0.02 * P.len / vus);
+            o.W[e].waves.forEach(w => {
+                const t = (w.t - t0[e]) * 1e6; if (t < -tol || t > P.win) return;
+                // the arrival with the fewest reflections within a sample of the wave (close-in faults have many), otherwise the nearest
+                let b = null; const sm = 1e6 / E[e].fs, rank = (x) => { const dt = Math.abs(x.t - t); return dt <= sm ? x.g * 1e-3 + dt * 1e-6 - 1e6 : dt; };
+                if (lat) lat.arr[e].forEach(x => { if (!b || rank(x) < rank(b)) b = x; });
+                list.push({ e, t, a: w.a, m: b && Math.abs(b.t - t) <= tol ? b : null });
+            });
+        });
+        msg.innerHTML = ''; q('.bw-main').style.display = '';
+        const ends = ['L', 'R'].filter(e => E[e]), hit = list.filter(x => x.m).length, unit = P.sig === 'V' ? 'V' : 'A';
+        const comp = { a: 'aerial α', b: 'aerial β', '0': 'ground' }[o.mode];
+        q('.bw-info').innerHTML = `${escapeHtml(ends.map(e => `${NM[e]}: ${E[e].name}, ${+(E[e].fs / 1000).toFixed(3)} kHz`).join(' · '))}. ${escapeHtml(P.sig === 'V' ? 'Voltage' : 'Current')} group ${escapeHtml([...new Set(ends.map(e => P.sig === 'V' ? E[e].vgroup || 'none' : E[e].group))].join(' / '))}, ${comp} mode. Threshold ${ends.filter(e => o.W[e]).map(e => `${NM[e].toLowerCase()} ${bwNum(o.W[e].thr)}`).join(', ')} ${unit}.`
+            + (G ? `<br>Lattice drawn for ${G.d.toFixed(2)} km, ${G.n}. <b>${hit} of ${list.length}</b> measured waves fall on a lattice arrival.` : '<br>No fault distance yet, so no lattice is drawn: type a known location, or enter the line parameters in Fault Analysis.');
+        // the cards
+        const err = (d) => { if (!isFinite(known)) return ''; const x = d - known, p = 100 * Math.abs(x) / P.len; return `<div>Error <b class="${p <= 1 ? 'bw-ok' : p <= 3 ? 'bw-mid' : 'bw-bad'}">${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(3)} km (${p.toFixed(2)} %)</b></div>`; };
+        const put = (k, d, html) => { q(`.bw-card[data-c="${k}"] .bw-cb`).innerHTML = `<div class="bw-big">${isFinite(d) ? d.toFixed(3) + ' km' : '&ndash;'}</div>${html}`; }, us = (x) => (x * 1e6).toFixed(2);
+        if (o.de) put('de', o.de.d, `<div>d = (L + v&middot;(t<sub>L</sub> &minus; t<sub>R</sub>)) / 2</div><div>t<sub>L</sub> ${us(o.W.L.waves[0].t - t0.L)} µs, t<sub>R</sub> ${us(o.W.R.waves[0].t - t0.R)} µs</div><div>Clock: ${escapeHtml(P.gps.how)}</div>${o.de.weak ? '<div><b class="bw-mid">Doubtful: the waves are barely above the noise.</b></div>' : o.de.doubt ? '<div><b class="bw-mid">Doubtful: more than 10 % of the line from the impedance result.</b></div>' : ''}${err(o.de.d)}`);
+        else put('de', NaN, `<div>${escapeHtml(o.deWhy)}</div>`);
+        ['L', 'R'].forEach(e => {
+            const s = o[e]; if (!s) return put(e, NaN, `<div>Open the ${NM[e].toLowerCase()} record in the ${e} tab.</div>`); if (!isFinite(s.d)) return put(e, NaN, `<div>${s.why}</div>`);
+            const why = P.pick === 'near' || P.pick === 'far' ? 'Chosen by the setting above.' : o.by ? `Chosen: closest to ${o.by.n}.` : 'No other result to compare with: fault reflection assumed.';
+            put(e, s.d, `<div>&Delta;t = ${us(s.dt)} µs. 2nd wave is ${s.opp ? 'opposite' : 'the same'} polarity.</div><div>Fault reflection: ${s.near.toFixed(3)} km${s.pickFar ? '' : ' ✓'}</div><div>Far-bus reflection: ${s.far.toFixed(3)} km${s.pickFar ? ' ✓' : ''}</div><div>${s.weak ? '<b class="bw-mid">Doubtful: the waves are barely above the noise.</b>' : s.doubt ? `<b class="bw-mid">Doubtful: neither reading is near ${o.by.n}.</b>` : why}</div>${s.w2.low ? '<div>2nd wave is under the threshold (found with the high sensitivity).</div>' : ''}${err(s.d)}`);
+        });
+        const res = ends.map(e => 0.5 / E[e].fs * P.v * 1000), rs = Math.max(...res);
+        put('ref', isFinite(known) ? known : zi, `<div>${isFinite(known) ? 'Known fault location.' : isFinite(zi) ? escapeHtml(ziN) + '.' : 'No impedance result.'}</div><div>v = ${Math.round(P.v * 1000).toLocaleString('en-US')} km/s (${P.vSrc}), L = ${P.len} km</div><div>Resolution ±${rs.toFixed(3)} km (½ sample)</div>`);
+        // the table
+        const arrow = (p) => { const s = p.split(''); return (s.length > 12 ? s.slice(0, 5).concat('…', s.slice(-3)) : s).join('→'); };
+        const path = (m) => m ? m.p.map(arrow).join(', ') + (m.cnt > m.p.length ? ` <span class="bw-dim">+${m.cnt - m.p.length} more</span>` : '') : '<span class="bw-dim">not on the lattice</span>';
+        const no = { L: 0, R: 0 };
+        q('.bw-tbl').innerHTML = (list.length ? `<div class="bw-scroll"><table class="bw-arr"><thead><tr><th>End</th><th>#</th><th>Arrival after fault</th><th>Pol.</th><th>|TW| (${unit})</th><th>Lattice path</th><th>&Delta; to lattice</th></tr></thead><tbody>${list.map(x => `<tr><td>${NM[x.e]}</td><td>${++no[x.e]}</td><td>${x.t.toFixed(2)} µs</td><td>${x.a < 0 ? '−' : '+'}</td><td>${bwNum(Math.abs(x.a))}</td><td>${path(x.m)}</td><td>${x.m ? (x.t - x.m.t <= -0.005 ? '−' : '') + Math.abs(x.t - x.m.t).toFixed(2) + ' µs' : '&ndash;'}</td></tr>`).join('')}</tbody></table></div>` : '')
+            + `<div class="fa-hint">Path codes: F = launched at the fault, L / R = reflected at the local / remote bus, F after a bus = reflected at the fault, f = passed through the fault. Single-ended readings are ambiguous: the second wave is either the reflection from the fault or the one from the far bus that came back through the fault, so both readings are listed and the tick marks the one chosen. Polarity is shown for reference; with a parallel line in service it does not reliably tell the two apart. All distances are from the local bus.</div>`;
+        bwModel = { P, E, o, G, lat, t0, list, vus, known, smp: 1e6 / (E[recTab] || E[ends[0]]).fs };
+        bwPaint();
+    }
+    // the picture: local waves | lattice | remote waves, one time axis
+    function bwPaint() {
+        const row = document.getElementById('row-Bewley'), m = bwModel; if (!row || !m) return;
+        const box = row.querySelector('.bw-plot'), cv = row.querySelector('canvas'), CW = box.clientWidth; if (!CW) return;
+        const w = Math.max(CW, 640), h = Math.round(Math.min(650, Math.max(440, w * 0.46))), dpr = Math.max(window.devicePixelRatio || 1, 1.5);
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
+        const light = document.body.classList.contains('light-theme'), C = light ? { t: '#0f172a', mu: '#475569', g: '#e2e8f0', bx: '#cbd5e1', bus: '#0f172a', ray: '51,65,85', L: '#1d4ed8', R: '#dc2626', au: '#b45309', band: 'rgba(217,119,6,0.13)', f: '#dc2626' }
+            : { t: '#f8fafc', mu: '#a3b1c4', g: 'rgba(148,163,184,0.16)', bx: 'rgba(148,163,184,0.35)', bus: '#e2e8f0', ray: '203,213,225', L: '#60a5fa', R: '#f87171', au: '#f0a92e', band: 'rgba(240,169,46,0.16)', f: '#f87171' };
+        const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+        const { P, E, o, G, lat, t0, list, known } = m, top = 58, bot = h - 12, tw = Math.round(w * 0.175), xa = 56, L0 = xa, L1 = xa + tw, R1 = w - 10, R0 = R1 - tw, B0 = L1 + 18, B1 = R0 - 18;
+        const tMin = -0.035 * P.win, Y = (t) => top + (t - tMin) / (P.win - tMin) * (bot - top), X = (d) => B0 + d / P.len * (B1 - B0);
+        const line = (x0, y0, x1, y1, c, lw, dash) => { ctx.strokeStyle = c; ctx.lineWidth = lw || 1; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]); };
+        const text = (s, x, y, c, al, font) => { ctx.fillStyle = c; ctx.textAlign = al || 'left'; ctx.font = (font || '11px') + ' system-ui, "Segoe UI", sans-serif'; ctx.fillText(s, x, y); };
+        // time grid over all three panels
+        const raw = P.win / 6, p10 = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 5, 10].map(x => x * p10).find(x => x >= raw);
+        for (let t = 0; t <= P.win; t += step) { const y = Math.round(Y(t)) + 0.5; line(L0, y, R1, y, C.g); text(String(+t.toFixed(3)), L0 - 6, y + 4, C.mu, 'right'); }
+        ctx.save(); ctx.translate(12, (top + bot) / 2); ctx.rotate(-Math.PI / 2); text('time after fault inception (µs)', 0, 0, C.mu, 'center'); ctx.restore();
+        text(`Local TW (${P.sig === 'V' ? 'voltage' : 'current'})`, (L0 + L1) / 2, 13, C.t, 'center', '600 12px'); text('Bewley lattice', (B0 + B1) / 2, 13, C.t, 'center', '600 12px'); text(`Remote TW (${P.sig === 'V' ? 'voltage' : 'current'})`, (R0 + R1) / 2, 13, C.t, 'center', '600 12px');
+        // the measured waves of each end
+        [['L', L0, L1, B0], ['R', R0, R1, B1]].forEach(([e, a, b, bus]) => {
+            ctx.strokeStyle = C.bx; ctx.lineWidth = 1; ctx.strokeRect(a + 0.5, top + 0.5, b - a - 1, bot - top - 1);
+            const W = o.W[e], S = E[e], mid = (a + b) / 2;
+            if (!S || !W) { ctx.save(); ctx.translate(mid, (top + bot) / 2); if (b - a < 200) ctx.rotate(-Math.PI / 2); text(S ? 'No voltage group in this record' : `Open the ${e === 'L' ? 'local' : 'remote'} record in the ${e} tab`, 0, 0, C.mu, 'center'); ctx.restore(); return; }
+            const k = (t) => (t * 1e-6 + t0[e] - S.t0) * S.fs + 0.5, ka = Math.max(0, Math.ceil(k(tMin))), kb = Math.min(W.y.length - 1, Math.floor(k(P.win))), tk = (i) => ((i - 0.5) / S.fs + S.t0 - t0[e]) * 1e6;
+            let mx = W.thr * 1.2; for (let i = ka; i <= kb; i++) mx = Math.max(mx, Math.abs(W.y[i])); const sc = 0.47 * (b - a) / mx, ht = W.thr * sc;
+            ctx.fillStyle = C.band; ctx.fillRect(mid - ht, top, 2 * ht, bot - top);
+            ctx.strokeStyle = C[e]; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.beginPath(); for (let i = ka; i <= kb; i++) { const x = mid + W.y[i] * sc, y = Y(tk(i)); if (i === ka) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke();
+            let last = -99; list.filter(x => x.e === e).forEach(x => {
+                const y = Y(x.t), px = mid + Math.max(-mx, Math.min(mx, x.a)) * sc; line(px, y, bus, y, C.au, 1, [2, 3]);
+                ctx.fillStyle = C.au; ctx.beginPath(); ctx.arc(px, y, 3, 0, 7); ctx.fill();
+                if (y - last > 12) { text(x.t.toFixed(1), e === 'L' ? b - 3 : a + 4, y - 4, C.t, e === 'L' ? 'right' : 'left', '10.5px'); last = y; }
+            });
+        });
+        // the lattice
+        if (lat) {
+            ctx.save(); ctx.beginPath(); ctx.rect(B0 - 1, top, B1 - B0 + 2, bot - top); ctx.clip();
+            lat.seg.slice().reverse().forEach(s => { const g = s[4]; line(X(s[0]), Y(s[1]), X(s[2]), Y(s[3]), g ? `rgba(${C.ray},${Math.max(0.1, 0.72 * Math.pow(0.72, g - 1)).toFixed(3)})` : C.au, g ? 1.1 : 2); });
             ctx.restore();
-        } };
-        bwChart = new Chart(box.querySelector('canvas').getContext('2d'), { type: 'scatter', data: { datasets: ds }, plugins: [marks],
-            options: { responsive: true, maintainAspectRatio: false, animation: false, showLine: true, clip: false, layout: { padding: { top: 18, right: 8 } },
-                plugins: { legend: { display: true, position: 'bottom', labels: { color: txt, boxWidth: 14, font: { size: 10 } } }, tooltip: { enabled: true, filter: (c) => !c.dataset.measured, callbacks: { label: (c) => `${c.parsed.x.toFixed(2)} km, ${c.parsed.y.toFixed(1)} µs` } }, zoom: { zoom: { wheel: { enabled: false }, drag: { enabled: false }, pinch: { enabled: false } }, pan: { enabled: false } } },
-                scales: { x: { type: 'linear', min: 0, max: P.len, title: { display: true, text: `Distance from the ${me} bus, this record's end (km)`, color: txt }, ticks: { color: txt }, grid: { color: grid } },
-                    y: { type: 'linear', min: 0, max: tmax, reverse: true, title: { display: true, text: 'Time after the fault (µs)', color: txt }, ticks: { color: txt, includeBounds: false }, grid: { color: grid } } } } });
-        // the table: arrivals at each bus, and the distance from them
-        const f1 = (x) => x.toFixed(1), path = (p) => p.replace(/[LR]/g, (e) => e === 'L' ? me : ot).split('').join('→');
-        const list = (A, nm) => `<table class="stats-table fa-table bw-table"><thead><tr><th>${nm}</th><th>t (µs)</th><th>Δt (µs)</th><th>Path</th></tr></thead><tbody>${A.slice(0, 6).map((a, i) => `<tr><td>${i + 1}</td><td>${f1(a.t)}</td><td>${i ? f1(a.t - A[0].t) : '--'}</td><td>${path(a.p)}</td></tr>`).join('')}</tbody></table>`;
-        let calc;
-        if (single) { const t1 = aL[0] ? aL[0].t : NaN, t2 = aL[1] ? aL[1].t : NaN, near = d <= P.len / 2;
-            calc = `Single-ended: ${near ? 'd = v (t2 − t1) / 2' : 'd = L − v (t2 − t1) / 2'} = ${near ? '' : P.len + ' − '}${(P.v / 1000).toFixed(4)} × ${f1(t2 - t1)} / 2 = <b>${(near ? v * (t2 - t1) / 2 : P.len - v * (t2 - t1) / 2).toFixed(2)} km</b><div class="fa-hint">t2 is the wave reflected from the fault for a fault in the near half, and the wave from the ${ot} bus for one in the far half; one end alone cannot tell the halves apart, so the automatic distance takes the half from the impedance result.</div>`; }
-        else { const tL = aL[0] ? aL[0].t : NaN, tR = aR[0] ? aR[0].t : NaN; calc = `Double-ended: d = (L + v (tL − tR)) / 2 = (${P.len} + ${(P.v / 1000).toFixed(4)} × (${f1(tL)} − ${f1(tR)})) / 2 = <b>${((P.len + v * (tL - tR)) / 2).toFixed(2)} km</b>`; }
-        let meas = '';
-        if (D.tw) {
-            if (D.tw.tL !== undefined) meas = `Measured first waves: L record ${(D.tw.tL * 1000).toFixed(4)} ms, R record ${(D.tw.tR * 1000).toFixed(4)} ms on the L record's clock (sync ${D.tw.how || recOffset().how}).`;
-            else meas = `Measured at this end (${(D.tw.fs / 1000).toFixed(0)} kHz): first front t1 = ${(D.tw.t1 * 1000).toFixed(4)} ms, next front t2 = ${(D.tw.t2 * 1000).toFixed(4)} ms, Δt = ${((D.tw.t2 - D.tw.t1) * 1e6).toFixed(1)} µs.`;
-        } else if (D.src === 'typed in') meas = 'Distance typed in: the lattice shows the expected arrivals for it.';
-        else if (!(cfgData.sampleRate >= 20000)) meas = `This record is sampled at ${cfgData.sampleRate} Hz; travelling waves need about 20 kHz or more (1 µs ≈ ${(P.v / 1000).toFixed(2)} km), so the lattice shows the expected arrivals for the impedance distance.`;
-        else if (P.mode === 'double' && !(recInfo().L && recInfo().R)) meas = 'Open the other end in its tab for the double-ended travelling-wave location; until then the lattice uses the impedance distance.';
-        else if (P.mode === 'double') meas = 'A travelling-wave front was not found in both records; the lattice uses the impedance distance.';
-        else meas = 'No travelling-wave front was found in the currents.';
-        side.innerHTML = dblNote + `<div class="bw-src">Fault at <b>${d.toFixed(2)} km</b> (${(100 * d / P.len).toFixed(1)} % of ${P.len} km), from ${D.src}. v = ${parseFloat(faState.bwV) > 0 ? P.v : bwLineV() ? P.v.toFixed(1) + ' (from X1 and B1)' : P.v} km/ms, line transit time L/v = ${f1(tT)} µs.</div>
-<div class="fa-hint">${meas}</div>${trNote}<div class="bw-calc">${calc}</div><div class="bw-tables">${list(aL, me + ' bus')}${list(aR, ot + ' bus')}</div>`;
+            ['L', 'R'].forEach(e => { let y0 = -9; lat.arr[e].forEach(a => { const y = Y(a.t), x = e === 'L' ? B0 : B1; if (y - y0 < 7) return; y0 = y; line(x - 5, y, x + 5, y, C.bus, 1.2); }); });
+        }
+        line(B0, top, B0, bot, C.bus, 3); line(B1, top, B1, bot, C.bus, 3);
+        text('Local bus', B0, 30, C.mu, 'center'); text('Remote bus', B1, 30, C.mu, 'center');
+        if (G) {
+            const x = X(G.d); line(x, top, x, bot, C.f, 1.4, [4, 4]); ctx.fillStyle = C.f; ctx.beginPath(); ctx.arc(x, Y(0), 4, 0, 7); ctx.fill();
+            text(`fault ${G.d.toFixed(isFinite(known) ? 2 : 3).replace(/\.?0+$/, '')} km`, Math.max(B0 + 72, Math.min(B1 - 76, x)), 30, C.f, 'center', '600 11px');
+            // each method's result above the lattice; names that would overlap are written together
+            const mk = [['DE', o.de], ['SE-L', o.L], ['SE-R', o.R]].filter(z => z[1] && isFinite(z[1].d)).map(z => ({ n: z[0], x: X(z[1].d) })).sort((p, q) => p.x - q.x), cl = [];
+            mk.forEach(z => { ctx.fillStyle = C.au; ctx.beginPath(); ctx.moveTo(z.x - 4, top - 9); ctx.lineTo(z.x + 4, top - 9); ctx.lineTo(z.x, top - 2); ctx.fill(); const c = cl[cl.length - 1]; if (c && z.x - c.x1 < 34) { c.n.push(z.n); c.x1 = z.x; } else cl.push({ n: [z.n], x0: z.x, x1: z.x }); });
+            cl.forEach(c => { const s = c.n.join(' · '), hw = s.length * 3.1; text(s, Math.max(B0 + hw, Math.min(B1 - hw, (c.x0 + c.x1) / 2)), top - 13, C.au, 'center', '600 10.5px'); });
+        }
+        // the pointer: one horizontal line across the three panels
+        let rd = ''; if (bwHover && bwHover[1] >= top && bwHover[1] <= bot) { const y = bwHover[1], t = tMin + (y - top) / (bot - top) * (P.win - tMin), x = bwHover[0]; line(L0, y, R1, y, C.mu, 1); rd = `t = ${t.toFixed(2)} µs after fault${x >= B0 && x <= B1 ? `, ${((x - B0) / (B1 - B0) * P.len).toFixed(2)} km from local` : ''}. `; }
+        row.querySelector('.bw-read').textContent = rd + `One sample = ${m.smp.toFixed(3)} µs = ${(m.smp * m.vus).toFixed(3)} km of travel.`;
     }
 
     function exportComtrade() {
