@@ -2,6 +2,21 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.56.0] - 2026-12-22
+
+### Changed
+- **Travelling Wave (Bewley Lattice) redesigned** (sheet SN 53). The waves measured at the local bus, the lattice and the waves measured at the remote bus are side by side on one time axis. Each detected wave is joined to its bus by a dotted line, so it can be seen whether the lattice matches the records, and the text above counts how many waves do (SN 53.1). It replaces the green trace. The L and R tabs show the same picture, and all distances are from the local bus.
+- Result cards: double-ended, single-ended from the local bus, single-ended from the remote bus, and a reference. Each single-ended card lists both readings (fault reflection, far-bus reflection) and ticks the one taken. They replace the Single-ended / Double-ended list. The double-ended card gives a result only when both records are on GPS time, as before, and otherwise says what is missing (SN 53.3).
+- The **d** box is now **Known location** on the reference card: the lattice is drawn for it and each method shows its error (SN 53.2).
+- A table of all the detected waves: arrival, polarity, size, lattice path and difference to the lattice.
+
+### Added
+- Settings: signal (current or voltage), modal component, travelling-wave extraction, detection sensitivity, single-ended choice, wave speed (now in km/s) and time window (µs), with a button that sets both back to automatic.
+- Detection with a differentiator-smoother, a threshold drawn as a band, and arrival times between samples.
+
+### Fixed
+- Single-ended: a fault too close to a bus for its reflection to be separated gave a wrong distance (about 2.9 km for a fault at 1 km). It now gives none and says why.
+
 ## [1.55.0] - 2026-12-22
 
 ### Added

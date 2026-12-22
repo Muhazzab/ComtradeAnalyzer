@@ -152,7 +152,7 @@ Open with the toolbar button or **F2**. It needs a three-phase voltage group and
 
 Each tab keeps its own signals and settings. Cursors, zoom, line parameters and the method choice are shared.
 
-**Travelling Wave (Bewley lattice)** sits after the Fault Location. It draws the waves leaving the fault, their reflections at both buses and their splitting at the fault, with the arrival times at each bus. *Single-ended*: d = v (t2 − t1) / 2 (L − v (t2 − t1) / 2 in the far half). *Double-ended*: d = (L + v (tL − tR)) / 2 from the first wave at each end. It is shown only for records sampled at 20 kHz or more. The distance is found from the travelling waves (or the impedance result if no front is found); it can also be typed in, with the wave velocity (default 294 km/ms) and the time span.
+**Travelling Wave (Bewley lattice)** sits after the Fault Location, for records sampled at 20 kHz or more. The waves measured at the local bus, the Bewley lattice and the waves measured at the remote bus share one time axis, so a wave in a record and its arrival on the lattice are on the same line. Four cards give the *double-ended* distance, d = (L + v (tL − tR)) / 2, only when both records are on absolute (GPS) time; the *single-ended* distance from each bus, v Δt / 2 (fault reflection) or L − v Δt / 2 (far-bus reflection); and a *reference* (the impedance result, or a known location you type in, which also shows each method's error). All distances are from the local bus. Signal, mode, extraction, sensitivity, wave speed and time window can be set; left empty, the speed comes from X1 and B1.
 
 ### 12. Transformer Analysis
 
