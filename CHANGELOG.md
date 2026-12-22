@@ -2,6 +2,14 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.55.0] - 2026-12-22
+
+### Added
+- Fault Analysis, line parameters: a **C1** box (µF/km, optional) beside B1. C1 and B1 are the same line data (B1 = 2πf·C1 at the record's line frequency): typing one fills in the other. C1 is saved in the line-parameter JSON and shown in the event report; a file or saved view from before 1.55.0 gets C1 from its B1.
+
+### Changed
+- Travelling Wave (Bewley): with the v box empty, the **wave speed is worked out from X1 and B1 (or C1)**, v = 1/√(L1·C1) = ω/√(X1·B1), instead of the fixed 294 km/ms (e.g. 286.8 km/ms for the sheet's line). The box shows it as its placeholder and the text under the lattice says "from X1 and B1". A v typed in is always used, and without B1 / C1 the default stays 294 km/ms.
+
 ## [1.54.0] - 2026-12-21
 
 ### Changed

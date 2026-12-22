@@ -1715,7 +1715,7 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <ul>
 <li><b>Line voltage / Line current:</b> the three-phase groups of the protected line.</li>
 <li><b>Double breaker, CT summing&hellip;:</b> adds the two breaker CTs of a breaker-and-a-half or double-breaker bay into one line current and selects it, see <a data-go="ctsum">Sum CT currents</a>.</li>
-<li><b>Line parameters</b> per km, primary or secondary ohms: length, R1, X1, B1, R0, X0, B0 and the zero-sequence mutual impedance R0M, X0M to a parallel line. B1 and B0 (&micro;S/km) are used only by the long-line methods. <b>Remarks</b>: a note of up to 40 characters on the parameters (line name, data source ...), shown in the Fault Location line summary. Export / import the parameters as JSON with the icons (the remarks go with them; files from before 1.47.0 have none and still import).</li>
+<li><b>Line parameters</b> per km, primary or secondary ohms: length, R1, X1, B1, R0, X0, B0 and the zero-sequence mutual impedance R0M, X0M to a parallel line. B1 and B0 (&micro;S/km) are used only by the long-line methods and, B1 with X1, for the travelling-wave speed. <b>C1</b> (&micro;F/km, optional) is the same line data as B1 (B1 = 2&pi;f&middot;C1): type either one and the other is filled in (a cable datasheet usually gives C1). <b>Remarks</b>: a note of up to 40 characters on the parameters (line name, data source ...), shown in the Fault Location line summary. Export / import the parameters as JSON with the icons (the remarks go with them; files from before 1.47.0 have none and still import).</li>
 <li>Derived factors (shown in the Fault Location section):</li>
 </ul>
 <span class="help-f">k0  = (Z0 &minus; Z1) / (3&middot;Z1)          k0M = Z0M / (3&middot;Z1)
@@ -1793,7 +1793,7 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <li><b>Green trace</b>: the measured current waves of this record, the change per sample of the aerial-mode current used for the detection (noise taken off), drawn rightwards from this record's bus and placed in time so that its first front sits on the first arrival. When the lattice fits the record, its later spikes fall on the arrival dots at this bus; a spike between the dots means the distance or the velocity is off.</li>
 <li><b>Signals used</b>: the current group chosen in Fault Analysis &rarr; Line Signals (currents, not voltages: the current fronts are sharper at a bus with other lines). Its Clarke alpha mode (2a &minus; b &minus; c) / 3, or the beta mode (b &minus; c) / &radic;3 where alpha shows no front.</li>
 <li><b>d</b>: the fault distance from this bus. Empty (Auto): from the travelling waves (the first and next fronts of the Clarke alpha current change, against the noise before the fault; the beta mode where alpha shows no front, as in a B&ndash;C fault); if no front is found, the two-ended impedance result (double-ended, both records open), else the Fault Analysis distance. Type a value to draw any other distance.</li>
-<li><b>v</b>: wave velocity in km/ms (default 294, about 0.98 of light, for overhead lines; cables about 150 to 180). <b>Span</b>: the time shown, in line transit times L/v.</li>
+<li><b>v</b>: wave velocity in km/ms. Left empty, it is worked out from the line's X1 and B1 (or C1) in Fault Analysis, v = 1/&radic;(L1&middot;C1) = &omega;/&radic;(X1&middot;B1), and shown in the box and the text below the lattice; without B1 / C1 it is 294 (about 0.98 of light, for overhead lines; cables about 150 to 180). A v typed in is always used. <b>Span</b>: the time shown, in line transit times L/v.</li>
 </ul>
 <p><b>Example records:</b> simulated local / remote travelling-wave records (200 kHz, 100 km line, several fault types and distances) are in the <a href="https://github.com/saungram/ComtradeAnalyzer/tree/main/examples/travelling-wave" target="_blank" rel="noopener">examples/travelling-wave</a> folder of the app's GitHub repository, with a README that gives the line data and the true fault distances.</p>
 </section>
@@ -4507,7 +4507,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.54.0', APP_RELEASE = '21 Dec 2026';
+    const APP_VERSION = '1.55.0', APP_RELEASE = '22 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -7986,12 +7986,20 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // Fault timing: the inception and clearing are found from the one-cycle change of the phase currents; the fault
     // phasors are taken where the loop impedance is steadiest (or at C2), the pre-fault phasors one cycle before the
     // inception (or at C1, or from the first cycle of the record).
-    const faState = { v: null, i: null, ip: '', at: 'auto', pre: 'auto', units: 'P', twoEndSel: 'best', len: '', R1: '', X1: '', B1: '', R0: '', X0: '', B0: '', R0M: '', X0M: '', lpNote: '',
+    const faState = { v: null, i: null, ip: '', at: 'auto', pre: 'auto', units: 'P', twoEndSel: 'best', len: '', R1: '', X1: '', B1: '', C1: '', R0: '', X0: '', B0: '', R0M: '', X0M: '', lpNote: '',
         mutOn: false, mutRatio: '80', ipInv: false, rmdRef: 'I2', rmdAngPP: '0', rmdAngPG: '0', locPP: 'react', locPG: 'react', impPP: 'loop', impPG: 'k0', type: 'auto', collapsed: false,
         recType: 'auto', tx2: '15', tx5: '30', txSat: '20', txGroup: null, txCollapsed: false,
         bwMode: 'single', bwD: '', bwV: '', bwN: '4', bwCollapsed: false };
+    // 1.55.0: C1 (µF/km) and B1 (µS/km) are the same line data, B1 = 2πf C1 at the record's line frequency; typing one fills
+    // in the other. Returns the other one's text ('' when the typed one is empty).
+    const faOmega = () => 2 * Math.PI * (cfgData && cfgData.nominalFreq > 0 ? cfgData.nominalFreq : 50);
+    function faLinkC1B1(from) {
+        const x = parseFloat(faState[from]);
+        const y = !(x > 0) ? '' : String(parseFloat((from === 'C1' ? x * faOmega() : x / faOmega()).toPrecision(6)));
+        faState[from === 'C1' ? 'B1' : 'C1'] = y; return y;
+    }
     const FA_PP_RF = 1 / 3;   // phase-phase RMD: RF with IF = 3 (I2a - I2b), as the Impedance Calculator (1.40.0; was RF/2 with IF = I2a - I2b)
-    const FA_PARAMS = ['len', 'R1', 'X1', 'B1', 'R0', 'X0', 'B0', 'R0M', 'X0M'];
+    const FA_PARAMS = ['len', 'R1', 'X1', 'B1', 'C1', 'R0', 'X0', 'B0', 'R0M', 'X0M'];
     const FA_LOC = { react: 'Reactance (X loop / X1)', takagi: 'Takagi (superimposed current)', mtakagi: 'Modified Takagi (zero-sequence current)', nstakagi: 'Negative-sequence Takagi (I2)', llreact: 'Long-line reactance (uses B1, B0)', lltakagi: 'Long-line Takagi (uses B1, B0)' };
     const FA_IMP_PP = { loop: 'Traditional Method', rmd: 'Reactance Method (RMD)' };
     const FA_RMD_REF = { I2: 'I2 (negative sequence)', I0: 'I0 (zero sequence)' };
@@ -8384,7 +8392,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 // Fault Location section: also the pre-fault phasors and the line parameters
                 const Ip = r.P.I, Vp = r.P.V, pre = [['IA', Ip[0]], ['IB', Ip[1]], ['IC', Ip[2]], ['IN (3I0)', r.P.IN], ['IN Parallel', r.ipCh ? r.P.INp : null], ['VA', Vp[0]], ['VB', Vp[1]], ['VC', Vp[2]]];
                 const v = (k) => { const x = parseFloat(faState[k]); return isFinite(x) ? x.toFixed(k === 'len' ? 3 : 3) : '--'; }, uk = faState.units === 'S' ? 'Ω sec/km' : 'Ω pri/km';
-                const lp = [['Length', `${v('len')} km`], ['R1, X1', `${v('R1')}, ${v('X1')} ${uk}`], ['R0, X0', `${v('R0')}, ${v('X0')} ${uk}`], ['R0M, X0M', `${v('R0M')}, ${v('X0M')} ${uk}`], ['B1, B0', `${v('B1')}, ${v('B0')} µS/km`],
+                const lp = [['Length', `${v('len')} km`], ['R1, X1', `${v('R1')}, ${v('X1')} ${uk}`], ['R0, X0', `${v('R0')}, ${v('X0')} ${uk}`], ['R0M, X0M', `${v('R0M')}, ${v('X0M')} ${uk}`], ['B1, B0', `${v('B1')}, ${v('B0')} µS/km`], ['C1', `${(() => { const x = parseFloat(faState.C1); return isFinite(x) ? String(x) : '--'; })()} µF/km`],
                     ['Line Z1', r.hasParams ? `${faPol(cScale(r.Z1, len), 3)} ${ohm}` : '--'], ['Line Z0', r.hasParams ? `${faPol(cScale(r.Z0, len), 3)} ${ohm}` : '--'], ['Line Z0M', r.hasParams && r.hasMutual ? `${faPol(cScale(r.Z0M, len), 3)} ${ohm}` : '--'], ['VT/CT Ratio', fmt(r.zr, 4)]];
                 if (faState.lpNote) lp.push(['Remarks', escapeHtml(faState.lpNote)]);
                 extra = ph('Pre-Fault Phasors', pre, remList(oe && oe.P));
@@ -8451,7 +8459,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     <section class="fa-box fa-wide"><h4>Line parameters <span class="fa-units"><span class="toggle-container fa-ps"><input type="radio" id="fa-uP" name="fa-units" value="P"><label for="fa-uP" title="Line parameters in primary ohms">P</label><input type="radio" id="fa-uS" name="fa-units" value="S"><label for="fa-uS" title="Line parameters in secondary ohms">S</label></span><button type="button" class="section-toggle section-toggle-icon" id="fa-lp-import" title="Import line parameters from a JSON file">${ICON_DOWNLOAD}</button><button type="button" class="section-toggle section-toggle-icon" id="fa-lp-export" title="Export the line parameters as a JSON file">${ICON_UPLOAD}</button></span></h4>
       <div class="fa-params">
         ${par('len', 'Length', 'km')}
-        <div class="fa-prow"><b>Positive</b>${par('R1', 'R1', 'Ω/km')}${par('X1', 'X1', 'Ω/km')}${par('B1', 'B1', 'µS/km', 'optional')}</div>
+        <div class="fa-prow"><b>Positive</b>${par('R1', 'R1', 'Ω/km')}${par('X1', 'X1', 'Ω/km')}${par('B1', 'B1', 'µS/km', 'optional')}${par('C1', 'C1', 'µF/km', 'optional')}</div>
         <div class="fa-prow"><b>Zero</b>${par('R0', 'R0', 'Ω/km')}${par('X0', 'X0', 'Ω/km')}${par('B0', 'B0', 'µS/km', 'optional')}</div>
         <div class="fa-prow"><b>Mutual</b>${par('R0M', 'R0M', 'Ω/km', 'optional')}${par('X0M', 'X0M', 'Ω/km', 'optional')}</div>
         <div class="fa-prow fa-note-row"><b>Remarks</b><input type="text" id="fa-lpNote" maxlength="40" placeholder="Line name, data source … (up to 40 characters)" title="Remarks on these line parameters (up to 40 characters); kept with them and in the exported JSON"></div>
@@ -8467,7 +8475,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             // live: every change of a list, a number or a switch updates the results at once
             const live = (e) => {
                 if (e && e.target && e.target.name === 'fa-rt') { faState.recType = e.target.value; m.querySelector('.fa-modal').classList.toggle('fa-xf', faState.recType === 'xfmr'); saveViewState(); rebuildTypeSections(); hideFaultSummary(); return; }
-                readFaultForm(); saveViewState(); refreshFaultResults();
+                readFaultForm();
+                if (e && e.target && (e.target.id === 'fa-C1' || e.target.id === 'fa-B1')) { const k = e.target.id.slice(3), o = k === 'C1' ? 'B1' : 'C1'; m.querySelector('#fa-' + o).value = faLinkC1B1(k); }
+                saveViewState(); refreshFaultResults();
                 // Impedance Analysis uses the same voltage / current groups and line parameters
                 if ((faState.v && faState.v !== zvState.v) || (faState.i && faState.i !== zvState.i)) rebuildImpedanceView(); else drawImpedanceView();
             };
@@ -8486,6 +8496,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         fill('#fa-v', c.V.map(x => x.g.name), faState.v || zvState.v); fill('#fa-i', c.A.map(x => x.g.name), faState.i || zvState.i);
         fill('#fa-ip', c.N.map(x => cleanChName(x.i)), faState.ip, 'None');
         ['at', 'pre', 'type', 'locPP', 'locPG', 'impPP', 'impPG', 'rmdRef', 'rmdAngPP', 'rmdAngPG'].forEach(k => { const s = m.querySelector('#fa-' + k); if (s && faState[k] !== undefined) s.value = String(faState[k]); });
+        if (faState.B1 !== '' && faState.C1 === '') faLinkC1B1('B1');   // saved before 1.55.0
         FA_PARAMS.forEach(k => { m.querySelector('#fa-' + k).value = faState[k]; }); m.querySelector('#fa-lpNote').value = faState.lpNote || '';
         ['tx2', 'tx5', 'txSat'].forEach(k => { m.querySelector('#fa-' + k).value = faState[k]; });
         const rt = faRecType(); m.querySelectorAll('input[name="fa-rt"]').forEach(r => { r.checked = r.value === rt; }); m.querySelector('.fa-modal').classList.toggle('fa-xf', rt === 'xfmr');
@@ -8525,6 +8536,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 if (o.units === 'P' || o.units === 'S') faState.units = o.units;
                 faState.lpNote = typeof o.remarks === 'string' ? o.remarks.slice(0, 40) : '';   // 1.47.0 (sheet SN 29.30); a file from before 1.47.0 has no remarks
                 FA_PARAMS.forEach(k => { if (k in o) faState[k] = o[k] === null || o[k] === undefined || !isFinite(parseFloat(o[k])) ? '' : String(parseFloat(o[k])); });
+                if ('B1' in o && !('C1' in o)) faLinkC1B1('B1');   // a file from before 1.55.0 has no C1
                 saveViewState(); openFaultAnalysis(); drawImpedanceView();
             };
             rd.readAsText(f);
@@ -8808,8 +8820,17 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // remote bus at (L - d)/v, so d = (L + v (tL - tR)) / 2 with both times on one clock (the L/R sync offset).
     const BW_V0 = 294;   // km/ms, about 0.98 of the speed of light (overhead line)
     let bwChart = null;
+    // 1.55.0: with X1 and B1 (or C1) entered, the wave speed of the line, v = 1 / sqrt(L1 C1) = ω / sqrt(X1 B1) (lossless line),
+    // in km/ms; null without them. Used while v is left empty (a v typed in wins). Same in primary or secondary values.
+    function bwLineV() {
+        const X1 = parseFloat(faState.X1), B1 = parseFloat(faState.B1);
+        if (!(X1 > 0 && B1 > 0)) return null;
+        const v = faOmega() / Math.sqrt(X1 * B1 * 1e-6) / 1000;
+        return v > 1 && v < 300 ? v : null;   // not faster than light (a typing slip)
+    }
     function bwParams() {
-        const len = parseFloat(faState.len), v = parseFloat(faState.bwV) > 0 ? parseFloat(faState.bwV) : BW_V0;
+        const len = parseFloat(faState.len), vLine = bwLineV(), v = parseFloat(faState.bwV) > 0 ? parseFloat(faState.bwV) : vLine || BW_V0;
+        const inp = document.querySelector('#row-Bewley .bw-v'); if (inp) { inp.placeholder = vLine ? vLine.toFixed(1) : String(BW_V0); }
         // 1.53.0 (sheet SN 53.3): double-ended only when both ends are on absolute (GPS) time, otherwise single-ended
         const gps = bwGpsSync();
         return { len, v, span: [2, 3, 4, 6, 8].includes(+faState.bwN) ? +faState.bwN : 4, mode: faState.bwMode === 'double' && gps.ok ? 'double' : 'single', gps };
@@ -9006,7 +9027,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         else if (P.mode === 'double' && !(recInfo().L && recInfo().R)) meas = 'Open the other end in its tab for the double-ended travelling-wave location; until then the lattice uses the impedance distance.';
         else if (P.mode === 'double') meas = 'A travelling-wave front was not found in both records; the lattice uses the impedance distance.';
         else meas = 'No travelling-wave front was found in the currents.';
-        side.innerHTML = dblNote + `<div class="bw-src">Fault at <b>${d.toFixed(2)} km</b> (${(100 * d / P.len).toFixed(1)} % of ${P.len} km), from ${D.src}. v = ${P.v} km/ms, line transit time L/v = ${f1(tT)} µs.</div>
+        side.innerHTML = dblNote + `<div class="bw-src">Fault at <b>${d.toFixed(2)} km</b> (${(100 * d / P.len).toFixed(1)} % of ${P.len} km), from ${D.src}. v = ${parseFloat(faState.bwV) > 0 ? P.v : bwLineV() ? P.v.toFixed(1) + ' (from X1 and B1)' : P.v} km/ms, line transit time L/v = ${f1(tT)} µs.</div>
 <div class="fa-hint">${meas}</div>${trNote}<div class="bw-calc">${calc}</div><div class="bw-tables">${list(aL, me + ' bus')}${list(aR, ot + ' bus')}</div>`;
     }
 
