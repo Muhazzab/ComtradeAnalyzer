@@ -16,6 +16,7 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 
 ### Fixed
 - Single-ended: a fault too close to a bus for its reflection to be separated gave a wrong distance (about 2.9 km for a fault at 1 km). It now gives none and says why.
+- Results from waves barely above the noise (a fault near a voltage zero), or far from the other results, are marked **doubtful**; before, such a double-ended result could be tens of km off without a warning.
 
 ## [1.55.0] - 2026-12-22
 

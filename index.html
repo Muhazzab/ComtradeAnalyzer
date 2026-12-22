@@ -1807,7 +1807,7 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <h3>The results</h3>
 <ul>
 <li><b>Double-ended</b>: d = (L + v&middot;(t<sub>L</sub> &minus; t<sub>R</sub>)) / 2 from the first wave at each bus. Given only when both records are on absolute (GPS) time: both CFGs have trigger time stamps, the L / R sync is not set by hand, the time stamps agree with the fault-inception sync within 5 ms, and, where the CFG gives a time quality code (COMTRADE 2013), the clock was synchronised to 10 &micro;s or better (code 0 to 5). Otherwise the card says what is missing.</li>
-<li><b>Single-ended, local / remote</b>: from the time &Delta;t between the first two waves at one bus. The second wave is either the <b>fault reflection</b> (v&middot;&Delta;t / 2 from that bus) or the <b>far-bus reflection</b> (L &minus; v&middot;&Delta;t / 2). Both are listed and the tick marks the one taken. A fault very close to a bus cannot be found from that bus, because its reflection runs into the first wave (about 3 km at 200 kHz). A result is marked doubtful when neither reading is near the other result, or when the waves are barely above the noise.</li>
+<li><b>Single-ended, local / remote</b>: from the time &Delta;t between the first two waves at one bus. The second wave is either the <b>fault reflection</b> (v&middot;&Delta;t / 2 from that bus) or the <b>far-bus reflection</b> (L &minus; v&middot;&Delta;t / 2). Both are listed and the tick marks the one taken. A fault very close to a bus cannot be found from that bus, because its reflection runs into the first wave (about 3 km at 200 kHz). A result of any card is marked doubtful when it does not agree with the other results, or when the waves are barely above the noise.</li>
 <li><b>Reference</b>: the impedance result. Type a <b>Known location</b> (found by the line crew, or a simulated record) to draw the lattice for it and to see the error of each method.</li>
 </ul>
 <h3>Settings</h3>
@@ -8907,6 +8907,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     }
     // the waves: peaks of |y| above the threshold (a share of the largest one, and at least 5 times the noise before the
     // fault), timed at their first front. Times in seconds on the record's own clock.
+    const BW_WEAK = 25;   // times the noise before the fault: below it a wave may be noise (30,240 simulated pairs: wrong double-ended ones up to 10, right ones from 390)
     const BW_SENS = { high: 0.08, normal: 0.15, low: 0.3 };
     function bwWaves(S, sig, mode, ext, sens) {
         const id = [sig, mode, ext, sens].join(), memo = S.memo || (S.memo = {}); if (memo[id] !== undefined) return memo[id];
@@ -8950,18 +8951,21 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         else {
             const tL = fL.t, tR = fR.t - P.gps.off, d = (L + vu * (tL - tR)) / 2;
             // more than 2 % beyond either end: a wave was missed or taken from noise, not used (1.53.0)
-            if (d >= -0.02 * L && d <= 1.02 * L) o.de = { d: Math.min(L, Math.max(0, d)), t0: (tL + tR - L / vu) / 2 }; else o.deWhy = `The first waves do not fit the line (${d.toFixed(1)} km), so the result is not used.`;
+            if (d >= -0.02 * L && d <= 1.02 * L) o.de = { d: Math.min(L, Math.max(0, d)), t0: (tL + tR - L / vu) / 2, snr: Math.min(Math.abs(fL.a) / W.L.noise, Math.abs(fR.a) / W.R.noise) }; else o.deWhy = `The first waves do not fit the line (${d.toFixed(1)} km), so the result is not used.`;
         }
+        // waves barely above the noise (a fault near a voltage zero), or far from the impedance result: shown as doubtful
+        if (o.de) { o.de.weak = o.de.snr < BW_WEAK; o.de.doubt = isFinite(zi) && Math.abs(o.de.d - zi) > 0.1 * L; }
         // the distance that decides between the two single-ended readings
         const by = P.pick === 'de' && o.de ? { d: o.de.d, n: 'the double-ended result', tw: true } : (P.pick === 'de' || P.pick === 'z') && isFinite(zi) ? { d: zi, n: 'the impedance result' } : null;
         o.by = by;
         ['L', 'R'].forEach(e => {
             const w = W[e]; if (!w || !w.waves.length) { if (E[e]) o[e] = { why: 'No travelling wave found above the threshold.' }; return; }
             const w1 = w.waves[0], tEnd = w1.t + 2 * L / vu * 1.01 + 1 / E[e].fs, blind = vu * w.M / E[e].fs;   // nearer waves run into one peak
-            let w2 = w.waves[1] && w.waves[1].t <= tEnd ? w.waves[1] : null;
+            // a wave within that distance is an echo between the fault and the bus next to it, not a separate reflection
+            const tMin = w1.t + 2.02 * w.M / E[e].fs; let w2 = w.waves.find(z => z.t > tMin && z.t <= tEnd) || null;
             // a weak reflection (a bus with a surge impedance near the line's) can stay under the threshold: look again with the high sensitivity
             if (!w2 && P.sens !== 'high') {
-                const x = bwWaves(E[e], P.sig, mode, P.ext, 'high').waves.find(z => z.t > w1.t + w.M / E[e].fs && z.k > w1.k && z.t <= tEnd);
+                const x = bwWaves(E[e], P.sig, mode, P.ext, 'high').waves.find(z => z.t > tMin && z.t <= tEnd);
                 if (x) { w2 = Object.assign({ low: true }, x); W[e] = Object.assign({}, w, { waves: w.waves.concat(w2).sort((p, q) => p.t - q.t) }); }
             }
             if (!w2) { o[e] = { w1, why: `Only one wave found within 2L/v. A fault within about ${blind.toFixed(1)} km of this bus cannot be separated from its reflection.` }; return; }
@@ -8969,7 +8973,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const far = P.pick === 'far' ? true : P.pick === 'near' || !by ? false : Math.abs(fr - by.d) < Math.abs(nr - by.d);
             const res = far ? fr : nr, off = by && P.pick !== 'near' && P.pick !== 'far' ? Math.abs(res - by.d) : 0;
             // neither reading near the other result: the second wave is something else (a hidden close-in reflection, another line)
-            o[e] = { w1, w2, dt, near: nr, far: fr, pickFar: far, d: res, opp: w1.a * w2.a < 0, weak: Math.abs(w1.a) < 8 * w.noise, doubt: off > (by && by.tw ? Math.max(blind, 0.02 * L) : 0.1 * L) };
+            o[e] = { w1, w2, dt, near: nr, far: fr, pickFar: far, d: res, opp: w1.a * w2.a < 0, weak: Math.min(Math.abs(w1.a), Math.abs(w2.a) * 1.25) < BW_WEAK * w.noise, snr: Math.abs(w1.a) / w.noise, doubt: off > (by && by.tw ? Math.max(blind, 0.02 * L) : 0.1 * L) };
         });
         return o;
     }
@@ -9103,7 +9107,7 @@ ${num('bwT', 'Time window', 'The time shown after the fault. Empty: 3.2 line tra
         // the cards
         const err = (d) => { if (!isFinite(known)) return ''; const x = d - known, p = 100 * Math.abs(x) / P.len; return `<div>Error <b class="${p <= 1 ? 'bw-ok' : p <= 3 ? 'bw-mid' : 'bw-bad'}">${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(3)} km (${p.toFixed(2)} %)</b></div>`; };
         const put = (k, d, html) => { q(`.bw-card[data-c="${k}"] .bw-cb`).innerHTML = `<div class="bw-big">${isFinite(d) ? d.toFixed(3) + ' km' : '&ndash;'}</div>${html}`; }, us = (x) => (x * 1e6).toFixed(2);
-        if (o.de) put('de', o.de.d, `<div>d = (L + v&middot;(t<sub>L</sub> &minus; t<sub>R</sub>)) / 2</div><div>t<sub>L</sub> ${us(o.W.L.waves[0].t - t0.L)} µs, t<sub>R</sub> ${us(o.W.R.waves[0].t - t0.R)} µs</div><div>Clock: ${escapeHtml(P.gps.how)}</div>${err(o.de.d)}`);
+        if (o.de) put('de', o.de.d, `<div>d = (L + v&middot;(t<sub>L</sub> &minus; t<sub>R</sub>)) / 2</div><div>t<sub>L</sub> ${us(o.W.L.waves[0].t - t0.L)} µs, t<sub>R</sub> ${us(o.W.R.waves[0].t - t0.R)} µs</div><div>Clock: ${escapeHtml(P.gps.how)}</div>${o.de.weak ? '<div><b class="bw-mid">Doubtful: the waves are barely above the noise.</b></div>' : o.de.doubt ? '<div><b class="bw-mid">Doubtful: more than 10 % of the line from the impedance result.</b></div>' : ''}${err(o.de.d)}`);
         else put('de', NaN, `<div>${escapeHtml(o.deWhy)}</div>`);
         ['L', 'R'].forEach(e => {
             const s = o[e]; if (!s) return put(e, NaN, `<div>Open the ${NM[e].toLowerCase()} record in the ${e} tab.</div>`); if (!isFinite(s.d)) return put(e, NaN, `<div>${s.why}</div>`);
