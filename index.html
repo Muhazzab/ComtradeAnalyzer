@@ -2101,7 +2101,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         // R-X plots: drawn at the paper width, so they keep their shape and fit one page with its tables (1.58.0)
         zvState.cards.forEach(c => {
             const pc = c.plotEl; if (!c.rx || !pc || pc.dataset.printOrigHeight !== undefined || !(pc.offsetWidth > 0)) return;
-            pc.dataset.printOrigHeight = pc.style.height; pc.dataset.printOrigWidth = pc.style.width; pc.style.width = PRINT_STACK_W + 'px'; pc.style.height = PRINT_ZV_H + 'px'; c.rx.resize();
+            pc.dataset.printOrigHeight = pc.style.height; pc.dataset.printOrigWidth = pc.style.width; pc.style.width = (PRINT_STACK_W - 30) + 'px'; pc.style.height = PRINT_ZV_H + 'px'; c.rx.resize();
         });
         charts.forEach(chart => {
             const cont = chart.canvas && chart.canvas.parentElement;
