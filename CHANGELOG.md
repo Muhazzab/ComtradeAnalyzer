@@ -2,6 +2,19 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.57.0] - 2026-12-22
+
+### Changed
+- Header bar: the **P / S** buttons are now left of the L / R buttons, without the SCALE text above them (sheet SN 44.4). For COMTRADE 1991 records, which have no primary / secondary data, they are greyed out on phones too.
+- **Phase sequence** is a pair of icon buttons between P / S and L / R: a star with an arrow clockwise for ABC, counter-clockwise for ACB. It replaces the Phase Seq list, also in the phone settings (sheet SN 44.5). On phones narrower than 375 px only the one in use is shown, and a tap switches it.
+- Travelling Wave (Bewley) **prints on one page**: the texts above and below are left out, the result cards show only the distance, "doubtful" and the error, and the waves of the two ends are listed side by side, the 14 largest of each (sheet SN 53.6). The screen is unchanged.
+
+### Removed
+- Fault Analysis, line parameters: the **C1** box of 1.55.0. B1 holds the same line data (sheet SN 44.6). A line-parameter file that gives only C1 still fills in B1.
+
+### Fixed
+- Print: with *Analog & Math Traces* unticked, the ticked analysis sections (Phasor, Harmonic, Impedance, Fault Location, Travelling Wave ...) were left out too, so printing only one of them gave a blank page.
+
 ## [1.56.0] - 2026-12-22
 
 ### Changed

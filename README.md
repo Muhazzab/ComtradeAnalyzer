@@ -53,13 +53,13 @@ These change how every value in the app is calculated.
 
 | Setting | What it does |
 |---|---|
-| **Scale P / S** | Primary or secondary values, using the ratios in the CFG. Impedances follow (Ω pri = Ω sec × VT ratio / CT ratio). |
+| **P / S** (left of L / R) | Primary or secondary values, using the ratios in the CFG. Impedances follow (Ω pri = Ω sec × VT ratio / CT ratio). |
 | **Methodology** | *Relay (Causal)*: window ends at the sample, as a relay sees it. *Centered*: window centred on the sample, so steps line up with the waveform. |
 | **AFC Source** | *Fixed (Nominal)* uses the CFG frequency. Choosing a voltage signal tracks the real frequency, so phasors don't rotate at off-nominal frequency. |
 | **ROCOF window** | Window (power cycles) for the ROCOF (Hz/s) trace, shown when a frequency is available. The list sits on the ROCOF chart itself. Frequency and ROCOF charts are 300 px tall (a dragged height stays when the window changes) and show only the instantaneous value plus the record's maximum and minimum, without units; the table rows keep their height when the chart is dragged taller (minimum 300 px). In print they share a page of their own. |
 | **RMS Win / FFT Win** | 1, 2 or 5 cycles for true RMS and for every phasor (DFT). Longer filters better but responds more slowly. |
 | **Ref Angle** | *Abs (0°)*, or a channel: all angles are then measured from that channel at C1, for both cursors. |
-| **Phase Seq** | *ABC* (default) or *ACB*: sequence components, fault type, RMD and the negative-sequence and two-ended methods follow the system's phase rotation. |
+| **Phase sequence** (star icons between P / S and L / R) | *ABC* (arrow clockwise, default) or *ACB* (counter-clockwise): sequence components, fault type, RMD and the negative-sequence and two-ended methods follow the system's phase rotation. |
 
 ### 4. Menu bar and toolbar
 
@@ -117,7 +117,7 @@ A phasor diagram for each group, with one circle at C1, one at C2 and one for C1
 
 The harmonic spectrum at C1 for each signal, in % of the fundamental (each bar shows its value on top), with THD. The **Table** button lists the fundamental, DC, THD, I2/I1 and each harmonic (one row per signal, harmonics in columns). The window is 1, 2, 4 or 10 cycles. Use it for inrush (high 2nd harmonic), over-excitation (5th), CT saturation (DC and even harmonics) and arcing faults.
 
-**Transform View (αβγ / dq0)** (first version): for each three-phase voltage or current group, the Clarke (α, β, γ) or Park (d, q, 0) components over time, the αβ or dq locus over the zoomed time range with the C1 / C2 points, and their values at C1 and C2. Amplitude-invariant; γ is the zero-sequence part. Park turns with the absolute reference angle, so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak). With Phase Seq ACB, b and c are swapped.
+**Transform View (αβγ / dq0)** (first version): for each three-phase voltage or current group, the Clarke (α, β, γ) or Park (d, q, 0) components over time, the αβ or dq locus over the zoomed time range with the C1 / C2 points, and their values at C1 and C2. Amplitude-invariant; γ is the zero-sequence part. Park turns with the absolute reference angle, so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak). With phase sequence ACB, b and c are swapped.
 
 ### 9. Impedance Analysis (R-X)
 

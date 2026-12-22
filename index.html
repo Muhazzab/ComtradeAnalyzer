@@ -110,7 +110,15 @@
         .bw-arr { width: 100%; border-collapse: collapse; font-size: 0.85em; font-variant-numeric: tabular-nums; } .bw-arr th { text-align: left; font-weight: 600; color: var(--text-muted); } .bw-arr th, .bw-arr td { padding: 7px 8px; border-bottom: 1px solid var(--border-color); white-space: nowrap; } .bw-arr td:nth-child(6) { white-space: normal; min-width: 180px; }
         @media screen and (max-width: 900px) { .bw-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bw-card:nth-child(3) { border-left: none; } .bw-card:nth-child(n+3) { border-top: 1px solid var(--border-color); } }
         @media screen and (max-width: 520px) { .bw-cards { grid-template-columns: 1fr; } .bw-card + .bw-card { border-left: none; border-top: 1px solid var(--border-color); } .bw-f { flex-basis: 130px; } }
-        @media print { .bw-set, .bw-read { display: none !important; } .bw-plot { overflow: visible !important; } .bw-plot canvas { width: 100% !important; height: auto !important; } .bw-cards, .bw-plot { break-inside: avoid; } .bw-known input:placeholder-shown { visibility: hidden; } .bw-known:has(input:placeholder-shown) { display: none; } .bw-arr th, .bw-arr td { padding: 3px 6px; color: #000; } }
+        /* print (1.57.0, sheet SN 53.6): one page. No text above or below, cards with the result only, the waves of the two ends side by side */
+        .bw-ptbl { display: none; }
+        @media print {
+            #row-Bewley { padding: 8px 10px !important; margin-bottom: 0 !important; } #row-Bewley .chart-header { height: auto; min-height: 0; margin: 0 0 6px; }
+            .bw-set, .bw-read, .bw-info, .bw-msg, .bw-tbl, .bw-known, .bw-more { display: none !important; }
+            .bw-plot { overflow: visible !important; break-inside: avoid; } .bw-plot canvas { width: 100% !important; height: auto !important; }
+            .bw-cards { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; margin-top: 8px; break-inside: avoid; } .bw-card { padding: 5px 10px; font-size: 11px; line-height: 1.35; border-top: none !important; } .bw-card + .bw-card { border-left: 1px solid var(--border-color) !important; } .bw-big { font-size: 1.35em; line-height: 1.3; }
+            .bw-ptbl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; margin-top: 8px; } .bw-ptbl table { width: 100%; border-collapse: collapse; font-size: 10px; line-height: 12px; } .bw-ptbl th, .bw-ptbl td { height: 12px; padding: 1px 5px; border-bottom: 1px solid #cbd5e1; color: #000; text-align: left; white-space: nowrap; overflow: hidden; }
+        }
         .mb-ico { width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; flex: none; color: #fff; }
         .mb-ico svg { width: 12px; height: 12px; }
         .mb-ico.mb-ico-plain { color: var(--text-muted); }
@@ -154,8 +162,7 @@
         }
         select:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        #calcMethodSelect, #afcSourceSelect, #refAngleSelect, #phaseSeqSelect { max-width: max-content; width: auto; }
-        #phaseSeqSelect { width: 72px; min-width: 0; }
+        #calcMethodSelect, #afcSourceSelect, #refAngleSelect { max-width: max-content; width: auto; }
         
         button { font-family: inherit; font-weight: 600; border: none; border-radius: 6px; padding: 6px 12px; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.1); outline: none; }
         button:hover { transform: translateY(-1px); filter: brightness(1.1); box-shadow: 0 4px 6px rgba(0,0,0,0.15); }
@@ -523,6 +530,12 @@
         .fa-units .section-toggle-icon { padding: 3px 6px; }
         .rec-tabs { display: flex; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
         .rec-tabs button { border-radius: 0; box-shadow: none; padding: 6px 11px; background: var(--input-bg); color: var(--text-muted); transform: none; font-weight: bold; font-size: 0.85em; margin: 0; }
+        /* P / S and phase sequence ABC / ACB, left of L / R (1.57.0, sheet SN 44.4-5) */
+        .ps-toggle, .seq-toggle { display: flex; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+        .ps-toggle button, .seq-toggle button { border-radius: 0; box-shadow: none; padding: 6px 11px; background: var(--input-bg); color: var(--text-muted); transform: none; font-weight: bold; font-size: 0.85em; margin: 0; }
+        .seq-toggle button { padding: 0 6px; min-height: 28px; display: flex; align-items: center; justify-content: center; }
+        .ps-toggle button.active, .seq-toggle button.active { background: var(--primary-fill); color: #fff; }
+        .ps-toggle button:disabled { opacity: 0.5; cursor: not-allowed; }
         .rec-tabs button.active { background: var(--primary-fill); color: #fff; }
         .rec-tabs button.empty:not(.active) { opacity: 0.55; }
         .rec-tabs #recSyncBtn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -762,7 +775,7 @@
             /*    With many signals the digital chart is printed as several page-sized pictures instead (see printDigitalPages). */
             body.print-dig-split #row-D .canvas-container { display: none !important; }
             .analysis-section { display: block !important; break-inside: auto !important; page-break-inside: auto !important; }
-            .analysis-section[style*="display: none"], body.print-hide-analog .analysis-section, .analysis-section.section-collapsed { display: none !important; }
+            .analysis-section[style*="display: none"], .analysis-section.section-collapsed { display: none !important; }
             .section-tools, .zv-fit, .zv-tbtn { display: none !important; }
             .zv-table-wrap[style*="display: none"] { display: none !important; }
             .hv-table-wrap { max-height: none !important; overflow: visible !important; }
@@ -830,7 +843,10 @@
         /* 1.47.1: the phone bottom bar on 360-390 px screens (P / S added) */
         @media screen and (max-width: 390px) {
             .header-right { column-gap: 4px !important; padding-left: 6px !important; padding-right: 6px !important; }
-            .rec-tabs button { padding: 6px 8px !important; } .ps-toggle button, .tap-cursor-toggle button { padding: 8px 8px !important; }
+            .rec-tabs button { padding: 6px 8px !important; } .ps-toggle button, .tap-cursor-toggle button { padding: 8px 8px !important; } .seq-toggle button { padding: 0 4px !important; }
+        }
+        @media screen and (max-width: 374px) {   /* only the sequence in use is shown; a tap switches it */
+            .seq-toggle button:not(.active) { display: none; }
         }
         /* Phone layout: narrow screens, and phones held in landscape (touch screen, short height) */
         @media screen and (max-width: 768px), screen and (hover: none) and (pointer: coarse) and (max-height: 500px) {
@@ -842,7 +858,7 @@
             .control-panel { position: static; height: auto; flex-wrap: wrap; padding: 8px; gap: 8px; overflow: visible; }
             .header-left { min-width: 0; width: 100%; flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
             .header-left .control-group { min-width: 0; }
-            .header-left select, #calcMethodSelect, #afcSourceSelect, #refAngleSelect, #phaseSeqSelect { width: 100%; min-width: 0; max-width: 100%; font-size: 16px; padding: 6px 4px; }
+            .header-left select, #calcMethodSelect, #afcSourceSelect, #refAngleSelect { width: 100%; min-width: 0; max-width: 100%; font-size: 16px; padding: 6px 4px; }
             .toggle-container { align-self: flex-start; }
             .toggle-container label { padding: 8px 14px; font-size: 16px; }
             .header-center { display: none; }   /* toolbar icons hidden on phones (1.43.1, Nahid): every one is in the menu bar */
@@ -866,14 +882,10 @@
             .tap-cursor-toggle button { border-radius: 0; box-shadow: none; padding: 8px 12px; background: var(--input-bg); color: var(--text-muted); transform: none; font-size: 0.85em; }
             .tap-cursor-toggle button.active[data-cursor="1"] { background: #dd1779; color: #fff; }
             .tap-cursor-toggle button.active[data-cursor="2"] { background: #06b6d4; color: #fff; }
-            /* 1.47.1 (Nahid): Scale P / S sits in the bottom bar on phones, not in the folded settings */
-            .header-left .control-group:has(#viewModeToggle) { display: none; }
             .header-right { flex-wrap: wrap; row-gap: 6px; }
             .header-right .header-stats { order: 10; flex: 1 1 100%; flex-wrap: nowrap; justify-content: space-between; }
             body { padding-bottom: 104px; }
-            .ps-toggle { gap: 0; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
-            .ps-toggle button { border-radius: 0; box-shadow: none; padding: 8px 10px; background: var(--input-bg); color: var(--text-muted); transform: none; font-size: 0.85em; font-weight: bold; margin: 0; }
-            .ps-toggle button.active { background: var(--primary-fill); color: #fff; }
+            .ps-toggle button, .seq-toggle button { padding: 8px 10px; } .seq-toggle button { padding: 0 8px; min-height: 32px; }
 
             /* Upload box fits the screen */
             .drop-overlay { width: calc(100% - 32px); box-sizing: border-box; padding: 36px 16px; text-align: center; }
@@ -1002,7 +1014,7 @@
         <button type="button" class="mb-item" data-click="homeBtn"><span class="mb-chk"></span>Close record (Home)</button>
     </div></div>
     <div class="mb-menu"><button type="button" class="mb-top">View</button><div class="mb-drop">
-        <button type="button" class="mb-item phone-only" data-click="settingsToggle" data-free="1"><span class="mb-chk"></span>Settings<em>scale, windows</em></button>
+        <button type="button" class="mb-item phone-only" data-click="settingsToggle" data-free="1"><span class="mb-chk"></span>Settings<em>method, windows</em></button>
         <button type="button" class="mb-item" data-act="summary"><span class="mb-chk"></span>Fault headsup<em>F8</em></button>
         <button type="button" class="mb-item" data-act="eventsheadsup" title="Binary signals that are on at cursor C1, with the time each last switched on"><span class="mb-chk"></span>Events headsup<em>F4</em></button>
         <div class="mb-sep"></div>
@@ -1061,18 +1073,15 @@
         <div class="mb-sep"></div>
         <button type="button" class="mb-item" data-act="about" data-free="1"><span class="mb-chk"></span>About</button>
     </div></div>
-    <button type="button" class="mb-top mb-settings phone-only" id="settingsToggle" title="Show / hide the settings (Scale, Methodology, AFC source, windows, reference angle)" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2" fill="currentColor"></circle><circle cx="15" cy="12" r="2" fill="currentColor"></circle><circle cx="8" cy="18" r="2" fill="currentColor"></circle></svg><svg class="mb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+    <button type="button" class="mb-top mb-settings phone-only" id="settingsToggle" title="Show / hide the settings (Methodology, AFC source, windows, reference angle)" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2" fill="currentColor"></circle><circle cx="15" cy="12" r="2" fill="currentColor"></circle><circle cx="8" cy="18" r="2" fill="currentColor"></circle></svg><svg class="mb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
 </nav>
 <div class="control-panel">
     <div class="header-left">
-        <div class="control-group">
-            <label>Scale</label>
-            <div class="toggle-container" id="viewModeToggle">
-                <input type="radio" id="smP" name="scalingMode" value="P" checked onchange="processDataAndRender(true)">
-                <label for="smP" title="Primary Values">P</label>
-                <input type="radio" id="smS" name="scalingMode" value="S" onchange="processDataAndRender(true)">
-                <label for="smS" title="Secondary Values">S</label>
-            </div>
+        <!-- hold the scale and the phase sequence; set with the P / S and ABC / ACB buttons beside L / R (1.57.0) -->
+        <div id="viewModeToggle" hidden>
+            <input type="radio" id="smP" name="scalingMode" value="P" checked onchange="processDataAndRender(true)">
+            <input type="radio" id="smS" name="scalingMode" value="S" onchange="processDataAndRender(true)">
+            <select id="phaseSeqSelect" onchange="processDataAndRender(true)"><option value="ABC" selected>ABC</option><option value="ACB">ACB</option></select>
         </div>
         <div class="control-group"><label for="calcMethodSelect">Methodology</label><select id="calcMethodSelect" onchange="processDataAndRender(true)"><option value="causal" selected>Relay (Causal)</option><option value="centered">Centered</option></select></div>
         <div class="control-group"><label for="afcSourceSelect">AFC Source</label><select id="afcSourceSelect" onchange="processDataAndRender(true)"><option value="-1">Fixed (Nominal)</option></select></div>
@@ -1080,7 +1089,6 @@
         <div class="control-group"><label for="rmsWindowSelect">RMS Win</label><select id="rmsWindowSelect" onchange="updateCursors()"><option value="1" selected>1 Cyc</option><option value="2">2 Cyc</option><option value="5">5 Cyc</option></select></div>
         <div class="control-group"><label for="fftWindowSelect">FFT Win</label><select id="fftWindowSelect" onchange="processDataAndRender(true)"><option value="1" selected>1 Cyc</option><option value="2">2 Cyc</option><option value="5">5 Cyc</option></select></div>
         <div class="control-group"><label for="refAngleSelect">Ref Angle</label><select id="refAngleSelect" onchange="updateCursors()"><option value="-1">Abs (0°)</option></select></div>
-        <div class="control-group"><label for="phaseSeqSelect">Phase Seq</label><select id="phaseSeqSelect" onchange="processDataAndRender(true)" title="Phase sequence (rotation) of the system: ABC (default) or ACB. Sequence components, fault type, RMD and the negative-sequence methods follow it"><option value="ABC" selected>ABC</option><option value="ACB">ACB</option></select></div>
     </div>
     
     <div class="header-center">
@@ -1103,8 +1111,9 @@
     </div>
 
     <div class="header-right">
+        <div class="ps-toggle" role="group" aria-label="Scale"><button type="button" data-sm="P" class="active" title="Primary values">P</button><button type="button" data-sm="S" title="Secondary values">S</button></div>
+        <div class="seq-toggle" role="group" aria-label="Phase sequence"><button type="button" data-seq="ABC" class="active" aria-label="Phase sequence ABC" title="Phase sequence ABC (default): b follows a clockwise. Sequence components, fault type, RMD and the negative-sequence methods follow it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true"><path d="M12 14V7M12 14l-6 4M12 14l6 4"></path><path d="M15.5 3.7A10 10 0 0 1 21.6 11.5"></path><polyline points="18.6 9.6 21.7 12 23.4 8.6"></polyline></svg></button><button type="button" data-seq="ACB" aria-label="Phase sequence ACB" title="Phase sequence ACB: c follows a clockwise. Sequence components, fault type, RMD and the negative-sequence methods follow it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true"><path d="M12 14V7M12 14l-6 4M12 14l6 4"></path><path d="M8.5 3.7A10 10 0 0 0 2.4 11.5"></path><polyline points="5.4 9.6 2.3 12 0.6 8.6"></polyline></svg></button></div>
         <div class="rec-tabs" id="recTabs" style="display:none"><button type="button" data-tab="L">L</button><button type="button" data-tab="R">R</button><button type="button" id="recSyncBtn" title="Local / remote synchronisation">⇄</button></div>
-        <div class="ps-toggle phone-only" title="Primary or secondary values (same as Scale P / S)"><button type="button" data-sm="P" class="active">P</button><button type="button" data-sm="S">S</button></div>
         <div class="tap-cursor-toggle phone-only" title="Which cursor a tap on a chart moves">
             <button type="button" data-cursor="1" class="active">C1</button><button type="button" data-cursor="2">C2</button>
         </div>
@@ -1516,7 +1525,7 @@
 <li><b>Install as an app:</b> <i>Help &rarr; Install as app</i>. On <b>Android</b> (Chrome, Edge, Samsung Internet) this asks to install straight away; otherwise use the browser menu <b>&#8942; &rarr; Install app</b> (or <i>Add to Home screen</i>). On <b>iPhone / iPad</b> open the page in Safari, tap <b>Share</b> (the square with the arrow) &rarr; <b>Add to Home Screen</b>. The app then opens full screen from its own icon.</li>
 <li><b>Works offline:</b> the chart and Excel libraries come with the app itself, so no outside service is needed. Once the page has been opened with a connection, the app and its chart libraries are kept on the phone, so it opens and reads records with no signal (for example in a substation). When there is a connection the newest version is loaded automatically.</li>
 <li><b>Opening a record:</b> tap the drop area (or <i>File &rarr; Open</i>) and pick the <code>.cfg</code> and the <code>.dat</code> <b>together</b>: on iPhone tap <i>Browse</i>, then <i>Select</i> (top right) and tick both files; on Android long-press the first file, then tap the second. A single <code>.cff</code> needs no partner. Every file type is listed, so the phone never greys out the COMTRADE files. If the phone saved them as <code>.txt</code> (for example <code>rec.cfg.txt</code> or <code>rec.txt</code>) or without an extension, just pick them: the app reads their contents to tell the CFG from the DAT (and a CFF). Records that arrive as a <code>.zip</code> (mail, WhatsApp) must be unzipped first: in the iPhone <i>Files</i> app tap the zip; on Android use <i>Files by Google</i> &rarr; <i>Extract</i>.</li>
-<li><b>Touch:</b> a tap moves the cursor chosen in the C1 / C2 switch of the bar at the bottom of the screen (the bar also holds Scale P / S and the T1, T2, &Delta;T times); pinch zooms, a sideways swipe pans, an up / down swipe scrolls the page. <b>Box Zoom</b> (<i>View &rarr; Box zoom</i>) zooms to a dragged rectangle. Value tables are folded under each chart; tap its table button to open them.</li>
+<li><b>Touch:</b> a tap moves the cursor chosen in the C1 / C2 switch of the bar at the bottom of the screen (the bar also holds P / S, the phase sequence and the T1, T2, &Delta;T times); pinch zooms, a sideways swipe pans, an up / down swipe scrolls the page. <b>Box Zoom</b> (<i>View &rarr; Box zoom</i>) zooms to a dragged rectangle. Value tables are folded under each chart; tap its table button to open them.</li>
 <li><b>Toolbar:</b> on a phone the row of toolbar icons is hidden to save space; every action is in the menu bar (File, View, Tools, Analysis, Help). The settings (Scale, Methodology, AFC source, RMS / FFT window, reference angle) are folded away too: tap the settings icon at the right end of the menu bar (or <i>View &rarr; Settings</i>) to show them; they fold again after you change one or tap elsewhere.</li>
 <li><b>Menus:</b> the menu bar stays at the top while you scroll. Tap a menu to open it, tap another to switch, swipe sideways on an open menu for the next / previous one; a tap on the dimmed page (or Back) closes it.</li>
 <li><b>Back button / gesture:</b> while a record is open, the phone's Back closes an open menu or pop-up first, and otherwise asks to go Home (Save &amp; Home, Home or Cancel) instead of leaving the app. With no record open it works as usual.</li>
@@ -1531,14 +1540,14 @@
 <h2>Header settings</h2>
 <p>These settings change how every value in the app is calculated.</p>
 <dl>
-<dt>Scale P / S</dt><dd>Show <b>P</b>rimary or <b>S</b>econdary values. Conversion uses the primary and secondary ratios in the CFG of each channel. Impedances follow: &Omega; pri = &Omega; sec &times; (VT ratio / CT ratio).</dd>
+<dt>P / S</dt><dd>The buttons left of L / R (in the bar at the bottom on a phone). Show <b>P</b>rimary or <b>S</b>econdary values. Conversion uses the primary and secondary ratios in the CFG of each channel. Impedances follow: &Omega; pri = &Omega; sec &times; (VT ratio / CT ratio).</dd>
 <dt>Methodology</dt><dd><b>Relay (Causal)</b>: each RMS or phasor value is calculated from the window that <i>ends</i> at the sample, as a relay does in real time (the value lags the waveform by one window). <b>Centered</b>: the window is centred on the sample (half before, half after), so steps line up with the waveform; useful for post-fault timing studies.</dd>
 <dt>AFC Source</dt><dd>Adaptive frequency compensation. <b>Fixed (Nominal)</b> uses the line frequency given in the CFG (50 Hz if the CFG gives none, with a note). Choosing a signal (normally a voltage) tracks the real frequency from its positive-going zero crossings (one-cycle moving average, limited to 10 &ndash; 120 Hz); the RMS / DFT window length and the phasor reference then follow that frequency, so phasors don't rotate during off-nominal frequency. The tracked frequency is also shown as the <i>AFC Frequency</i> trace.</dd>
 <dt>ROCOF window</dt><dd>When there is a frequency to work from (the AFC frequency, with AFC Source set to a signal, or a frequency (Hz) channel in the record), each gets a <i>ROCOF</i> trace (Hz/s): df/dt over the chosen number of power cycles, ending at the sample (as a relay). The window list (1 to 50 cycles) sits on the ROCOF chart itself, at the top of its value table. A longer window gives a smoother ROCOF. Frequency and ROCOF charts are taller (300 px; a height you drag stays when the ROCOF window is changed), have no C/A switch, and their table shows only the instantaneous value at C1 / C2 plus the record's maximum and minimum with their times, without units (the chart title has the unit); the table is half the chart's default height and keeps its rows when the chart is dragged taller (the chart cannot be made shorter than 300 px). In print, frequency and ROCOF charts share a page of their own. They are left out of the Phasor and Harmonic View.</dd>
 <dt>RMS Win</dt><dd>Window length (1, 2 or 5 cycles) of the true RMS shown in the value tables.</dd>
 <dt>FFT Win</dt><dd>Window length (1, 2 or 5 cycles) of the DFT used for every phasor (tables, Phasor View, sequence components, impedance, fault analysis). Longer windows filter better but respond more slowly.</dd>
 <dt>Ref Angle</dt><dd><b>Absolute (0&deg;)</b> shows angles against a fixed rotating reference: a sine wave at the frequency used, at 0&deg; at the trigger time (time 0), as SIGRA shows them (a sine wave crossing zero upwards at the trigger reads 0&deg;, a cosine 90&deg;). Choosing a channel shows all angles relative to that channel <b>at cursor C1</b>, for both cursors, so the C1 &rarr; C2 angle change is visible. Frequency and ROCOF traces are not offered here nor as AFC source.</dd>
-<dt>Phase Seq</dt><dd>Phase sequence (rotation) of the system: <b>ABC</b> (default) or <b>ACB</b>. Sequence components, fault type detection, the RMD polarising current, the negative-sequence and long-line location methods and the two-ended methods follow it (a and a&sup2; swap places for ACB). Kept with the record.</dd>
+<dt>Phase sequence</dt><dd>The two star icons between P / S and L / R: rotation <b>ABC</b> (arrow clockwise, default) or <b>ACB</b> (arrow counter-clockwise). Sequence components, fault type detection, the RMD polarising current, the negative-sequence and long-line location methods and the two-ended methods follow it (a and a&sup2; swap places for ACB). Kept with the record.</dd>
 </dl>
 <h3>Calculations</h3>
 <span class="help-f">RMS = &radic;( &Sigma; x[k]&sup2; / N )     over N = samples per cycle &times; RMS Win
@@ -1627,7 +1636,7 @@ X2 = (Xa + a&sup2;&middot;Xb + a&middot;Xc) / 3</span>
 
 <section id="help-print" data-toc="Print to PDF" class="help-sub">
 <h3>Print to PDF</h3>
-<p>Choose the parts to print; the list follows the order of the page. Use the browser's <i>Save as PDF</i> printer. The digital chart is split over as many pages as it needs (about 31 signals a page). The ticks follow the View menu: a section switched off there is unticked, and a change of tick switches the section on or off in the View menu too. A section hidden with its own eye stays ticked and is printed (it is shown for the print and hidden again after it).</p>
+<p>Choose the parts to print; the list follows the order of the page. Use the browser's <i>Save as PDF</i> printer. The digital chart is split over as many pages as it needs (about 31 signals a page). The ticks follow the View menu: a section switched off there is unticked, and a change of tick switches the section on or off in the View menu too. A section hidden with its own eye stays ticked and is printed (it is shown for the print and hidden again after it). The Travelling Wave section prints on one page: the picture, the results and the largest waves (up to 14) of each end.</p>
 </section>
 
 <section id="help-export" data-toc="Export COMTRADE" class="help-sub">
@@ -1730,7 +1739,7 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <ul>
 <li><b>Line voltage / Line current:</b> the three-phase groups of the protected line.</li>
 <li><b>Double breaker, CT summing&hellip;:</b> adds the two breaker CTs of a breaker-and-a-half or double-breaker bay into one line current and selects it, see <a data-go="ctsum">Sum CT currents</a>.</li>
-<li><b>Line parameters</b> per km, primary or secondary ohms: length, R1, X1, B1, R0, X0, B0 and the zero-sequence mutual impedance R0M, X0M to a parallel line. B1 and B0 (&micro;S/km) are used only by the long-line methods and, B1 with X1, for the travelling-wave speed. <b>C1</b> (&micro;F/km, optional) is the same line data as B1 (B1 = 2&pi;f&middot;C1): type either one and the other is filled in (a cable datasheet usually gives C1). <b>Remarks</b>: a note of up to 40 characters on the parameters (line name, data source ...), shown in the Fault Location line summary. Export / import the parameters as JSON with the icons (the remarks go with them; files from before 1.47.0 have none and still import).</li>
+<li><b>Line parameters</b> per km, primary or secondary ohms: length, R1, X1, B1, R0, X0, B0 and the zero-sequence mutual impedance R0M, X0M to a parallel line. B1 and B0 (&micro;S/km) are used only by the long-line methods and, B1 with X1, for the travelling-wave speed. If the datasheet gives the capacitance C1 instead, B1 = 2&pi;f&middot;C1 (C1 in &micro;F/km). <b>Remarks</b>: a note of up to 40 characters on the parameters (line name, data source ...), shown in the Fault Location line summary. Export / import the parameters as JSON with the icons (the remarks go with them; files from before 1.47.0 have none and still import).</li>
 <li>Derived factors (shown in the Fault Location section):</li>
 </ul>
 <span class="help-f">k0  = (Z0 &minus; Z1) / (3&middot;Z1)          k0M = Z0M / (3&middot;Z1)
@@ -1817,7 +1826,7 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <li><b>TW extraction</b>: the differentiator-smoother turns each wave front into a peak and removes the 50/60 Hz signal. 50 &micro;s is steadier on noisy records; 20 &micro;s separates waves better.</li>
 <li><b>Detection sensitivity</b>: the threshold, 8 % (high), 15 % (normal) or 30 % (low) of the largest wave, and never below 5 times the noise before the fault.</li>
 <li><b>Single-ended choice</b>: the reading closest to the double-ended result (or to the impedance result when there is none), closest to the impedance result, or always the fault or the far-bus reflection.</li>
-<li><b>Wave speed</b> (km/s): empty, it comes from the line's X1 and B1 (or C1), v = 1/&radic;(L1&middot;C1); without them it is 294 000. A value typed in is always used. <b>Time window</b>: empty, 3.2 line transit times. <b>Auto speed and window</b> clears both.</li>
+<li><b>Wave speed</b> (km/s): empty, it comes from the line's X1 and B1, v = 1/&radic;(L1&middot;C1); without them it is 294 000. A value typed in is always used. <b>Time window</b>: empty, 3.2 line transit times. <b>Auto speed and window</b> clears both.</li>
 </ul>
 <p>The table lists every detected wave with its polarity, size, path on the lattice and time difference to it. A fault near a voltage zero launches almost no wave, so no travelling-wave result is given for it.</p>
 <p><b>Example records:</b> simulated local / remote travelling-wave records (200 kHz, 100 km line, several fault types and distances) are in the <a href="https://github.com/saungram/ComtradeAnalyzer/tree/main/examples/travelling-wave" target="_blank" rel="noopener">examples/travelling-wave</a> folder of the app's GitHub repository, with a README that gives the line data and the true fault distances.</p>
@@ -1850,7 +1859,7 @@ I<sub>ref</sub> = &Delta;I<sub>loop</sub> (Takagi), IN (modified Takagi), I2 of 
 <p>A first version. One card for each three-phase voltage or current group: the three components over time (cursors and zoom as on the analog charts), the &alpha;&beta; (or dq) locus over the time range shown with the C1 and C2 points, and a table of the values at C1 and C2 with the length and angle of the space vector. <b>&alpha;&beta;&gamma;</b> / <b>dq0</b> in the header picks the transform. The values are instantaneous, in the units of the group&rsquo;s chart (primary or secondary as the Scale setting).</p>
 <span class="help-f">Clarke:  &alpha; = (2a &minus; b &minus; c) / 3     &beta; = (b &minus; c) / &radic;3     &gamma; = (a + b + c) / 3
 Park:    d = &alpha; cos &theta; + &beta; sin &theta;     q = &minus;&alpha; sin &theta; + &beta; cos &theta;     0 = &gamma;</span>
-<p>Amplitude-invariant: a balanced set of peak A traces an &alpha;&beta; circle of radius A. &gamma; (and 0) is the zero-sequence part, a third of the residual. &theta; is the angle of the absolute reference (a sine at 0&deg; at the trigger, as the phasors; it follows the AFC source when one is chosen), so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak). With a signal chosen as <b>Ref Angle</b>, d and q turn with it as the phasors do (that signal's angle at C1 is 0&deg;, for both cursors), so a positive-sequence part in phase with it lies on d; &alpha;&beta;&gamma; is a fixed frame and does not change. Unbalance (negative sequence) shows as a ripple at twice the frequency, and a DC offset as a ripple at the frequency. With Phase Seq ACB, b and c are swapped.</p>
+<p>Amplitude-invariant: a balanced set of peak A traces an &alpha;&beta; circle of radius A. &gamma; (and 0) is the zero-sequence part, a third of the residual. &theta; is the angle of the absolute reference (a sine at 0&deg; at the trigger, as the phasors; it follows the AFC source when one is chosen), so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak). With a signal chosen as <b>Ref Angle</b>, d and q turn with it as the phasors do (that signal's angle at C1 is 0&deg;, for both cursors), so a positive-sequence part in phase with it lies on d; &alpha;&beta;&gamma; is a fixed frame and does not change. Unbalance (negative sequence) shows as a ripple at twice the frequency, and a DC offset as a ripple at the frequency. With phase sequence ACB, b and c are swapped.</p>
 </section>
 
 <section id="help-digital" data-toc="Digital Event Chart">
@@ -2229,7 +2238,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
             chart.update('none');
         });
         printDigitalPages();
-        drawAnalysisViews(); bwHover = null; bwPaint();
+        drawAnalysisViews(); bwHover = null; bwPrinting = true; bwPaint();
     });
 
     let printUnfolded = [];
@@ -2260,7 +2269,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
             chart.resize();
             chart.update('none');
         });
-        drawAnalysisViews(); bwPaint();
+        drawAnalysisViews(); bwPrinting = false; bwPaint();
     });
 
     // Print Modal Execution Logic
@@ -4532,7 +4541,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.56.0', APP_RELEASE = '22 Dec 2026';
+    const APP_VERSION = '1.57.0', APP_RELEASE = '22 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -5030,9 +5039,6 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!cfgData || !filesLoaded.dat) return;
         
         document.getElementById('dropOverlay').style.display = 'none'; 
-        const viewModeToggle = document.getElementById('viewModeToggle');
-        if (cfgData.is1991) { viewModeToggle.classList.add('disabled'); viewModeToggle.title = "COMTRADE 1991 lacks Primary/Secondary scaling data"; } 
-        else { viewModeToggle.classList.remove('disabled'); viewModeToggle.title = ""; }
         
         charts.forEach(c => c.destroy()); charts = []; document.getElementById('workspaceContainer').innerHTML = '';
         
@@ -5444,13 +5450,21 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     const rejectScrollPan = ({event}) => !(event && event.srcEvent && /cancel/.test(event.srcEvent.type));
     if (window.Hammer && Hammer.Pan && Hammer.Pan.prototype.defaults) Hammer.Pan.prototype.defaults.direction = Hammer.DIRECTION_HORIZONTAL;
     let tapCursorTarget = 1;
-    // phone bottom bar P / S (1.47.1): sets the Scale radios, and shows whichever is checked
-    function syncPsToggle() { const v = (document.querySelector('input[name="scalingMode"]:checked') || {}).value; document.querySelectorAll('.ps-toggle button').forEach(b => b.classList.toggle('active', b.dataset.sm === v)); }
+    // the P / S and ABC / ACB buttons of the header bar: they set the hidden Scale radios and phase sequence list, and show what is set
+    function syncPsToggle() {
+        const show = (b, on) => { b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); }, v = (document.querySelector('input[name="scalingMode"]:checked') || {}).value, q = document.getElementById('phaseSeqSelect').value, old = !!(cfgData && cfgData.is1991);
+        document.querySelectorAll('.ps-toggle button').forEach(b => { show(b, b.dataset.sm === v); b.disabled = old; b.title = old ? 'COMTRADE 1991 lacks Primary/Secondary scaling data' : b.dataset.sm === 'P' ? 'Primary values' : 'Secondary values'; });
+        document.querySelectorAll('.seq-toggle button').forEach(b => show(b, b.dataset.seq === q));
+    }
     document.querySelectorAll('.ps-toggle button').forEach(btn => btn.addEventListener('click', () => {
         const r = document.querySelector(`input[name="scalingMode"][value="${btn.dataset.sm}"]`); if (!r || r.checked) return;
-        r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true }));
+        r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); syncPsToggle();
     }));
-    document.querySelectorAll('input[name="scalingMode"]').forEach(r => r.addEventListener('change', syncPsToggle));
+    document.querySelectorAll('.seq-toggle button').forEach(btn => btn.addEventListener('click', () => {
+        const q = document.getElementById('phaseSeqSelect'), one = [...btn.parentElement.children].some(b => getComputedStyle(b).display === 'none'); if (q.value === btn.dataset.seq && !one) return;
+        q.value = one ? (q.value === 'ABC' ? 'ACB' : 'ABC') : btn.dataset.seq; q.dispatchEvent(new Event('change', { bubbles: true })); syncPsToggle();
+    }));
+    syncPsToggle();
     document.querySelectorAll('.tap-cursor-toggle button').forEach(btn => btn.addEventListener('click', () => {
         tapCursorTarget = parseInt(btn.dataset.cursor); lastActiveCursor = tapCursorTarget;
         document.querySelectorAll('.tap-cursor-toggle button').forEach(b => b.classList.toggle('active', b === btn));
@@ -6878,7 +6892,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     //   d = α cos θ + β sin θ,  q = −α sin θ + β cos θ,  0 = γ
     // θ is the reference angle of the phasors (the absolute reference: a sine at 0° at the trigger, following AFC when it
     // tracks a signal), so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak).
-    // ACB rotation (Phase Seq) swaps b and c. Each card: the three components over time (cursors and zoom as on the analog
+    // ACB rotation (phase sequence) swaps b and c. Each card: the three components over time (cursors and zoom as on the analog
     // charts), the αβ or dq locus over the time range shown with the C1 / C2 points, and the values at C1 and C2.
     const tfState = { id: 'row-TransformView', noTimeline: true, iconToggle: true, sel: null, collapsed: false, cards: [], mode: 'ab', heights: {} };
     const TF_LABELS = { ab: ['α', 'β', 'γ'], dq: ['d', 'q', '0'] };
@@ -8011,20 +8025,13 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // Fault timing: the inception and clearing are found from the one-cycle change of the phase currents; the fault
     // phasors are taken where the loop impedance is steadiest (or at C2), the pre-fault phasors one cycle before the
     // inception (or at C1, or from the first cycle of the record).
-    const faState = { v: null, i: null, ip: '', at: 'auto', pre: 'auto', units: 'P', twoEndSel: 'best', len: '', R1: '', X1: '', B1: '', C1: '', R0: '', X0: '', B0: '', R0M: '', X0M: '', lpNote: '',
+    const faState = { v: null, i: null, ip: '', at: 'auto', pre: 'auto', units: 'P', twoEndSel: 'best', len: '', R1: '', X1: '', B1: '', R0: '', X0: '', B0: '', R0M: '', X0M: '', lpNote: '',
         mutOn: false, mutRatio: '80', ipInv: false, rmdRef: 'I2', rmdAngPP: '0', rmdAngPG: '0', locPP: 'react', locPG: 'react', impPP: 'loop', impPG: 'k0', type: 'auto', collapsed: false,
         recType: 'auto', tx2: '15', tx5: '30', txSat: '20', txGroup: null, txCollapsed: false,
         bwSig: 'I', bwComp: 'auto', bwExt: 'ds20', bwSens: 'normal', bwPick: 'de', bwD: '', bwV: '', bwT: '', bwCollapsed: false };
-    // 1.55.0: C1 (µF/km) and B1 (µS/km) are the same line data, B1 = 2πf C1 at the record's line frequency; typing one fills
-    // in the other. Returns the other one's text ('' when the typed one is empty).
-    const faOmega = () => 2 * Math.PI * (cfgData && cfgData.nominalFreq > 0 ? cfgData.nominalFreq : 50);
-    function faLinkC1B1(from) {
-        const x = parseFloat(faState[from]);
-        const y = !(x > 0) ? '' : String(parseFloat((from === 'C1' ? x * faOmega() : x / faOmega()).toPrecision(6)));
-        faState[from === 'C1' ? 'B1' : 'C1'] = y; return y;
-    }
+    const faOmega = () => 2 * Math.PI * (cfgData && cfgData.nominalFreq > 0 ? cfgData.nominalFreq : 50);   // B1 (µS/km) = ω·C1 (µF/km)
     const FA_PP_RF = 1 / 3;   // phase-phase RMD: RF with IF = 3 (I2a - I2b), as the Impedance Calculator (1.40.0; was RF/2 with IF = I2a - I2b)
-    const FA_PARAMS = ['len', 'R1', 'X1', 'B1', 'C1', 'R0', 'X0', 'B0', 'R0M', 'X0M'];
+    const FA_PARAMS = ['len', 'R1', 'X1', 'B1', 'R0', 'X0', 'B0', 'R0M', 'X0M'];
     const FA_LOC = { react: 'Reactance (X loop / X1)', takagi: 'Takagi (superimposed current)', mtakagi: 'Modified Takagi (zero-sequence current)', nstakagi: 'Negative-sequence Takagi (I2)', llreact: 'Long-line reactance (uses B1, B0)', lltakagi: 'Long-line Takagi (uses B1, B0)' };
     const FA_IMP_PP = { loop: 'Traditional Method', rmd: 'Reactance Method (RMD)' };
     const FA_RMD_REF = { I2: 'I2 (negative sequence)', I0: 'I0 (zero sequence)' };
@@ -8417,7 +8424,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 // Fault Location section: also the pre-fault phasors and the line parameters
                 const Ip = r.P.I, Vp = r.P.V, pre = [['IA', Ip[0]], ['IB', Ip[1]], ['IC', Ip[2]], ['IN (3I0)', r.P.IN], ['IN Parallel', r.ipCh ? r.P.INp : null], ['VA', Vp[0]], ['VB', Vp[1]], ['VC', Vp[2]]];
                 const v = (k) => { const x = parseFloat(faState[k]); return isFinite(x) ? x.toFixed(k === 'len' ? 3 : 3) : '--'; }, uk = faState.units === 'S' ? 'Ω sec/km' : 'Ω pri/km';
-                const lp = [['Length', `${v('len')} km`], ['R1, X1', `${v('R1')}, ${v('X1')} ${uk}`], ['R0, X0', `${v('R0')}, ${v('X0')} ${uk}`], ['R0M, X0M', `${v('R0M')}, ${v('X0M')} ${uk}`], ['B1, B0', `${v('B1')}, ${v('B0')} µS/km`], ['C1', `${(() => { const x = parseFloat(faState.C1); return isFinite(x) ? String(x) : '--'; })()} µF/km`],
+                const lp = [['Length', `${v('len')} km`], ['R1, X1', `${v('R1')}, ${v('X1')} ${uk}`], ['R0, X0', `${v('R0')}, ${v('X0')} ${uk}`], ['R0M, X0M', `${v('R0M')}, ${v('X0M')} ${uk}`], ['B1, B0', `${v('B1')}, ${v('B0')} µS/km`],
                     ['Line Z1', r.hasParams ? `${faPol(cScale(r.Z1, len), 3)} ${ohm}` : '--'], ['Line Z0', r.hasParams ? `${faPol(cScale(r.Z0, len), 3)} ${ohm}` : '--'], ['Line Z0M', r.hasParams && r.hasMutual ? `${faPol(cScale(r.Z0M, len), 3)} ${ohm}` : '--'], ['VT/CT Ratio', fmt(r.zr, 4)]];
                 if (faState.lpNote) lp.push(['Remarks', escapeHtml(faState.lpNote)]);
                 extra = ph('Pre-Fault Phasors', pre, remList(oe && oe.P));
@@ -8484,7 +8491,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     <section class="fa-box fa-wide"><h4>Line parameters <span class="fa-units"><span class="toggle-container fa-ps"><input type="radio" id="fa-uP" name="fa-units" value="P"><label for="fa-uP" title="Line parameters in primary ohms">P</label><input type="radio" id="fa-uS" name="fa-units" value="S"><label for="fa-uS" title="Line parameters in secondary ohms">S</label></span><button type="button" class="section-toggle section-toggle-icon" id="fa-lp-import" title="Import line parameters from a JSON file">${ICON_DOWNLOAD}</button><button type="button" class="section-toggle section-toggle-icon" id="fa-lp-export" title="Export the line parameters as a JSON file">${ICON_UPLOAD}</button></span></h4>
       <div class="fa-params">
         ${par('len', 'Length', 'km')}
-        <div class="fa-prow"><b>Positive</b>${par('R1', 'R1', 'Ω/km')}${par('X1', 'X1', 'Ω/km')}${par('B1', 'B1', 'µS/km', 'optional')}${par('C1', 'C1', 'µF/km', 'optional')}</div>
+        <div class="fa-prow"><b>Positive</b>${par('R1', 'R1', 'Ω/km')}${par('X1', 'X1', 'Ω/km')}${par('B1', 'B1', 'µS/km', 'optional')}</div>
         <div class="fa-prow"><b>Zero</b>${par('R0', 'R0', 'Ω/km')}${par('X0', 'X0', 'Ω/km')}${par('B0', 'B0', 'µS/km', 'optional')}</div>
         <div class="fa-prow"><b>Mutual</b>${par('R0M', 'R0M', 'Ω/km', 'optional')}${par('X0M', 'X0M', 'Ω/km', 'optional')}</div>
         <div class="fa-prow fa-note-row"><b>Remarks</b><input type="text" id="fa-lpNote" maxlength="40" placeholder="Line name, data source … (up to 40 characters)" title="Remarks on these line parameters (up to 40 characters); kept with them and in the exported JSON"></div>
@@ -8501,7 +8508,6 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const live = (e) => {
                 if (e && e.target && e.target.name === 'fa-rt') { faState.recType = e.target.value; m.querySelector('.fa-modal').classList.toggle('fa-xf', faState.recType === 'xfmr'); saveViewState(); rebuildTypeSections(); hideFaultSummary(); return; }
                 readFaultForm();
-                if (e && e.target && (e.target.id === 'fa-C1' || e.target.id === 'fa-B1')) { const k = e.target.id.slice(3), o = k === 'C1' ? 'B1' : 'C1'; m.querySelector('#fa-' + o).value = faLinkC1B1(k); }
                 saveViewState(); refreshFaultResults();
                 // Impedance Analysis uses the same voltage / current groups and line parameters
                 if ((faState.v && faState.v !== zvState.v) || (faState.i && faState.i !== zvState.i)) rebuildImpedanceView(); else drawImpedanceView();
@@ -8521,7 +8527,6 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         fill('#fa-v', c.V.map(x => x.g.name), faState.v || zvState.v); fill('#fa-i', c.A.map(x => x.g.name), faState.i || zvState.i);
         fill('#fa-ip', c.N.map(x => cleanChName(x.i)), faState.ip, 'None');
         ['at', 'pre', 'type', 'locPP', 'locPG', 'impPP', 'impPG', 'rmdRef', 'rmdAngPP', 'rmdAngPG'].forEach(k => { const s = m.querySelector('#fa-' + k); if (s && faState[k] !== undefined) s.value = String(faState[k]); });
-        if (faState.B1 !== '' && faState.C1 === '') faLinkC1B1('B1');   // saved before 1.55.0
         FA_PARAMS.forEach(k => { m.querySelector('#fa-' + k).value = faState[k]; }); m.querySelector('#fa-lpNote').value = faState.lpNote || '';
         ['tx2', 'tx5', 'txSat'].forEach(k => { m.querySelector('#fa-' + k).value = faState[k]; });
         const rt = faRecType(); m.querySelectorAll('input[name="fa-rt"]').forEach(r => { r.checked = r.value === rt; }); m.querySelector('.fa-modal').classList.toggle('fa-xf', rt === 'xfmr');
@@ -8561,7 +8566,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 if (o.units === 'P' || o.units === 'S') faState.units = o.units;
                 faState.lpNote = typeof o.remarks === 'string' ? o.remarks.slice(0, 40) : '';   // 1.47.0 (sheet SN 29.30); a file from before 1.47.0 has no remarks
                 FA_PARAMS.forEach(k => { if (k in o) faState[k] = o[k] === null || o[k] === undefined || !isFinite(parseFloat(o[k])) ? '' : String(parseFloat(o[k])); });
-                if ('B1' in o && !('C1' in o)) faLinkC1B1('B1');   // a file from before 1.55.0 has no C1
+                if (!(parseFloat(o.B1) > 0) && parseFloat(o.C1) > 0) faState.B1 = String(parseFloat((parseFloat(o.C1) * faOmega()).toPrecision(6)));   // a file that gives only C1 (µF/km): B1 = 2πf C1
                 saveViewState(); openFaultAnalysis(); drawImpedanceView();
             };
             rd.readAsText(f);
@@ -8848,7 +8853,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     //    was reflected at the fault, L - v Δt / 2 when it came from the far bus
     const BW_V0 = 294;   // km/ms, about 0.98 of the speed of light (overhead line)
     const BW_KEYS = ['bwSig', 'bwComp', 'bwExt', 'bwSens', 'bwPick', 'bwD', 'bwV', 'bwT'];   // shared by the L and R tabs
-    // 1.55.0: with X1 and B1 (or C1) entered, the wave speed of the line, v = 1 / sqrt(L1 C1) = ω / sqrt(X1 B1) (lossless line),
+    // 1.55.0: with X1 and B1 entered, the wave speed of the line, v = 1 / sqrt(L1 C1) = ω / sqrt(X1 B1) (lossless line),
     // in km/ms; null without them. Used while v is left empty (a v typed in wins). Same in primary or secondary values.
     function bwLineV() {
         const X1 = parseFloat(faState.X1), B1 = parseFloat(faState.B1);
@@ -9040,13 +9045,13 @@ ${sel('bwComp', 'Modal component', 'Clarke mode. Aerial, auto takes alpha or bet
 ${sel('bwExt', 'TW extraction', 'How the travelling waves are separated from the 50/60 Hz signal. A longer smoother is steadier on noisy records but merges waves that are close together', [['ds20', 'Differentiator-smoother (20 µs)'], ['ds50', 'Differentiator-smoother (50 µs)'], ['diff', 'Sample-to-sample change']])}
 ${sel('bwSens', 'Detection sensitivity', 'The threshold as a share of the largest wave: high 8 %, normal 15 %, low 30 % (never below 5 times the noise before the fault)', [['high', 'High'], ['normal', 'Normal'], ['low', 'Low']])}
 ${sel('bwPick', 'Single-ended choice', 'Which of the two single-ended readings to take. Without a double-ended result the impedance result decides', [['de', 'Closest to double-ended'], ['z', 'Closest to impedance'], ['near', 'Fault reflection'], ['far', 'Far-bus reflection']])}
-${num('bwV', 'Wave speed', 'Empty: worked out from X1 and B1 (or C1) of the line, or 294 000 km/s without them (light: 299 792; cables about 150 000 to 180 000)', 'km/s')}
+${num('bwV', 'Wave speed', 'Empty: worked out from X1 and B1 of the line, or 294 000 km/s without them (light: 299 792; cables about 150 000 to 180 000)', 'km/s')}
 ${num('bwT', 'Time window', 'The time shown after the fault. Empty: 3.2 line transit times', 'µs')}
 <button type="button" class="bw-auto" title="Clear both boxes: wave speed from the line data, time window from the line length">Auto speed and window</button></div>
 <div class="bw-info"></div><div class="bw-msg"></div>
 <div class="bw-main"><div class="bw-plot"><canvas role="img" aria-label="Waves at the local bus, Bewley lattice and waves at the remote bus on one time axis"></canvas></div><div class="bw-read"></div>
 <div class="bw-cards">${card('de', 'Double-ended')}${card('L', 'Single-ended, local')}${card('R', 'Single-ended, remote')}${card('ref', 'Reference')}</div>
-<div class="bw-tbl"></div></div></div>`;
+<div class="bw-tbl"></div><div class="bw-ptbl"></div></div></div>`;
         const zone = document.getElementById('analysisZone') || document.getElementById('workspaceContainer'), fl = document.getElementById('row-FaultLocation');
         if (fl && fl.parentElement === zone) fl.after(row); else zone.appendChild(row);
         const q = (s) => row.querySelector(s), fields = [...row.querySelectorAll('[data-k]')], def = { bwSig: 'I', bwComp: 'auto', bwExt: 'ds20', bwSens: 'normal', bwPick: 'de' };
@@ -9063,7 +9068,8 @@ ${num('bwT', 'Time window', 'The time shown after the fault. Empty: 3.2 line tra
         tog.addEventListener('click', () => { faState.bwCollapsed = !faState.bwCollapsed; apply(); saveViewState(); refreshFaultResults(); });
         apply();
     }
-    let bwModel = null, bwHover = null, bwResize = null;
+    let bwModel = null, bwHover = null, bwResize = null, bwPrinting = false;
+    const BW_PRINT_ROWS = 14, BW_PRINT_W = 1020;   // the printed section fits one landscape A4 or Letter page (190 x 259 mm left inside the margins)
     const bwNum = (x) => { const a = Math.abs(x); return a >= 1e5 ? x.toExponential(2) : a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : x.toPrecision(3); };
     function drawBewley(r) {
         const row = document.getElementById('row-Bewley'); if (!row || faState.bwCollapsed || row.style.display === 'none') return;
@@ -9107,29 +9113,33 @@ ${num('bwT', 'Time window', 'The time shown after the fault. Empty: 3.2 line tra
         // the cards
         const err = (d) => { if (!isFinite(known)) return ''; const x = d - known, p = 100 * Math.abs(x) / P.len; return `<div>Error <b class="${p <= 1 ? 'bw-ok' : p <= 3 ? 'bw-mid' : 'bw-bad'}">${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(3)} km (${p.toFixed(2)} %)</b></div>`; };
         const put = (k, d, html) => { q(`.bw-card[data-c="${k}"] .bw-cb`).innerHTML = `<div class="bw-big">${isFinite(d) ? d.toFixed(3) + ' km' : '&ndash;'}</div>${html}`; }, us = (x) => (x * 1e6).toFixed(2);
-        if (o.de) put('de', o.de.d, `<div>d = (L + v&middot;(t<sub>L</sub> &minus; t<sub>R</sub>)) / 2</div><div>t<sub>L</sub> ${us(o.W.L.waves[0].t - t0.L)} µs, t<sub>R</sub> ${us(o.W.R.waves[0].t - t0.R)} µs</div><div>Clock: ${escapeHtml(P.gps.how)}</div>${o.de.weak ? '<div><b class="bw-mid">Doubtful: the waves are barely above the noise.</b></div>' : o.de.doubt ? '<div><b class="bw-mid">Doubtful: more than 10 % of the line from the impedance result.</b></div>' : ''}${err(o.de.d)}`);
+        if (o.de) put('de', o.de.d, `<div class="bw-more">d = (L + v&middot;(t<sub>L</sub> &minus; t<sub>R</sub>)) / 2</div><div class="bw-more">t<sub>L</sub> ${us(o.W.L.waves[0].t - t0.L)} µs, t<sub>R</sub> ${us(o.W.R.waves[0].t - t0.R)} µs</div><div class="bw-more">Clock: ${escapeHtml(P.gps.how)}</div>${o.de.weak ? '<div><b class="bw-mid">Doubtful<span class="bw-more">: the waves are barely above the noise.</span></b></div>' : o.de.doubt ? '<div><b class="bw-mid">Doubtful<span class="bw-more">: more than 10 % of the line from the impedance result.</span></b></div>' : ''}${err(o.de.d)}`);
         else put('de', NaN, `<div>${escapeHtml(o.deWhy)}</div>`);
         ['L', 'R'].forEach(e => {
             const s = o[e]; if (!s) return put(e, NaN, `<div>Open the ${NM[e].toLowerCase()} record in the ${e} tab.</div>`); if (!isFinite(s.d)) return put(e, NaN, `<div>${s.why}</div>`);
             const why = P.pick === 'near' || P.pick === 'far' ? 'Chosen by the setting above.' : o.by ? `Chosen: closest to ${o.by.n}.` : 'No other result to compare with: fault reflection assumed.';
-            put(e, s.d, `<div>&Delta;t = ${us(s.dt)} µs. 2nd wave is ${s.opp ? 'opposite' : 'the same'} polarity.</div><div>Fault reflection: ${s.near.toFixed(3)} km${s.pickFar ? '' : ' ✓'}</div><div>Far-bus reflection: ${s.far.toFixed(3)} km${s.pickFar ? ' ✓' : ''}</div><div>${s.weak ? '<b class="bw-mid">Doubtful: the waves are barely above the noise.</b>' : s.doubt ? `<b class="bw-mid">Doubtful: neither reading is near ${o.by.n}.</b>` : why}</div>${s.w2.low ? '<div>2nd wave is under the threshold (found with the high sensitivity).</div>' : ''}${err(s.d)}`);
+            put(e, s.d, `<div class="bw-more">&Delta;t = ${us(s.dt)} µs. 2nd wave is ${s.opp ? 'opposite' : 'the same'} polarity.</div><div class="bw-more">Fault reflection: ${s.near.toFixed(3)} km${s.pickFar ? '' : ' ✓'}</div><div class="bw-more">Far-bus reflection: ${s.far.toFixed(3)} km${s.pickFar ? ' ✓' : ''}</div><div${s.weak || s.doubt ? '' : ' class="bw-more"'}>${s.weak ? '<b class="bw-mid">Doubtful<span class="bw-more">: the waves are barely above the noise.</span></b>' : s.doubt ? `<b class="bw-mid">Doubtful<span class="bw-more">: neither reading is near ${o.by.n}.</span></b>` : why}</div>${s.w2.low ? '<div class="bw-more">2nd wave is under the threshold (found with the high sensitivity).</div>' : ''}${err(s.d)}`);
         });
         const res = ends.map(e => 0.5 / E[e].fs * P.v * 1000), rs = Math.max(...res);
-        put('ref', isFinite(known) ? known : zi, `<div>${isFinite(known) ? 'Known fault location.' : isFinite(zi) ? escapeHtml(ziN) + '.' : 'No impedance result.'}</div><div>v = ${Math.round(P.v * 1000).toLocaleString('en-US')} km/s (${P.vSrc}), L = ${P.len} km</div><div>Resolution ±${rs.toFixed(3)} km (½ sample)</div>`);
+        put('ref', isFinite(known) ? known : zi, `<div>${isFinite(known) ? 'Known fault location.' : isFinite(zi) ? escapeHtml(ziN).replace(/ \(.*\)/, '<span class="bw-more">$&</span>') + '.' : 'No impedance result.'}</div><div class="bw-more">v = ${Math.round(P.v * 1000).toLocaleString('en-US')} km/s (${P.vSrc}), L = ${P.len} km</div><div class="bw-more">Resolution ±${rs.toFixed(3)} km (½ sample)</div>`);
         // the table
         const arrow = (p) => { const s = p.split(''); return (s.length > 12 ? s.slice(0, 5).concat('…', s.slice(-3)) : s).join('→'); };
         const path = (m) => m ? m.p.map(arrow).join(', ') + (m.cnt > m.p.length ? ` <span class="bw-dim">+${m.cnt - m.p.length} more</span>` : '') : '<span class="bw-dim">not on the lattice</span>';
-        const no = { L: 0, R: 0 };
-        q('.bw-tbl').innerHTML = (list.length ? `<div class="bw-scroll"><table class="bw-arr"><thead><tr><th>End</th><th>#</th><th>Arrival after fault</th><th>Pol.</th><th>|TW| (${unit})</th><th>Lattice path</th><th>&Delta; to lattice</th></tr></thead><tbody>${list.map(x => `<tr><td>${NM[x.e]}</td><td>${++no[x.e]}</td><td>${x.t.toFixed(2)} µs</td><td>${x.a < 0 ? '−' : '+'}</td><td>${bwNum(Math.abs(x.a))}</td><td>${path(x.m)}</td><td>${x.m ? (x.t - x.m.t <= -0.005 ? '−' : '') + Math.abs(x.t - x.m.t).toFixed(2) + ' µs' : '&ndash;'}</td></tr>`).join('')}</tbody></table></div>` : '')
+        const no = { L: 0, R: 0 }, dl = (x) => x.m ? (x.t - x.m.t <= -0.005 ? '−' : '') + Math.abs(x.t - x.m.t).toFixed(2) + ' µs' : '&ndash;';
+        q('.bw-tbl').innerHTML = (list.length ? `<div class="bw-scroll"><table class="bw-arr"><thead><tr><th>End</th><th>#</th><th>Arrival after fault</th><th>Pol.</th><th>|TW| (${unit})</th><th>Lattice path</th><th>&Delta; to lattice</th></tr></thead><tbody>${list.map(x => `<tr><td>${NM[x.e]}</td><td>${++no[x.e]}</td><td>${x.t.toFixed(2)} µs</td><td>${x.a < 0 ? '−' : '+'}</td><td>${bwNum(Math.abs(x.a))}</td><td>${path(x.m)}</td><td>${dl(x)}</td></tr>`).join('')}</tbody></table></div>` : '')
             + `<div class="fa-hint">Path codes: F = launched at the fault, L / R = reflected at the local / remote bus, F after a bus = reflected at the fault, f = passed through the fault. Single-ended readings are ambiguous: the second wave is either the reflection from the fault or the one from the far bus that came back through the fault, so both readings are listed and the tick marks the one chosen. Polarity is shown for reference; with a parallel line in service it does not reliably tell the two apart. All distances are from the local bus.</div>`;
-        bwModel = { P, E, o, G, lat, t0, list, vus, known, smp: 1e6 / (E[recTab] || E[ends[0]]).fs };
+        // print: the two ends side by side; when there are more waves than fit, the largest are kept
+        const pt = ends.map(e => { const all = list.filter(x => x.e === e).map((x, i) => ({ x, n: i + 1 })), cut = Math.abs((all.map(z => z.x.a).sort((a, b) => Math.abs(b) - Math.abs(a))[BW_PRINT_ROWS - 1]) || 0);
+            const l = all.filter(z => Math.abs(z.x.a) >= cut).slice(0, BW_PRINT_ROWS); return { n: l.length, h: l.length ? `<table><thead><tr><th>${NM[e]}</th><th>Arrival</th><th>Pol.</th><th>|TW| (${unit})</th><th>Lattice path</th><th>&Delta;</th></tr></thead><tbody>${l.map(({ x, n }) => `<tr><td>${n}</td><td>${x.t.toFixed(2)} µs</td><td>${x.a < 0 ? '−' : '+'}</td><td>${bwNum(Math.abs(x.a))}</td><td>${x.m ? arrow(x.m.p[0]) : '&ndash;'}</td><td>${dl(x)}</td></tr>`).join('')}</tbody></table>${all.length > l.length ? `<div style="font-size:10px">The ${l.length} largest of ${all.length} waves.</div>` : ''}` : '' }; });
+        q('.bw-ptbl').innerHTML = pt.map(p => `<div>${p.h}</div>`).join('');
+        bwModel = { rows: Math.max(0, ...pt.map(p => p.n)), P, E, o, G, lat, t0, list, vus, known, smp: 1e6 / (E[recTab] || E[ends[0]]).fs };
         bwPaint();
     }
     // the picture: local waves | lattice | remote waves, one time axis
     function bwPaint() {
         const row = document.getElementById('row-Bewley'), m = bwModel; if (!row || !m) return;
         const box = row.querySelector('.bw-plot'), cv = row.querySelector('canvas'), CW = box.clientWidth; if (!CW) return;
-        const w = Math.max(CW, 640), h = Math.round(Math.min(650, Math.max(440, w * 0.46))), dpr = Math.max(window.devicePixelRatio || 1, 1.5);
+        const w = bwPrinting ? BW_PRINT_W : Math.max(CW, 640), h = bwPrinting ? Math.min(440, 475 - 15 * m.rows) : Math.round(Math.min(650, Math.max(440, w * 0.46))), dpr = Math.max(window.devicePixelRatio || 1, 1.5);
         if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
         const light = document.body.classList.contains('light-theme'), C = light ? { t: '#0f172a', mu: '#475569', g: '#e2e8f0', bx: '#cbd5e1', bus: '#0f172a', ray: '51,65,85', L: '#1d4ed8', R: '#dc2626', au: '#b45309', band: 'rgba(217,119,6,0.13)', f: '#dc2626' }
             : { t: '#f8fafc', mu: '#a3b1c4', g: 'rgba(148,163,184,0.16)', bx: 'rgba(148,163,184,0.35)', bus: '#e2e8f0', ray: '203,213,225', L: '#60a5fa', R: '#f87171', au: '#f0a92e', band: 'rgba(240,169,46,0.16)', f: '#f87171' };
