@@ -336,7 +336,7 @@
         .section-toggle:hover { border-color: var(--primary-color); color: var(--primary-text); }
         .analysis-section.section-collapsed > :not(.chart-header) { display: none !important; }
         .section-tools label.pv-pick { display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 4px; white-space: nowrap; margin: 0; }
-        .zv-plot { position: relative; width: 100%; height: 640px; margin-top: 4px; }
+        .zv-plot { position: relative; width: 100%; height: 420px; margin-top: 4px; }
         .zv-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .zv-tbtn { font-size: 0.85em; } .pv-chip.zv-tbtn.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
         .zv-plot .zv-resizer { bottom: -6px; } .pv-card:hover .zv-resizer { background-color: rgba(14, 165, 233, 0.1); } .zv-resizer { touch-action: none; }
@@ -7320,7 +7320,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         });
         return out;
     }
-    const zvDefaultHeight = () => isPhoneLayout() ? 320 : 640;
+    const zvDefaultHeight = () => isPhoneLayout() ? 320 : 420;
     function createImpedanceViewRow() {
         zvState.cards = []; zvState.cache = null;
         const gs = zvGroups(); if (!gs.V.length || !gs.A.length) return;
