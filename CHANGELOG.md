@@ -9,6 +9,7 @@ All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a
 
 ### Changed
 - Travelling Wave (Bewley): with the v box empty, the **wave speed is worked out from X1 and B1 (or C1)**, v = 1/√(L1·C1) = ω/√(X1·B1), instead of the fixed 294 km/ms (e.g. 286.8 km/ms for the sheet's line). The box shows it as its placeholder and the text under the lattice says "from X1 and B1". A v typed in is always used, and without B1 / C1 the default stays 294 km/ms.
+- View menu: a section hidden or folded with its own eye on the page **stays ticked** in the View menu (as in the print dialog since 1.54.0); the tick goes off only when the section is switched off in the View menu (or a View preset / the print dialog). Clicking a ticked item switches the section off (sheet SN 56.13, RKS).
 
 ## [1.54.0] - 2026-12-21
 
