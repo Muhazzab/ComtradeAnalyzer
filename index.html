@@ -1696,7 +1696,7 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <p>The voltage and current groups, k0, mutual compensation and the impedance method (Traditional k0, Classical kr-kx, Reactance RMD, Separate RF / SARC) come from the <a data-go="fault">Fault Analysis</a> settings, see <a data-go="formulas">Calculations</a>. Before line parameters are entered, the phase-ground loop is uncompensated.</p>
 <h3>Using the R-X plot</h3>
 <ul>
-<li>Left-drag: zoom to a box. Right-drag: pan. Drag on the R or X axis: zoom. Double-click or <b>Fit</b>: the standard range, 120&nbsp;% of the largest R or X value of the zones and the load cut-out shown (for example &plusmn;144&nbsp;&Omega; when the largest value is 120&nbsp;&Omega;), or &plusmn;100&nbsp;&Omega; with no zones. On a wide plot this is the X range, and R runs on along the whole width at the same scale; drag the bottom edge of the diagram to make the zones larger. The plot never zooms in or out to follow the locus or the C1 and C2 points; parts outside the range are not shown (the tables still give the values). Pinch on a touch screen. R and X always have the same scale, so angles are true.</li>
+<li>Left-drag: zoom to a box. Right-drag: pan. Drag on the R or X axis: zoom. Double-click or <b>Fit</b>: the standard range. The X axis runs over 120&nbsp;% of the largest reactance of the load cut-out edge and the zones shown (for example &plusmn;15&nbsp;&Omega; when the load cut-out edge is at 12.5&nbsp;&Omega;), and R runs on along the whole width at the same scale. With no zones it is &plusmn;100&nbsp;&Omega;. The plot never zooms in or out to follow the locus or the C1 and C2 points; parts outside the range are not shown (the tables still give the values). Pinch on a touch screen. R and X always have the same scale, so angles are true.</li>
 <li>Click a loop name in the legend to hide or show it. Drag the bottom edge to resize. <b>Table</b> shows or hides the table.</li>
 <li><b>Import RIO</b> (or drop a <code>.rio</code> on the page): draws the zones of a relay test file (Omicron RIO: LINE, LINEP, ARC, ARCP, CIRCLE, MHO, LENS; FAULTLOOP LN / LL / ALL). Phase-ground zones (LN, L-E, PG, AN, BN, CN ...) go on the phase-ground plot only, phase-phase zones (LL, L-L, PP, AB, BC, CA, LLL ...) on the phase-phase plot only, zones for all loops on both; a zone with no FAULTLOOP is placed by its label (for example <i>Z1 PG</i>, <i>Z2 L-L</i>). Secondary zones are converted with the VT/CT ratios of the RIO. Export puts the imported file back out; the bin removes the zones.</li>
 <li><b>Zones</b> opens the zone builder. It is hidden while a RIO file is imported and comes back when the imported zones are removed (trash icon).</li>
@@ -7882,7 +7882,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         chart.data.datasets.forEach(ds => { if (ds.zone && ds.raw) ds.data = zvClipPolyline(ds.raw, b); });
     } };
     const ZV_EDGE_TOL = 0.05;   // 1.58.0: a cursor point starts to grow this close to a zone boundary: |Z loop - Z boundary| / |Z boundary|
-    const ZV_RANGE = 1.2;   // 1.58.0: the R-X range over the largest R or X of the zones and the load cut-out
+    const ZV_RANGE = 1.2;   // 1.58.0: the X (and least R) range over the largest X (R) of the load cut-out edge and the zones
     const ZV_LIMIT = 100;   // ±Ω: the range with no zones, and how far one can zoom out by hand (more with larger zones)
     // how close a loop impedance q is to a zone boundary, by the ohm values alone (not pixels, so the zoom, the plot size and
     // P / S do not matter): the distance to the nearest boundary impedance as a fraction of that impedance; 0 = on it
@@ -7945,12 +7945,12 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 if (r > 6) card.onEdge.push(`${lp[0]} C${c + 1}`);
                 datasets.push({ label: `${lp[0]} C${c + 1}`, marker: true, data: [{ x: z[0], y: z[1] }], showLine: false, pointRadius: r, pointHoverRadius: r + 1, pointStyle: ps, backgroundColor: cols[j], borderColor: CC[c], borderWidth: 2.5 });
             }); });
-            // 1.58.0 (MAA): the range is ±120 % of the largest R or X (absolute) of the zones and load cut-out shown, and never
+            // 1.58.0 (MAA): the X axis runs over ±120 % of the largest reactance of the load cut-out edge and the zones shown, and R
+            // runs on along the width at the same ohms per pixel (with at least ±120 % of their largest resistance in view). It never
             // depends on the locus or the cursor points: what lies outside is not drawn. With no zones it is ±ZV_LIMIT.
-            // It is the range on the shorter side of the plot (X on a wide one); the longer side runs on at the same ohms per pixel.
-            let zx = 0; zones.forEach(z => { if (!off.has(z.label)) (z.fit || z.pts).forEach(p => { [p[0], p[1]].forEach(v => { if (isFinite(v)) zx = Math.max(zx, Math.abs(v * z.k)); }); }); });
-            card.range = zx > 0 ? zx * ZV_RANGE : ZV_LIMIT;
-            card.lim = Math.max(ZV_LIMIT, card.range);
+            let rm = 0, xm = 0; zones.forEach(z => { if (!off.has(z.label)) (z.fit || z.pts).forEach(p => { const a = Math.abs(p[0] * z.k), b = Math.abs(p[1] * z.k); if (isFinite(a) && isFinite(b)) { rm = Math.max(rm, a); xm = Math.max(xm, b); } }); });
+            card.range = rm > 0 || xm > 0 ? [rm * ZV_RANGE, xm * ZV_RANGE] : [ZV_LIMIT, ZV_LIMIT];
+            card.lim = Math.max(ZV_LIMIT, ...card.range);
             const plotSize = () => { const a = card.rx.chartArea, W = a ? a.right - a.left : 0, H = a ? a.bottom - a.top : 0; return W > 0 && H > 0 ? [W, H] : [360, 360]; };   // a plot in a hidden section has no size yet
             // the furthest R and X shown by hand, ±: card.lim on the shorter side of the plot, more on the longer one
             card.lims = () => { const [W, H] = plotSize(), m = Math.min(W, H); return [card.lim * W / m, card.lim * H / m]; };
@@ -7987,7 +7987,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             };
             const setRange = () => {
                 // centred on the origin (R = 0, X = 0)
-                const [W, H] = plotSize(); card.aspect = 1; place(0, 0, 2 * card.range / Math.min(W, H));
+                const [W, H] = plotSize(); card.aspect = 1; place(0, 0, Math.max(2 * card.range[0] / W, 2 * card.range[1] / H));
             };
             // after a zoom, pan or resize keep the centre and the R scale, and set X to match
             const keepShape = () => { const sx = card.rx.scales.x, sy = card.rx.scales.y, a = card.rx.chartArea; if (!sx || !a || !(a.right > a.left)) return; place((sx.min + sx.max) / 2, (sy.min + sy.max) / 2, (sx.max - sx.min) / (a.right - a.left)); };
