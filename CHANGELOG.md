@@ -2,6 +2,12 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.54.0] - 2026-12-21
+
+### Changed
+- **Default view** of a newly opened record: the analog charts, Digital Event Chart, Signal Timing and Sequence of Events. Phasor View, Harmonic View, Impedance Analysis, Fault Location, Travelling Wave (Bewley), Transformer Analysis and Transform View start switched off; switch them on in the View menu or with a View preset (Fault study, Show everything). A refresh or an L / R tab switch keeps the view as it was (sheet SN 56.12).
+- **Print dialog ticks follow the View menu**: a section switched off in the View menu is unticked; a section hidden with its own eye on the page stays ticked and is printed (it is shown for the print and hidden again after it). Changing a tick switches the section on or off in the View menu, as before, but no longer unhides a section hidden with its eye (sheet SN 56.13).
+
 ## [1.53.0] - 2026-12-21
 
 ### Added
