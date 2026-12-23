@@ -2,6 +2,11 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.64.2] - 2026-12-23
+
+### Changed
+- Impedance Analysis: the side by side button is to the right of the Zones (zone builder) button (MAA).
+
 ## [1.64.1] - 2026-12-23
 
 ### Changed
