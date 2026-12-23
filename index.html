@@ -376,6 +376,7 @@
         .zv-rio-btn { color: var(--text-main); }
         .zv-fit { display: inline-flex; align-items: center; gap: 4px; position: absolute; right: 4px; bottom: 44px; font-size: 0.75em; padding: 2px 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--table-bg); color: var(--text-main); cursor: pointer; opacity: 0.85; }
         .zv-xy { position: absolute; right: 12px; bottom: 5px; padding-left: 6px; background: var(--table-bg); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: pre; color: var(--text-main); pointer-events: none; }   /* R, X, Z and angle at the mouse (1.63.0), the size of the axis labels */
+        .zv-xy span + span { margin-left: 14px; } .zv-xy b { display: inline-block; text-align: right; font-weight: inherit; }
         .zv-note { font-size: 0.72em; color: var(--text-muted); margin-top: 4px; }
         .zv-k0 input { width: 56px !important; min-width: 0 !important; font-size: 0.95em; background: var(--table-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; padding: 2px 4px; }
         .hv-info { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
@@ -4562,7 +4563,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.64.0', APP_RELEASE = '23 Dec 2026';
+    const APP_VERSION = '1.64.1', APP_RELEASE = '23 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -7678,8 +7679,11 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         let xyAt = null; const f3 = (v) => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3);
         card.paintXY = () => {
             const s = card.rx && card.rx.scales; if (!xyAt || !s || !inArea(xyAt[0], xyAt[1])) { card.xyEl.textContent = ''; return; }
-            const r = s.x.getValueForPixel(xyAt[0]), x = s.y.getValueForPixel(xyAt[1]);
-            card.xyEl.textContent = `R ${f3(r)} Ω, X ${f3(x)} Ω, Z ${f3(Math.hypot(r, x))} Ω, θ ${f3(Math.hypot(r, x) < 5e-4 ? 0 : Math.atan2(x, r) * 180 / Math.PI)}°`;
+            const r = s.x.getValueForPixel(xyAt[0]), x = s.y.getValueForPixel(xyAt[1]), z = Math.hypot(r, x);
+            if (!card.xyEl.firstChild) card.xyEl.innerHTML = [['R', ' Ω,'], ['X', ' Ω,'], ['Z', ' Ω,'], ['θ', '°']].map(([n, u]) => `<span>${n} <b></b>${u}</span>`).join('');
+            // each value has the room of the largest one the plot can be panned to (twice card.lims), so nothing moves with the mouse
+            const [lx, ly] = card.lims(), room = (m, sign) => Math.floor(Math.log10(Math.max(1, m))) + 5 + sign, w = [room(2 * lx, 1), room(2 * ly, 1), room(2 * Math.hypot(lx, ly), 0), 8];
+            [r, x, z, z < 5e-4 ? 0 : Math.atan2(x, r) * 180 / Math.PI].forEach((v, k) => { const e = card.xyEl.children[k].querySelector('b'); e.style.width = w[k] + 'ch'; e.textContent = f3(v); });
         };
         cv.addEventListener('pointermove', (e) => { xyAt = e.pointerType === 'touch' ? null : rel(e); card.paintXY(); });
         cv.addEventListener('pointerleave', () => { xyAt = null; card.paintXY(); });
@@ -8055,7 +8059,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const o = card.rx.options, zeroLine = (ctx) => ctx.tick && ctx.tick.value === 0 ? txt : grid;
             o.scales.x.ticks = { color: txt, maxTicksLimit: 14, includeBounds: false }; o.scales.y.ticks = { color: txt, maxTicksLimit: 10, includeBounds: false };
             o.scales.x.grid = { color: zeroLine }; o.scales.y.grid = { color: zeroLine };
-            o.scales.x.title.align = card.rxCanvas.clientWidth < 760 ? 'start' : 'center';   // on a narrow plot the values at the mouse need the rest of the line
+            o.scales.x.title.align = card.rxCanvas.clientWidth < 880 ? 'start' : 'center';   // on a narrow plot the values at the mouse need the rest of the line
             o.scales.x.title.text = `R (${ohm})`; o.scales.y.title.text = `X (${ohm})`; o.scales.x.title.color = txt; o.scales.y.title.color = txt; o.plugins.legend.labels.color = txt;
             // the same ohms per pixel on R and X (the plot keeps its true shape), never more than card.lims
             // card.aspect: X ohms per pixel over R ohms per pixel, 1 (true shape) unless an axis was zoomed on its own
