@@ -117,7 +117,7 @@ A phasor diagram for each group, with one circle at C1, one at C2 and one for C1
 
 The harmonic spectrum at C1 for each signal, in % of the fundamental (each bar shows its value on top), with THD. The **Table** button lists the fundamental, DC, THD, I2/I1 and each harmonic (one row per signal, harmonics in columns). The window is 1, 2, 4 or 10 cycles. Use it for inrush (high 2nd harmonic), over-excitation (5th), CT saturation (DC and even harmonics) and arcing faults.
 
-**Transform View (αβγ / dq0)** (first version): for each three-phase voltage or current group, the Clarke (α, β, γ) or Park (d, q, 0) components over time, the αβ or dq locus over the zoomed time range with the C1 / C2 points, and their values at C1 and C2. Amplitude-invariant; γ is the zero-sequence part. Park turns with the absolute reference angle, so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak). With phase sequence ACB, b and c are swapped.
+**Transform View (αβγ / dq0)** (first version): for each three-phase voltage or current group, the Clarke (α, β, γ) or Park (d, q, 0) components over time, the αβ or dq locus over the zoomed time range with the C1 / C2 points, and their values at C1 and C2. Amplitude-invariant; γ is the zero-sequence part. Park turns with the absolute reference angle, so in steady state d and q are the real and imaginary parts of the positive-sequence phasor (peak). With phase sequence ACB, b and c are swapped. With a signal chosen as Ref Angle, d and q turn with that signal at every instant.
 
 ### 9. Impedance Analysis (R-X)
 
