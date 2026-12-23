@@ -2,6 +2,11 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.64.3] - 2026-12-23
+
+### Changed
+- Impedance Analysis: the **Zones** (zone builder) button stays in the section header while a RIO file is imported (it was hidden then since 1.53.0, sheet SN 30.25) (MAA).
+
 ## [1.64.2] - 2026-12-23
 
 ### Changed
