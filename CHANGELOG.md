@@ -2,6 +2,11 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.62.0] - 2026-12-23
+
+### Added
+- Impedance Analysis: a **side by side** button in the section header shows the Phase-Phase and Phase-Ground plots next to each other. The choice is kept with the view (MAA).
+
 ## [1.61.0] - 2026-12-23
 
 ### Added
