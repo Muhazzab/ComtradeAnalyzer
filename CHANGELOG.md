@@ -2,6 +2,14 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.61.0] - 2026-12-23
+
+### Added
+- Impedance Analysis, **keys**: hold **Ctrl** for the hand tool and **Shift** for the aspect lock; both go off when the key is released. They work after a click on an R-X plot, until another chart is clicked (MAA).
+
+### Changed
+- Impedance Analysis: the hand button, when on, looks like the table button (no glow) (MAA).
+
 ## [1.60.0] - 2026-12-23
 
 ### Added
