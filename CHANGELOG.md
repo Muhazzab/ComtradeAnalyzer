@@ -2,6 +2,21 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.58.0] - 2026-12-22
+
+### Added
+- Impedance Analysis: a **padlock button** beside the table button of each R-X plot locks its aspect ratio. Zooming the R or X axis then zooms the other axis with it (MAA).
+
+### Changed
+- Impedance Analysis: the R-X plot has a **fixed range**. The X axis runs over ±120 % of the largest reactance of the load cut-out edge and the zones shown (load cut-out edge at 12.5 Ω: ±15 Ω), and R runs on along the whole width of the diagram at the same scale. It never zooms in or out to take in the locus; the parts outside are not shown. With no zones the range is ±100 Ω (it was fitted to the locus). Zoom, pan, Fit and double-click by hand work as before (MAA).
+- Impedance Analysis, **on the boundary**: the size of a C1 / C2 point now depends only on its loop impedance and the zone's boundary impedance in ohms, not on pixels. It is twice the size while the two are within 2 % of each other and the normal size otherwise, at any zoom or plot size (MAA).
+- Impedance Analysis: the locus is solid and twice as thick along the path travelled up to cursor C1, and 60 % transparent ahead of it (MAA).
+- Impedance Analysis: the C1 / C2 tables have a fixed size and show Z, θ, R and X with three decimals, so they no longer change size while a cursor moves (MAA).
+
+### Fixed
+- Impedance Analysis: on a wide plot the tops of the zones were cut off, because the ±100 Ω limit of the long R axis also held back the X axis.
+- Print: the R-X plots keep their true shape (they were squeezed to the paper width).
+
 ## [1.57.0] - 2026-12-22
 
 ### Changed
