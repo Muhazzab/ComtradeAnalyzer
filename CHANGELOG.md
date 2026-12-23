@@ -2,6 +2,11 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.63.1] - 2026-12-23
+
+### Changed
+- Impedance Analysis: the R and X values at the mouse are in the regular text size of the plot (MAA).
+
 ## [1.63.0] - 2026-12-23
 
 ### Added
