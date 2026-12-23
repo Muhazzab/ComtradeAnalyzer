@@ -124,6 +124,7 @@ The harmonic spectrum at C1 for each signal, in % of the fundamental (each bar s
 Two R-X plots: **Phase-Phase** (AB, BC, CA) and **Phase-Ground** (AG, BG, CG). Each shows the impedance locus over the zoomed time range, with points at C1 and C2, and a table of Z, angle, R and X.
 
 - **Mouse:** left-drag zooms to a box, right-drag pans, drag an axis to zoom, and double-click or **Fit** sets the standard range: X over 120 % of the largest reactance of the load cut-out edge and zones shown, R along the whole width at the same scale (±100 Ω with no zones). The view never follows the locus or C1 and C2; what lies outside is not shown. R and X always share a scale, so angles are true.
+- **Hand** (hand button on each plot): while it glows, the cursor over that plot is a hand and a left-drag pans the plot. Click it again for the normal cursor.
 - **Import RIO** (or drop a `.rio`): draws relay zones from an Omicron RIO test file (LINE, ARC, CIRCLE, MHO, LENS…). Phase-ground zones (FAULTLOOP LN) go on the Phase-Ground plot only and phase-phase zones (LL) on the Phase-Phase plot only. Secondary zones are converted with the RIO's ratios.
 - **Zones:** the zone builder makes quadrilateral zones (reach %, R reach PP/PG, angle, tilt, forward/reverse, load encroachment) from the line parameters, and can export them as RIO.
 - The impedance method (Traditional k0, Classical kr-kx, Reactance RMD, Separate RF/SARC), k0 and mutual compensation come from Fault Analysis.

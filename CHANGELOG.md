@@ -2,6 +2,14 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.60.0] - 2026-12-23
+
+### Added
+- Impedance Analysis: a **hand button** on each R-X plot, left of the padlock. While it is on it glows, the cursor over that plot is a hand, and a left-drag pans the plot. Click it again for the normal cursor and box zoom (MAA).
+
+### Changed
+- Impedance Analysis: an R-X plot that is zoomed right out can now be panned (by the hand, a right-drag or a finger); before, its edges stopped at the zoom-out limit, so with no zones it could not move at all.
+
 ## [1.59.0] - 2026-12-23
 
 ### Changed
