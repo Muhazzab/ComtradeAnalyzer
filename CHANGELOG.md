@@ -2,6 +2,14 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.59.0] - 2026-12-23
+
+### Changed
+- Phones: the **bottom bar** shows P / S, phase sequence, C1 / C2, L / R, help and theme on one line on every upright phone (help or theme used to wrap to a line of its own on many), with C1 / C2 now third (sheet SN 5.4). The desktop header is unchanged.
+
+### Fixed
+- Transform View, **dq0 with a signal as Ref Angle**: d and q now turn with that signal's angle at every instant. They used its angle at C1 for the whole record, so on a real record (system a little off 50 Hz) d and q drifted into slow sine waves and changed whenever C1 was moved. With phase A voltage as the reference, a balanced voltage of peak A now gives d = A and q = 0 all along the record. While the reference signal is dead its last angle is held. αβγ and Absolute (0°) are unchanged (sheet SN 58.1).
+
 ## [1.58.0] - 2026-12-22
 
 ### Added
