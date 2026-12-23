@@ -2,6 +2,14 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.64.0] - 2026-12-23
+
+### Added
+- Impedance Analysis: the values at the mouse also give Z and θ, as R, X, Z, θ separated by commas, with three decimals (MAA).
+
+### Changed
+- Impedance Analysis: on a narrow R-X plot (side by side) the R axis title is at the left end of the axis, clear of the values at the mouse.
+
 ## [1.63.1] - 2026-12-23
 
 ### Changed
