@@ -2,6 +2,14 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.66.0] - 2026-12-24
+
+### Added
+- Impedance Analysis: a pop-up warns when zones are already loaded by the other method (zone builder or imported RIO file) and asks which to use (sheet SN 30.30) (MAA).
+
+### Changed
+- Impedance Analysis: the R-X plots show only the zones loaded last, from the zone builder or from a RIO file, no longer both together. Importing a RIO file keeps the zone builder's settings; opening the zone builder removes the RIO zones. A session or configuration saved with both shows the RIO zones.
+
 ## [1.64.3] - 2026-12-23
 
 ### Changed

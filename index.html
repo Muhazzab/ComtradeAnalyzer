@@ -1176,6 +1176,26 @@
     </div>
 </div>
 
+<!-- Modal: zones already loaded by the other method (zone builder / RIO file) -->
+<div class="modal" id="zoneConflictModal" style="z-index: 1200;">
+    <div class="modal-content" style="max-width: 520px;">
+        <div class="modal-header">
+            <h3 style="margin: 0; color: var(--hi-txt); display:flex; align-items:center; gap:8px;">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <span>Zone settings already loaded</span>
+            </h3>
+            <button class="close-btn" type="button">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p id="zoneConflictMessage" style="font-size: 1.05em; line-height: 1.4; margin: 0 0 20px; overflow-wrap: anywhere;"></p>
+            <div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px;">
+                <button class="btn-action" type="button" id="zoneConflictKeep"></button>
+                <button class="btn-action" type="button" id="zoneConflictUse"></button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="modal" id="fileWarningModal">
     <div class="modal-content">
         <div class="modal-header">
@@ -1715,7 +1735,8 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <li><b>Side by side</b> (two-page button in the section header): shows the Phase-Phase and Phase-Ground plots next to each other. Click it again to put them one below the other. While only one of them is shown it keeps the whole width. Prints always have them one below the other.</li>
 <li>Click a loop name in the legend to hide or show it. Drag the bottom edge to resize. <b>Table</b> shows or hides the table.</li>
 <li><b>Import RIO</b> (or drop a <code>.rio</code> on the page): draws the zones of a relay test file (Omicron RIO: LINE, LINEP, ARC, ARCP, CIRCLE, MHO, LENS; FAULTLOOP LN / LL / ALL). Phase-ground zones (LN, L-E, PG, AN, BN, CN ...) go on the phase-ground plot only, phase-phase zones (LL, L-L, PP, AB, BC, CA, LLL ...) on the phase-phase plot only, zones for all loops on both; a zone with no FAULTLOOP is placed by its label (for example <i>Z1 PG</i>, <i>Z2 L-L</i>). Secondary zones are converted with the VT/CT ratios of the RIO. Export puts the imported file back out; the bin removes the zones.</li>
-<li><b>Zones</b> opens the zone builder. It can be used while a RIO file is imported too: the plots then show the zones of both, <b>Export</b> saves the zones of the builder, and the bin removes both.</li>
+<li><b>Zones</b> opens the zone builder. <b>Export</b> saves its zones as a RIO file; the bin takes them off the plots.</li>
+<li><b>One set of zones at a time:</b> the plots show only the zones loaded last, from the zone builder or from a RIO file. If zones of the other kind are already loaded, a warning asks which to use. Importing a RIO file keeps the settings of the zone builder for later; opening the zone builder removes the RIO zones (import the file again to get them back).</li>
 <li><b>Zone entered:</b> while the impedance of a shown loop at cursor C1 lies inside a trip zone, that zone's boundary is drawn thicker. Move C1 through the fault to see the locus enter and leave each zone (with the C1 points switched off, C2 is used).</li>
 <li><b>On the boundary:</b> a C1 or C2 point is drawn twice as large while its loop impedance is on a trip zone's boundary (within 2&nbsp;% of the boundary impedance), and changes back at once when it leaves the line. Only the two impedance values count (|Z<sub>loop</sub> &minus; Z<sub>boundary</sub>| / |Z<sub>boundary</sub>|, to the nearest point of the boundary), so zooming or resizing the plot does not change the size.</li>
 </ul>
@@ -3472,7 +3493,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         // and the Fault Analysis line parameters (typed or imported) are cleared. (A configuration JSON's groups, colours and
         // traces were already dropped above.) Not for a refresh or an L / R tab switch (restoreState), nor for a record opened in
         // the R tab, which shares the local end's line parameters.
-        if (!restoreState && !pend) { zvState.rio = null; if (recTab !== 'R') FA_PARAMS.concat(['lpNote', 'bwD', 'bwV', 'bwT']).forEach(k => { faState[k] = ''; }); }   // the R tab keeps the shared line
+        if (!restoreState && !pend) { if (zvState.rio) { zvState.rio = null; zbState().show = true; } if (recTab !== 'R') FA_PARAMS.concat(['lpNote', 'bwD', 'bwV', 'bwT']).forEach(k => { faState[k] = ''; }); }   // the R tab keeps the shared line
         // 1.54.0 (sheet SN 56.12): a newly opened record starts with the default view: the analog charts, Digital Event Chart,
         // Signal Timing and Sequence of Events. The analysis canvases are off (switch them on in the View menu or a View preset).
         if (!restoreState) { viewRemoved = new Set(VIEW_DEFAULT_OFF); paintViewRemoved(); }
@@ -3811,7 +3832,8 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         zvState.collapsed = !!sec.zv; zvState.v = sec.zvV || null; zvState.i = sec.zvI || null; zvState.k0m = +sec.zvK0m || 0; zvState.k0a = +sec.zvK0a || 0;
         zvState.show = Array.isArray(sec.zvShow) && (sec.zvShow[0] || sec.zvShow[1]) ? [!!sec.zvShow[0], !!sec.zvShow[1]] : [true, false];
         zvState.heights = sec.zvHeights && typeof sec.zvHeights === 'object' ? sec.zvHeights : {}; zvState.tables = sec.zvTables && typeof sec.zvTables === 'object' ? sec.zvTables : {}; zvState.rio = sec.zvRio && Array.isArray(sec.zvRio.zones) ? rioReparse(sec.zvRio) : null; zvState.off = sec.zvOff && typeof sec.zvOff === 'object' ? sec.zvOff : {};
-        zvState.side = !!sec.zvSide; zvState.lock = sec.zvLock && typeof sec.zvLock === 'object' ? sec.zvLock : {}; zvState.zb = sec.zvZb && Array.isArray(sec.zvZb.zones) ? sec.zvZb : null; zvState.cur = Array.isArray(sec.zvCur) && (sec.zvCur[0] || sec.zvCur[1]) ? [!!sec.zvCur[0], !!sec.zvCur[1]] : [true, true]; const fd = sec.fold || {}; ['D', 'ST', 'SOE'].forEach(k => { foldState[k] = !!fd[k]; });
+        zvState.side = !!sec.zvSide; zvState.lock = sec.zvLock && typeof sec.zvLock === 'object' ? sec.zvLock : {}; zvState.zb = sec.zvZb && Array.isArray(sec.zvZb.zones) ? sec.zvZb : null; if (zvState.rio && zvState.zb) zvState.zb.show = false;   // saved before 1.66.0 with both: the RIO zones only
+        zvState.cur = Array.isArray(sec.zvCur) && (sec.zvCur[0] || sec.zvCur[1]) ? [!!sec.zvCur[0], !!sec.zvCur[1]] : [true, true]; const fd = sec.fold || {}; ['D', 'ST', 'SOE'].forEach(k => { foldState[k] = !!fd[k]; });
         if (sec.fa && typeof sec.fa === 'object') Object.keys(faState).forEach(k => { if (sec.fa[k] !== undefined) faState[k] = sec.fa[k]; }); faNormalize();
         if (!!state.lightTheme !== document.body.classList.contains('light-theme')) document.getElementById('themeToggleBtn').click();
         if (state.scrollY) requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, state.scrollY)));
@@ -4563,7 +4585,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.64.3', APP_RELEASE = '23 Dec 2026';
+    const APP_VERSION = '1.66.0', APP_RELEASE = '24 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -7438,8 +7460,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const paintSide = () => { sd.classList.toggle('on', zvState.side); sd.setAttribute('aria-pressed', String(zvState.side)); sd.title = zvState.side ? 'Show the phase-phase and phase-ground charts one below the other' : 'Show the phase-phase and phase-ground charts side by side'; };
             sd.addEventListener('click', () => { zvState.side = !zvState.side; paintSide(); drawImpedanceView(); saveViewState(); }); paintSide();
             // own zone characteristics (zone builder)
-            const zbb = document.createElement('button'); zbb.type = 'button'; zbb.className = 'pv-chip zb-open chip-icon'; zbb.innerHTML = ICON_ZONES; zbb.title = 'Create quadrilateral zone characteristics (phase-phase and phase-ground) and export them as a RIO file';
-            zbb.addEventListener('click', () => openZoneBuilder()); tools.appendChild(zbb); tools.appendChild(sd);
+            const zbb = document.createElement('button'); zbb.type = 'button'; zbb.className = 'pv-chip zb-open chip-icon'; zbb.innerHTML = ICON_ZONES; zbb.title = 'Create quadrilateral zone characteristics (phase-phase and phase-ground) and export them as a RIO file. They replace the zones of an imported RIO file.';
+            zbb.addEventListener('click', () => openZonesButton()); tools.appendChild(zbb); tools.appendChild(sd);
         });
     }
     // RIO file: read, keep its zones, redraw
@@ -7461,12 +7483,36 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (ex) ex.title = manual ? 'Export the zones from the zone builder as an OMICRON RIO file' : zvState.rio ? `Export the imported relay zones (${zvState.rio.name})` : '';
         if (x) x.title = 'Remove the zones from the R-X plots' + (zvState.rio ? ` (imported: ${zvState.rio.name})` : '') + (manual ? '. The zone builder keeps its zones: open Zones to show them again.' : '');
     }
+    // 1.66.0 (sheet SN 30.30): the R-X plots show the zones loaded last, from the zone builder or from a RIO file, never both.
+    // Loading by one method while the zones of the other are loaded asks first.
+    function zbLoaded() {
+        const zb = zbState(); if (!zb.show) return false;
+        if (parseFloat(zb.loadR) > 0 && parseFloat(zb.loadA) > 0) return true;
+        const line = zbLine(1); return !!line && zb.zones.some(z => z.on && (zbShape(z, 'PP', line) || zbShape(z, 'PG', line)));
+    }
+    function askZoneConflict(message, keep, use, onUse) {
+        const m = document.getElementById('zoneConflictModal'), kb = document.getElementById('zoneConflictKeep'), ub = document.getElementById('zoneConflictUse');
+        const close = () => { m.style.display = 'none'; };
+        document.getElementById('zoneConflictMessage').textContent = message; kb.textContent = keep; ub.textContent = use;
+        kb.onclick = close; m.querySelector('.close-btn').onclick = close; m.onclick = (e) => { if (e.target === m) close(); };
+        ub.onclick = () => { close(); onUse(); };
+        m.style.display = 'flex'; kb.focus();
+    }
+    function openZonesButton() {
+        if (!zvState.rio) { openZoneBuilder(); return; }
+        askZoneConflict(`Relay zones from the RIO file ${zvState.rio.name} are already loaded and may conflict with the zones of the zone builder. Only the zones loaded last are shown: opening the zone builder removes the RIO zones from the R-X plots.` + (zbLine(1) ? '' : ' The zone builder draws no zones until the line length, R1 and X1 are entered in Fault Analysis.'),
+            'Keep RIO zones', 'Use zone builder', () => { zvState.rio = null; zbState().show = true; rebuildImpedanceView(); saveViewState(); openZoneBuilder(); });
+    }
     function importRioFile(f) {
         if (!f) return; const rd = new FileReader();
         rd.onload = () => {
             const zones = parseRioZones(String(rd.result));
             if (!zones.length) { alert('No distance zones with a shape were found in this RIO file.'); return; }
-            zvState.rio = { name: f.name, zones: zones.slice(), primary: !!zones.primary, ratio: zones.ratio || 0, text: String(rd.result).length < 200000 ? String(rd.result) : '' }; rebuildImpedanceView(); saveViewState();
+            const zm = document.getElementById('zbModal'); if (zm) zm.style.display = 'none';
+            const load = () => { zbState().show = false; zvState.rio = { name: f.name, zones: zones.slice(), primary: !!zones.primary, ratio: zones.ratio || 0, text: String(rd.result).length < 200000 ? String(rd.result) : '' }; rebuildImpedanceView(); saveViewState(); };
+            if (!zbLoaded()) { load(); return; }
+            askZoneConflict(`Zones from the zone builder are already loaded and may conflict with the RIO file ${f.name}. Only the zones loaded last are shown: importing the file takes the zone builder's zones off the R-X plots. Their settings are kept in the zone builder.`,
+                'Keep zone builder', 'Use RIO zones', load);
         };
         rd.readAsText(f);
     }
@@ -7490,7 +7536,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // ±load angle around the R axis, both sides). Reaches in primary or secondary ohms. Exported as an OMICRON RIO file.
     const ZB_DEFAULTS = () => [['Z1', 'F', 80], ['Z2', 'F', 120], ['Z3', 'F', 200], ['Z4', 'R', 20]].map(([name, dir, pct]) => ({ on: true, name, dir, pct: String(pct), ang: '', rpp: '', rpg: '', tilt: '0' }));
     function zbState() {
-        if (!zvState.zb || !Array.isArray(zvState.zb.zones)) zvState.zb = { show: true, units: 'P', a4: '15', a2: '115', loadR: '', loadA: '30', zones: ZB_DEFAULTS() };
+        if (!zvState.zb || !Array.isArray(zvState.zb.zones)) zvState.zb = { show: !zvState.rio, units: 'P', a4: '15', a2: '115', loadR: '', loadA: '30', zones: ZB_DEFAULTS() };
         return zvState.zb;
     }
     // line impedance (total, in the zone units) from the Fault Analysis line parameters, or null
