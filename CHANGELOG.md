@@ -2,6 +2,11 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.66.3] - 2026-12-24
+
+### Fixed
+- Impedance Analysis: closing the zone builder while a RIO file is plotted asks to plot its zones whenever they are valid, also with the values left as they were (R reach on auto). Before, nothing happened unless a value was edited or **Default zones** was pressed (MAA).
+
 ## [1.66.2] - 2026-12-24
 
 ### Changed
