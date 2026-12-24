@@ -130,7 +130,7 @@ Two R-X plots: **Phase-Phase** (AB, BC, CA) and **Phase-Ground** (AG, BG, CG). E
 - **Keys:** after a click on an R-X plot, hold **Ctrl** to pan and **Shift** to lock the aspect ratio while zooming. A click on any other chart switches these keys off.
 - **Import RIO** (or drop a `.rio`): draws relay zones from an Omicron RIO test file (LINE, ARC, CIRCLE, MHO, LENS…). Phase-ground zones (FAULTLOOP LN) go on the Phase-Ground plot only and phase-phase zones (LL) on the Phase-Phase plot only. Secondary zones are converted with the RIO's ratios.
 - **Zones:** the zone builder makes quadrilateral zones (reach %, R reach PP/PG, angle, tilt, forward/reverse, load encroachment) from the line parameters, and can export them as RIO.
-- **One set of zones at a time:** the plots show only the zones loaded last, from the zone builder or a RIO file. A warning asks which to use when the other kind is already loaded.
+- **One set of zones at a time:** the plots show only the zones loaded last, from the zone builder or a RIO file. If zones are already plotted, a warning says they will be deleted before the new ones are plotted.
 - The impedance method (Traditional k0, Classical kr-kx, Reactance RMD, Separate RF/SARC), k0 and mutual compensation come from Fault Analysis.
 
 ### 10. Fault Analysis and Fault Location

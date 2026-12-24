@@ -2,6 +2,11 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.66.1] - 2026-12-24
+
+### Changed
+- Impedance Analysis: the zone pop-up warns that the plotted zones will be deleted and the new ones plotted, with **Cancel** and **Delete and continue**. It comes as soon as Import RIO is clicked (before the file dialog), also when the old zones are from another RIO file. Importing a RIO file now deletes the zone builder's zones instead of keeping them (MAA).
+
 ## [1.66.0] - 2026-12-24
 
 ### Added
