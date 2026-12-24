@@ -337,6 +337,12 @@
         .analysis-section.section-collapsed > :not(.chart-header) { display: none !important; }
         .section-tools label.pv-pick { display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 4px; white-space: nowrap; margin: 0; }
         .zv-plot { position: relative; width: 100%; height: 420px; margin-top: 4px; }
+        /* Phase-Phase and Phase-Ground side by side (header button); printed one below the other (1.62.0) */
+        @media screen {
+            .pv-body.zv-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+            .zv-side .zv-table-wrap { align-items: safe center; } .zv-side .zv-tables { gap: 8px; justify-content: safe center; }
+            .zv-side .stats-table.zv-table { width: 340px; min-width: 340px; } .zv-side .stats-table.zv-table th, .zv-side .stats-table.zv-table td { padding: 3px 4px; } .zv-side .stats-table.zv-table th:first-child { width: 38px; }
+        }
         .zv-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .zv-tbtn { font-size: 0.85em; } .pv-chip.zv-tbtn.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #fff; }
         .zv-plot .zv-resizer { bottom: -6px; } .pv-card:hover .zv-resizer { background-color: rgba(14, 165, 233, 0.1); } .zv-resizer { touch-action: none; }
@@ -369,6 +375,8 @@
         .zv-box { position: absolute; display: none; border: 1px dashed var(--primary-color); background: rgba(14, 165, 233, 0.12); pointer-events: none; z-index: 4; }
         .zv-rio-btn { color: var(--text-main); }
         .zv-fit { display: inline-flex; align-items: center; gap: 4px; position: absolute; right: 4px; bottom: 44px; font-size: 0.75em; padding: 2px 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--table-bg); color: var(--text-main); cursor: pointer; opacity: 0.85; }
+        .zv-xy { position: absolute; right: 12px; bottom: 5px; padding-left: 6px; background: var(--table-bg); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: pre; color: var(--text-main); pointer-events: none; }   /* R, X, Z and angle at the mouse (1.63.0), the size of the axis labels */
+        .zv-xy span + span { margin-left: 14px; } .zv-xy b { display: inline-block; text-align: right; font-weight: inherit; }
         .zv-note { font-size: 0.72em; color: var(--text-muted); margin-top: 4px; }
         .zv-k0 input { width: 56px !important; min-width: 0 !important; font-size: 0.95em; background: var(--table-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; padding: 2px 4px; }
         .hv-info { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
@@ -777,7 +785,7 @@
             body.print-dig-split #row-D .canvas-container { display: none !important; }
             .analysis-section { display: block !important; break-inside: auto !important; page-break-inside: auto !important; }
             .analysis-section[style*="display: none"], .analysis-section.section-collapsed { display: none !important; }
-            .section-tools, .zv-fit, .zv-tbtn { display: none !important; }
+            .section-tools, .zv-fit, .zv-xy, .zv-tbtn { display: none !important; }
             .zv-table-wrap[style*="display: none"] { display: none !important; }
             .hv-table-wrap { max-height: none !important; overflow: visible !important; }
             .pv-card > .hv-table-wrap { display: block !important; overflow: visible !important; max-width: 100% !important; margin-top: 6px !important; } .hv-tbtn, .hv-vbtn, .hv-hide, .hv-resizer { display: none !important; }
@@ -960,7 +968,7 @@
             .help-q { width: 26px; height: 26px; }
             .header-stats .cursor-time-input { padding-top: 5px; padding-bottom: 5px; }
             .rec-tabs button { min-width: 30px; }
-            .pv-chip { min-height: 30px; } .zv-fit { min-height: 28px; }
+            .zv-side-btn { display: none !important; } .pv-chip { min-height: 30px; } .zv-fit { min-height: 28px; }
             .modal-header .close-btn, #faultSummary .fs-head .close-btn { min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
         }
         /* 1.48.1: people who ask their device for less motion get the fades without the sliding */
@@ -1564,7 +1572,7 @@ Phasor X = (&radic;2 / N) &Sigma; x[k]&middot;e<sup>&minus;j&theta;[k]</sup>   o
 <p>Each menu item shows the icon of its toolbar button in the same colour, so menu and toolbar read alike. Also in the menus: <b>File &rarr; Recent records</b> (the last 8 records, kept in the browser, open again with one click), <b>File &rarr; Record information</b> (station, device, COMTRADE version, trigger and start time, duration, frequency, sampling, channels, primary or secondary values, CT and VT ratios, and the channel list; signals changed in Tools &rarr; Edit signals are listed with their new name, unit and scale), <b>View presets</b> (Fault study: Phasor, Impedance, Fault Location / Transformer; Timing: Digital, Signal Timing, SOE; Show everything), <b>Analysis &rarr; Transformer analysis</b>, <b>Report</b> (event report as an HTML file with the record information, headsup, fault analysis, charts and SOE; print; copy the headsup) and <b>Help &rarr; About</b>.</p>
 <p>The header bar keeps the everyday buttons; Group signals, Transformed / Scaled / Math trace, Sequence components and Adjust trigger time are in the <b>Tools</b> menu only. <b>View &rarr; Canvas order&hellip;</b> (also a header button) sets the order of the sections below the analog charts: click a section to select it (lightly highlighted) and move it with &#9650; / &#9660; (or the arrow keys), or drag it by its handle; <b>Default order</b> puts it back; the page and print follow it, and it is kept with the record. Default: Time Line, Phasor View, Harmonic View, Impedance Analysis, Travelling Wave (Bewley), Fault Location, Digital Event Chart, Signal Timing, Sequence of Events.</p>
 <p>A section switched off in the <b>View</b> menu is taken off the page completely (header too) and is not printed; switch it on again in the same menu. A section hidden or folded with its own eye on the page stays ticked in the View menu. The print dialog ticks follow the View menu, and changing a tick there switches that section on or off in the View menu too. A section hidden with its own eye stays ticked and is printed. A newly opened record starts with the analog charts, Digital Event Chart, Signal Timing and Sequence of Events; switch the analysis sections on in the View menu or with a View preset.</p>
-<p><b>Keyboard shortcuts:</b> Ctrl+O open, Ctrl+S save configuration, Ctrl+P print, Ctrl+I record information, F1 user guide, F2 Fault Analysis, F4 events headsup, F8 fault headsup, F9 event report.</p>
+<p><b>Keyboard shortcuts:</b> Ctrl+O open, Ctrl+S save configuration, Ctrl+P print, Ctrl+I record information, F1 user guide, F2 Fault Analysis, F4 events headsup, F8 fault headsup, F9 event report. After a click on an R-X plot: hold Ctrl to pan it, hold Shift to lock its aspect ratio.</p>
 <dl>
 <dt>Home</dt><dd>Closes the record (after asking) and returns to the start page.</dd>
 <dt>Group Signals</dt><dd>Builds a three-phase group from three signals (red, yellow, blue). Groups are drawn on one chart and are the input for sequence components, power, the Phasor / Harmonic / Impedance views and Fault Analysis. Groups are found automatically from channel names when the record opens.</dd>
@@ -1699,11 +1707,15 @@ Phase-ground:  Z<sub>AG</sub> = Va / (Ia + k0&middot;IN [+ k0M&middot;INp])     
 <h3>Using the R-X plot</h3>
 <ul>
 <li>Left-drag: zoom to a box. Right-drag: pan. Drag on the R or X axis: zoom. Double-click or <b>Fit</b>: the standard range. The X axis runs over 120&nbsp;% of the largest reactance of the load cut-out edge and the zones shown (for example &plusmn;15&nbsp;&Omega; when the load cut-out edge is at 12.5&nbsp;&Omega;), and R runs on along the whole width at the same scale. With no zones it is &plusmn;100&nbsp;&Omega;. The plot never zooms in or out to follow the locus or the C1 and C2 points; parts outside the range are not shown (the tables still give the values). Pinch on a touch screen. R and X always have the same scale, so angles are true.</li>
+<li><b>Hand</b> (hand button, left of the padlock of each plot): click it and the cursor over that plot becomes a hand; drag to pan the plot in any direction. The button is filled blue while it is on. Click it again for the normal cursor, where a drag zooms to a box. The R and X axes, double-click and <b>Fit</b> work as usual with the hand on.</li>
 <li><b>Lock</b> (padlock button, left of the table button of each plot) keeps the aspect ratio: zooming the R or X axis then zooms the other axis with it. Unlocked, each axis zooms on its own.</li>
+<li><b>Keys:</b> hold <b>Ctrl</b> for the hand and <b>Shift</b> for the lock, on both plots, for as long as the key is held. Click an R-X plot once first; after a click on any other chart the keys do nothing here until an R-X plot is clicked again. A hand or lock switched on by its button stays on when the key is released.</li>
 <li>The path each loop has travelled up to cursor C1 is solid and twice as thick, and the path still ahead is 60&nbsp;% transparent (C2 is used with the C1 points switched off).</li>
+<li>With the mouse over a plot, the <b>R, X, Z and &theta; at the mouse</b> are shown at its bottom right corner, with three decimals (&theta; from &minus;180&deg; to 180&deg;).</li>
+<li><b>Side by side</b> (two-page button in the section header): shows the Phase-Phase and Phase-Ground plots next to each other. Click it again to put them one below the other. While only one of them is shown it keeps the whole width. Prints always have them one below the other.</li>
 <li>Click a loop name in the legend to hide or show it. Drag the bottom edge to resize. <b>Table</b> shows or hides the table.</li>
 <li><b>Import RIO</b> (or drop a <code>.rio</code> on the page): draws the zones of a relay test file (Omicron RIO: LINE, LINEP, ARC, ARCP, CIRCLE, MHO, LENS; FAULTLOOP LN / LL / ALL). Phase-ground zones (LN, L-E, PG, AN, BN, CN ...) go on the phase-ground plot only, phase-phase zones (LL, L-L, PP, AB, BC, CA, LLL ...) on the phase-phase plot only, zones for all loops on both; a zone with no FAULTLOOP is placed by its label (for example <i>Z1 PG</i>, <i>Z2 L-L</i>). Secondary zones are converted with the VT/CT ratios of the RIO. Export puts the imported file back out; the bin removes the zones.</li>
-<li><b>Zones</b> opens the zone builder. It is hidden while a RIO file is imported and comes back when the imported zones are removed (trash icon).</li>
+<li><b>Zones</b> opens the zone builder. It can be used while a RIO file is imported too: the plots then show the zones of both, <b>Export</b> saves the zones of the builder, and the bin removes both.</li>
 <li><b>Zone entered:</b> while the impedance of a shown loop at cursor C1 lies inside a trip zone, that zone's boundary is drawn thicker. Move C1 through the fault to see the locus enter and leave each zone (with the C1 points switched off, C2 is used).</li>
 <li><b>On the boundary:</b> a C1 or C2 point is drawn twice as large while its loop impedance is on a trip zone's boundary (within 2&nbsp;% of the boundary impedance), and changes back at once when it leaves the line. Only the two impedance values count (|Z<sub>loop</sub> &minus; Z<sub>boundary</sub>| / |Z<sub>boundary</sub>|, to the nearest point of the boundary), so zooming or resizing the plot does not change the size.</li>
 </ul>
@@ -3543,7 +3555,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
             hiddenAnalogs: cfgData.analogs.map(ch => ch.hidden), deletedAnalogs: cfgData.originalAnalogs.map(ch => ch.deleted || false), digitalVisible: digitalVisible,
             triggerTimeStr: cfgData.triggerTimeStr, startTimeSec: cfgData.startTimeSec,
             controls: { scalingMode: document.querySelector('input[name="scalingMode"]:checked').value, calcMethod: sel('calcMethodSelect'), afcSource: sel('afcSourceSelect'), rocofWindow: sel('rocofWindowSelect'), rmsWindow: sel('rmsWindowSelect'), fftWindow: sel('fftWindowSelect'), refAngle: sel('refAngleSelect'), phaseSeq: sel('phaseSeqSelect') },
-            zoom: zoom, cursor1: cursor1, cursor2: cursor2, chartOrder: chartOrder, sections: { tl: tlState.sel, tlHidden: tlState.hidden, pv: pvState.collapsed, hv: hvState.collapsed, hvCycles: hvState.cycles, hvShow: hvState.show, hvHeights: hvState.heights, hvTables: hvState.tables, hvVals: hvState.vals, pvSel: pvState.sel ? [...pvState.sel] : null, pvSizes: pvState.sizes, hvSel: hvState.sel ? [...hvState.sel] : null, zv: zvState.collapsed, zvSel: zvState.sel ? [...zvState.sel] : null, zvV: zvState.v, zvI: zvState.i, zvK0m: zvState.k0m, zvK0a: zvState.k0a, zvShow: zvState.show, zvHeights: zvState.heights, zvTables: zvState.tables, zvRio: zvState.rio, zvOff: zvState.off, zvZb: zvState.zb || null, zvCur: zvState.cur, zvLock: zvState.lock, tf: tfState.collapsed, tfSel: tfState.sel ? [...tfState.sel] : null, tfMode: tfState.mode, fold: Object.assign({}, foldState), removed: [...viewRemoved], order: sectionOrder.slice(), fa: Object.fromEntries(Object.keys(faState).map(k => [k, faState[k]])) },
+            zoom: zoom, cursor1: cursor1, cursor2: cursor2, chartOrder: chartOrder, sections: { tl: tlState.sel, tlHidden: tlState.hidden, pv: pvState.collapsed, hv: hvState.collapsed, hvCycles: hvState.cycles, hvShow: hvState.show, hvHeights: hvState.heights, hvTables: hvState.tables, hvVals: hvState.vals, pvSel: pvState.sel ? [...pvState.sel] : null, pvSizes: pvState.sizes, hvSel: hvState.sel ? [...hvState.sel] : null, zv: zvState.collapsed, zvSel: zvState.sel ? [...zvState.sel] : null, zvV: zvState.v, zvI: zvState.i, zvK0m: zvState.k0m, zvK0a: zvState.k0a, zvShow: zvState.show, zvHeights: zvState.heights, zvTables: zvState.tables, zvRio: zvState.rio, zvOff: zvState.off, zvZb: zvState.zb || null, zvCur: zvState.cur, zvLock: zvState.lock, zvSide: zvState.side, tf: tfState.collapsed, tfSel: tfState.sel ? [...tfState.sel] : null, tfMode: tfState.mode, fold: Object.assign({}, foldState), removed: [...viewRemoved], order: sectionOrder.slice(), fa: Object.fromEntries(Object.keys(faState).map(k => [k, faState[k]])) },
             lightTheme: document.body.classList.contains('light-theme'), scrollY: window.scrollY
         };
     }
@@ -3799,7 +3811,7 @@ R  = R<sub>line</sub> + (Rm &minus; R<sub>line</sub>) &middot; |I<sub>loop</sub>
         zvState.collapsed = !!sec.zv; zvState.v = sec.zvV || null; zvState.i = sec.zvI || null; zvState.k0m = +sec.zvK0m || 0; zvState.k0a = +sec.zvK0a || 0;
         zvState.show = Array.isArray(sec.zvShow) && (sec.zvShow[0] || sec.zvShow[1]) ? [!!sec.zvShow[0], !!sec.zvShow[1]] : [true, false];
         zvState.heights = sec.zvHeights && typeof sec.zvHeights === 'object' ? sec.zvHeights : {}; zvState.tables = sec.zvTables && typeof sec.zvTables === 'object' ? sec.zvTables : {}; zvState.rio = sec.zvRio && Array.isArray(sec.zvRio.zones) ? rioReparse(sec.zvRio) : null; zvState.off = sec.zvOff && typeof sec.zvOff === 'object' ? sec.zvOff : {};
-        zvState.lock = sec.zvLock && typeof sec.zvLock === 'object' ? sec.zvLock : {}; zvState.zb = sec.zvZb && Array.isArray(sec.zvZb.zones) ? sec.zvZb : null; zvState.cur = Array.isArray(sec.zvCur) && (sec.zvCur[0] || sec.zvCur[1]) ? [!!sec.zvCur[0], !!sec.zvCur[1]] : [true, true]; const fd = sec.fold || {}; ['D', 'ST', 'SOE'].forEach(k => { foldState[k] = !!fd[k]; });
+        zvState.side = !!sec.zvSide; zvState.lock = sec.zvLock && typeof sec.zvLock === 'object' ? sec.zvLock : {}; zvState.zb = sec.zvZb && Array.isArray(sec.zvZb.zones) ? sec.zvZb : null; zvState.cur = Array.isArray(sec.zvCur) && (sec.zvCur[0] || sec.zvCur[1]) ? [!!sec.zvCur[0], !!sec.zvCur[1]] : [true, true]; const fd = sec.fold || {}; ['D', 'ST', 'SOE'].forEach(k => { foldState[k] = !!fd[k]; });
         if (sec.fa && typeof sec.fa === 'object') Object.keys(faState).forEach(k => { if (sec.fa[k] !== undefined) faState[k] = sec.fa[k]; }); faNormalize();
         if (!!state.lightTheme !== document.body.classList.contains('light-theme')) document.getElementById('themeToggleBtn').click();
         if (state.scrollY) requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, state.scrollY)));
@@ -4551,7 +4563,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         if (!xlsxLoading) xlsxLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'lib/xlsx-0.18.5.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxLoading = null; fail(); }; document.head.appendChild(sc); });
         return xlsxLoading;
     }
-    const APP_VERSION = '1.59.0', APP_RELEASE = '23 Dec 2026';
+    const APP_VERSION = '1.64.3', APP_RELEASE = '23 Dec 2026';
     document.getElementById('aboutVersion').textContent = APP_VERSION; document.getElementById('aboutDate').textContent = APP_RELEASE;
     // ---- Events headsup (1.49.0, Nahid): a panel listing the binary signals that are high (1) at cursor C1, each with
     // the time it last went high (its last 0 → 1 change at or before C1), in channel order. It follows C1 as it moves.
@@ -6758,6 +6770,8 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // of Show buttons (any number of charts, or All), and one card per analog chart, one card per row, in the chart
     // order. The cursors are set on the shared Time Line above the sections (and on any analog chart).
     // and zoomed exactly as on the analog charts.
+    const ICON_SIDE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="9" height="18" rx="1"/><rect x="13.5" y="3" width="9" height="18" rx="1"/><path d="M4.5 8h3M4.5 12h3M4.5 16h3M16.5 8h3M16.5 12h3M16.5 16h3" stroke-width="1.6"/></svg>';
+    const ICON_HAND = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>';
     const ICON_LOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>', ICON_UNLOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>';
     const ICON_UPLOAD = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>', ICON_TRASH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>', ICON_FIT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><polyline points="21 15 21 21 15 21"/><polyline points="3 9 3 3 9 3"/></svg>';
     // time axis labels: only the regular ticks (no labels at the zoom edges), with as many decimals as the tick step needs
@@ -7316,7 +7330,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     // Each card draws the locus of its three loops over the time range shown on the analog charts, marks C1 and/or C2
     // (header buttons), can show relay zones imported from a RIO file, and lists Z, angle, R and X per cursor.
     // Ohms follow the P/S switch (primary or secondary).
-    const zvState = { id: 'row-ImpedanceView', lock: {}, sel: null, collapsed: false, cards: [], v: null, i: null, k0m: 0, k0a: 0, cache: null,
+    const zvState = { id: 'row-ImpedanceView', lock: {}, hand: {}, keys: { ctrl: false, shift: false }, side: false, sel: null, collapsed: false, cards: [], v: null, i: null, k0m: 0, k0a: 0, cache: null,
         noTimeline: true, iconToggle: true, show: [true, false], cur: [true, true], heights: {}, tables: {}, rio: null, off: {} };
     const ZV_LOOPS = { PP: [['AB', 0, 1], ['BC', 1, 2], ['CA', 2, 0]], PG: [['AG', 0], ['BG', 1], ['CG', 2]] };
     const ZV_ZONE_COLORS = ['#10b981', '#a855f7', '#f97316', '#94a3b8', '#e11d48', '#84cc16', '#6366f1', '#d946ef'];
@@ -7335,6 +7349,22 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         });
         return out;
     }
+    // the hand tool and the aspect lock of a plot: on by its button, or on both plots while Ctrl / Shift is held (1.61.0)
+    const zvHandOn = (card) => !!zvState.hand[card.title] || zvState.keys.ctrl, zvLockOn = (card) => !!zvState.lock[card.title] || zvState.keys.shift;
+    // The keys work once an R-X plot has been clicked, until another chart is clicked. They are let go when the window loses the focus.
+    (() => {
+        let armed = false;
+        const setKeys = (ctrl, shift) => { const k = zvState.keys; if (k.ctrl === ctrl && k.shift === shift) return; k.ctrl = ctrl; k.shift = shift; zvState.cards.forEach(c => { if (c.paintTools) c.paintTools(); }); };
+        const typing = () => { const a = document.activeElement; return !!a && a.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]), textarea, select, [contenteditable="true"]'); };
+        window.addEventListener('pointerdown', (e) => {
+            const t = e.target; if (!t || !t.closest) return;
+            if (t.closest('.zv-plot')) { armed = true; if (typing()) document.activeElement.blur(); setKeys(e.ctrlKey, e.shiftKey); }
+            else if (!t.closest('#' + zvState.id) && t.closest('canvas, .chart-row, .pv-card')) { armed = false; setKeys(false, false); }
+        }, true);
+        const onKey = (e) => { if (e.key !== 'Control' && e.key !== 'Shift') return; if (!armed || (e.type === 'keydown' && typing())) return; setKeys(e.ctrlKey, e.shiftKey); };
+        window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true);
+        window.addEventListener('blur', () => setKeys(false, false));
+    })();
     const zvDefaultHeight = () => isPhoneLayout() ? 320 : 420;
     function createImpedanceViewRow() {
         zvState.cards = []; zvState.cache = null;
@@ -7351,14 +7381,20 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             hb.addEventListener('click', () => hideSectionCard(zvState, card, drawImpedanceView));
             // aspect lock of this plot, left of the table button: an axis drag then zooms the other axis with it, at the ratio of the scales now (1.58.0)
             const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'pv-chip zv-tbtn chip-icon zv-lock';
-            const paintLock = () => { const on = !!zvState.lock[card.title]; lk.innerHTML = on ? ICON_LOCK : ICON_UNLOCK; lk.classList.toggle('on', on); lk.setAttribute('aria-pressed', String(on)); lk.title = on ? 'Aspect ratio locked: zooming the R or X axis zooms the other one with it. Click to unlock.' : 'Lock the aspect ratio, so that zooming the R or X axis zooms the other one with it'; };
+            const paintLock = () => { const on = zvLockOn(card); lk.innerHTML = on ? ICON_LOCK : ICON_UNLOCK; lk.classList.toggle('on', on); lk.setAttribute('aria-pressed', String(on)); lk.title = on ? 'Aspect ratio locked: zooming the R or X axis zooms the other one with it. Click to unlock.' : 'Lock the aspect ratio, so that zooming the R or X axis zooms the other one with it (or hold Shift, after a click on an R-X plot)'; };
             lk.addEventListener('click', () => { zvState.lock[card.title] = !zvState.lock[card.title]; paintLock(); saveViewState(); }); paintLock();
-            const t = el.querySelector('.pv-title'); t.classList.add('zv-title'); const btns = document.createElement('div'); btns.className = 'hv-title-btns'; btns.appendChild(lk); btns.appendChild(tb); btns.appendChild(hb); t.appendChild(btns);
+            // hand tool of this plot, left of the padlock: while on, a left-drag pans the plot instead of zooming to a box (1.60.0)
+            const hd = document.createElement('button'); hd.type = 'button'; hd.className = 'pv-chip zv-tbtn chip-icon zv-hand'; hd.innerHTML = ICON_HAND;
+            const paintHand = () => { const on = zvHandOn(card); hd.classList.toggle('on', on); hd.setAttribute('aria-pressed', String(on)); hd.title = on ? 'Hand tool on: drag the plot to pan. Click to go back to the normal cursor (drag: zoom to a box).' : 'Hand tool: drag the plot to pan (or hold Ctrl, after a click on an R-X plot)'; };
+            hd.addEventListener('click', () => { zvState.hand[card.title] = !zvState.hand[card.title]; paintHand(); }); paintHand();
+            card.paintTools = () => { paintHand(); paintLock(); if (card.hover) card.hover(); };   // Ctrl or Shift pressed or released
+            const t = el.querySelector('.pv-title'); t.classList.add('zv-title'); const btns = document.createElement('div'); btns.className = 'hv-title-btns'; btns.appendChild(hd); btns.appendChild(lk); btns.appendChild(tb); btns.appendChild(hb); t.appendChild(btns);
             const pc = document.createElement('div'); pc.className = 'zv-plot'; pc.style.height = (zvState.heights[card.title] || zvDefaultHeight()) + 'px';
             const cv = document.createElement('canvas'); pc.appendChild(cv);
-            const fit = document.createElement('button'); fit.type = 'button'; fit.className = 'zv-fit'; fit.innerHTML = ICON_FIT; fit.title = 'Fit the R-X plot to the zones and the load cut-out (or double-click the plot). Left-drag: zoom to a box; right-drag: pan; drag on the R or X axis to zoom; pinch on a touch screen.';
+            const fit = document.createElement('button'); fit.type = 'button'; fit.className = 'zv-fit'; fit.innerHTML = ICON_FIT; fit.title = 'Fit the R-X plot to the zones and the load cut-out (or double-click the plot). Left-drag: zoom to a box; right-drag, or left-drag with the hand tool on: pan; drag on the R or X axis to zoom; pinch on a touch screen.';
             fit.addEventListener('click', () => { card.rxUser = false; drawImpedanceView(); }); pc.appendChild(fit);
             const box = document.createElement('div'); box.className = 'zv-box'; pc.appendChild(box); card.boxEl = box;
+            const xy = document.createElement('div'); xy.className = 'zv-xy'; pc.appendChild(xy); card.xyEl = xy;
             addRxBoxZoom(card, pc, cv);
             // drag handle at the bottom: this diagram's height
             const rz = document.createElement('div'); rz.className = 'resizer zv-resizer'; rz.title = 'Drag to make this diagram taller or shorter'; pc.appendChild(rz);
@@ -7397,9 +7433,13 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
                 cb.appendChild(b);
             });
             paint(); tools.appendChild(cb);
+            // both plots side by side (1.62.0); a phone is too narrow for it, so the button is left out there
+            const sd = document.createElement('button'); sd.type = 'button'; sd.className = 'pv-chip chip-icon zv-side-btn'; sd.innerHTML = ICON_SIDE;
+            const paintSide = () => { sd.classList.toggle('on', zvState.side); sd.setAttribute('aria-pressed', String(zvState.side)); sd.title = zvState.side ? 'Show the phase-phase and phase-ground charts one below the other' : 'Show the phase-phase and phase-ground charts side by side'; };
+            sd.addEventListener('click', () => { zvState.side = !zvState.side; paintSide(); drawImpedanceView(); saveViewState(); }); paintSide();
             // own zone characteristics (zone builder)
             const zbb = document.createElement('button'); zbb.type = 'button'; zbb.className = 'pv-chip zb-open chip-icon'; zbb.innerHTML = ICON_ZONES; zbb.title = 'Create quadrilateral zone characteristics (phase-phase and phase-ground) and export them as a RIO file';
-            zbb.addEventListener('click', () => openZoneBuilder()); tools.appendChild(zbb);
+            zbb.addEventListener('click', () => openZoneBuilder()); tools.appendChild(zbb); tools.appendChild(sd);
         });
     }
     // RIO file: read, keep its zones, redraw
@@ -7420,8 +7460,6 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         [ex, x].forEach(b => { if (b) b.style.display = on ? '' : 'none'; });
         if (ex) ex.title = manual ? 'Export the zones from the zone builder as an OMICRON RIO file' : zvState.rio ? `Export the imported relay zones (${zvState.rio.name})` : '';
         if (x) x.title = 'Remove the zones from the R-X plots' + (zvState.rio ? ` (imported: ${zvState.rio.name})` : '') + (manual ? '. The zone builder keeps its zones: open Zones to show them again.' : '');
-        // 1.53.0 (sheet SN 30.25): the Zones (zone builder) button is gone while a RIO file is imported and back once it is removed
-        const zbb = document.querySelector('#' + zvState.id + ' .zb-open'); if (zbb) zbb.style.display = zvState.rio ? 'none' : '';
     }
     function importRioFile(f) {
         if (!f) return; const rd = new FileReader();
@@ -7626,7 +7664,7 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     }
     // R-X plot mouse controls (R and X always at the same scale):
     //  - left-drag in the plot: a box, zoomed to on release
-    //  - right-drag in the plot: pan
+    //  - right-drag in the plot, or left-drag with the hand tool on (button, or Ctrl held): pan
     //  - double-click: fit (as the Fit button)
     //  - drag on the R or X axis: right / up zooms in, left / down zooms out, around the plot centre
     //  The mouse wheel scrolls the page; on a touch screen one finger pans and two fingers pinch-zoom.
@@ -7635,14 +7673,29 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
         const rel = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
         const axisAt = (x, y) => { const a = card.rx && card.rx.chartArea; if (!a) return null; if (y > a.bottom + 2 && x >= a.left && x <= a.right) return 'x'; if (x < a.left - 2 && y >= a.top && y <= a.bottom) return 'y'; return null; };
         const inArea = (x, y) => { const a = card.rx && card.rx.chartArea; return !!a && x >= a.left && x <= a.right && y >= a.top && y <= a.bottom; };
+        // R, X, Z and angle under the mouse, at the bottom right corner of the plot; also while dragging, and again after a redraw
+        let xyAt = null; const f3 = (v) => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3);
+        card.paintXY = () => {
+            const s = card.rx && card.rx.scales; if (!xyAt || !s || !inArea(xyAt[0], xyAt[1])) { card.xyEl.textContent = ''; return; }
+            const r = s.x.getValueForPixel(xyAt[0]), x = s.y.getValueForPixel(xyAt[1]), z = Math.hypot(r, x);
+            if (!card.xyEl.firstChild) card.xyEl.innerHTML = [['R', ' Ω,'], ['X', ' Ω,'], ['Z', ' Ω,'], ['θ', '°']].map(([n, u]) => `<span>${n} <b></b>${u}</span>`).join('');
+            // each value has the room of the largest one the plot can be panned to (twice card.lims), so nothing moves with the mouse
+            const [lx, ly] = card.lims(), room = (m, sign) => Math.floor(Math.log10(Math.max(1, m))) + 5 + sign, w = [room(2 * lx, 1), room(2 * ly, 1), room(2 * Math.hypot(lx, ly), 0), 8];
+            [r, x, z, z < 5e-4 ? 0 : Math.atan2(x, r) * 180 / Math.PI].forEach((v, k) => { const e = card.xyEl.children[k].querySelector('b'); e.style.width = w[k] + 'ch'; e.textContent = f3(v); });
+        };
+        cv.addEventListener('pointermove', (e) => { xyAt = e.pointerType === 'touch' ? null : rel(e); card.paintXY(); });
+        cv.addEventListener('pointerleave', () => { xyAt = null; card.paintXY(); });
+        const idleCursor = (e) => { const [x, y] = rel(e); return zvHandOn(card) && inArea(x, y) ? 'grab' : ''; };
         cv.addEventListener('contextmenu', (e) => e.preventDefault());
         cv.addEventListener('dblclick', (e) => { const [x, y] = rel(e); if (!inArea(x, y)) return; card.rxUser = false; card.aspect = 1; drawImpedanceView(); });
-        cv.addEventListener('mousemove', (e) => {
-            if (card.boxMode) return; const [x, y] = rel(e), z = axisAt(x, y);
-            if (z) { cv.style.cursor = z === 'x' ? 'ew-resize' : 'ns-resize'; hinted = z; axisHint.textContent = zvState.lock[card.title] ? (z === 'x' ? 'Drag → zoom in · ← zoom out (R and X, ratio locked)' : 'Drag ↑ zoom in · ↓ zoom out (R and X, ratio locked)') : z === 'x' ? 'Drag → zoom in · ← zoom out (R only; Fit restores the true shape)' : 'Drag ↑ zoom in · ↓ zoom out (X only; Fit restores the true shape)'; axisHint.style.display = 'block'; axisHint.style.left = (e.clientX + 14) + 'px'; axisHint.style.top = (e.clientY + 14) + 'px'; }
-            else if (hinted) { hinted = null; axisHint.style.display = 'none'; cv.style.cursor = ''; }
-        });
-        cv.addEventListener('mouseleave', () => { if (hinted) { hinted = null; axisHint.style.display = 'none'; cv.style.cursor = ''; } });
+        let lastMove = null; card.hover = () => { if (lastMove) hover(lastMove); };
+        const hover = (e) => {
+            lastMove = e; if (card.boxMode) return; const [x, y] = rel(e), z = axisAt(x, y);
+            if (z) { cv.style.cursor = z === 'x' ? 'ew-resize' : 'ns-resize'; hinted = z; axisHint.textContent = zvLockOn(card) ? (z === 'x' ? 'Drag → zoom in · ← zoom out (R and X, ratio locked)' : 'Drag ↑ zoom in · ↓ zoom out (R and X, ratio locked)') : z === 'x' ? 'Drag → zoom in · ← zoom out (R only; Fit restores the true shape)' : 'Drag ↑ zoom in · ↓ zoom out (X only; Fit restores the true shape)'; axisHint.style.display = 'block'; axisHint.style.left = (e.clientX + 14) + 'px'; axisHint.style.top = (e.clientY + 14) + 'px'; }
+            else { if (hinted) { hinted = null; axisHint.style.display = 'none'; } cv.style.cursor = idleCursor(e); }
+        };
+        cv.addEventListener('mousemove', hover);
+        cv.addEventListener('mouseleave', () => { lastMove = null; if (hinted) { hinted = null; axisHint.style.display = 'none'; cv.style.cursor = ''; } });
         cv.addEventListener('pointerdown', (e) => {
             if (!card.rx || e.pointerType !== 'mouse' || (e.button !== 0 && e.button !== 2)) return;
             const [x, y] = rel(e), z = axisAt(x, y);
@@ -7657,17 +7710,19 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             }
             if (!inArea(x, y)) return;
             e.preventDefault(); e.stopPropagation(); card.boxMode = true;
-            if (e.button === 2) {
+            if (e.button === 2 || zvHandOn(card)) {
                 // pan: the view follows the mouse, at the scales now
                 const sx = card.rx.scales.x, sy = card.rx.scales.y, a = card.rx.chartArea, X0 = [sx.min, sx.max], Y0 = [sy.min, sy.max];
                 const kx = (X0[1] - X0[0]) / (a.right - a.left), ky = (Y0[1] - Y0[0]) / (a.bottom - a.top), p0 = [e.clientX, e.clientY];
                 cv.style.cursor = 'grabbing';
+                const byKey = e.button !== 2 && !zvState.hand[card.title];
                 const move = (ev) => {
+                    if (byKey && !zvHandOn(card)) { up(ev); return; }   // Ctrl released: the pan ends
                     let dx = -(ev.clientX - p0[0]) * kx, dy = (ev.clientY - p0[1]) * ky;
-                    const [lx, ly] = card.lims(), cl = (d, v, l) => Math.max(Math.min(0, -l - v[0]), Math.min(Math.max(0, l - v[1]), d)); dx = cl(dx, X0, lx); dy = cl(dy, Y0, ly);
+                    const [lx, ly] = card.lims(), cl = (d, v, l) => { const c = (v[0] + v[1]) / 2; return Math.max(-l - c, Math.min(l - c, d)); }; dx = cl(dx, X0, lx); dy = cl(dy, Y0, ly);
                     const o = card.rx.options; o.scales.x.min = X0[0] + dx; o.scales.x.max = X0[1] + dx; o.scales.y.min = Y0[0] + dy; o.scales.y.max = Y0[1] + dy; if (Math.abs(dx) > kx / 100 || Math.abs(dy) > ky / 100) card.rxUser = true; card.rx.update('none');
                 };
-                const up = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); cv.style.cursor = ''; setTimeout(() => { card.boxMode = false; }, 0); };
+                const up = (ev) => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); cv.style.cursor = idleCursor(ev); setTimeout(() => { card.boxMode = false; }, 0); };
                 window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true);
                 return;
             }
@@ -7918,6 +7973,9 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
     }
     function drawImpedanceView() {
         paintZvTools(); const vis = sectionVisibleCards(zvState); if (!vis.length) return;
+        // side by side only while both plots are shown; one alone keeps the whole width
+        const body = vis[0].el.parentElement, side = zvState.side && vis.length === 2 && !isPhoneLayout();
+        if (body.classList.contains('zv-side') !== side) { body.classList.toggle('zv-side', side); vis.forEach(c => { if (c.rx) c.rx.resize(); }); }
         const idx = [cursor1 !== null ? getIndexForTime(cursor1) : -1, cursor2 !== null ? getIndexForTime(cursor2) : -1], tms = [cursor1, cursor2];
         const txt = getTextColor(), grid = getGridColor(), CC = ['#ec4899', '#06b6d4'], show = zvState.cur;   // C1 / C2 buttons: which cursors are marked and listed (both by default)
         const [t0, t1] = zvTimeRange();
@@ -7999,14 +8057,15 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             const o = card.rx.options, zeroLine = (ctx) => ctx.tick && ctx.tick.value === 0 ? txt : grid;
             o.scales.x.ticks = { color: txt, maxTicksLimit: 14, includeBounds: false }; o.scales.y.ticks = { color: txt, maxTicksLimit: 10, includeBounds: false };
             o.scales.x.grid = { color: zeroLine }; o.scales.y.grid = { color: zeroLine };
+            o.scales.x.title.align = card.rxCanvas.clientWidth < 880 ? 'start' : 'center';   // on a narrow plot the values at the mouse need the rest of the line
             o.scales.x.title.text = `R (${ohm})`; o.scales.y.title.text = `X (${ohm})`; o.scales.x.title.color = txt; o.scales.y.title.color = txt; o.plugins.legend.labels.color = txt;
             // the same ohms per pixel on R and X (the plot keeps its true shape), never more than card.lims
             // card.aspect: X ohms per pixel over R ohms per pixel, 1 (true shape) unless an axis was zoomed on its own
             const place = (cx, cy, k) => {
                 const [W, H] = plotSize(), asp = card.aspect || 1;
                 const [lx, ly] = card.lims(); k = Math.min(k, 2 * lx / W, 2 * ly / H / asp);
-                const hx = k * W / 2, hy = k * asp * H / 2, cl = (c, h, l) => { const m = Math.max(0, l - h); return Math.max(-m, Math.min(m, c)); };
-                cx = cl(cx, hx, lx); cy = cl(cy, hy, ly);
+                const hx = k * W / 2, hy = k * asp * H / 2, cl = (c, l) => Math.max(-l, Math.min(l, c));   // the centre stays within card.lims, so a plot zoomed right out can still be panned (1.60.0)
+                cx = cl(cx, lx); cy = cl(cy, ly);
                 const oo = card.rx.options; oo.scales.x.min = cx - hx; oo.scales.x.max = cx + hx; oo.scales.y.min = cy - hy; oo.scales.y.max = cy + hy;
             };
             const setRange = () => {
@@ -8021,16 +8080,17 @@ ${ev.length ? `<h2>Sequence of events${ev.length > 500 ? ' (first 500)' : ''}</h
             card.zoomAxis = (z, v0, v1) => {
                 const a = card.rx.chartArea, sx = card.rx.scales.x, sy = card.rx.scales.y; if (!a || !(v1 > v0)) return; card.rxUser = true;
                 const W = a.right - a.left, H = a.bottom - a.top, kx0 = (sx.max - sx.min) / W, ky0 = (sy.max - sy.min) / H;
-                if (zvState.lock[card.title]) { place((sx.min + sx.max) / 2, (sy.min + sy.max) / 2, kx0 * (v1 - v0) / (z === 'x' ? sx.max - sx.min : sy.max - sy.min)); card.rx.update('none'); return; }   // both axes by the same factor
+                if (zvLockOn(card)) { place((sx.min + sx.max) / 2, (sy.min + sy.max) / 2, kx0 * (v1 - v0) / (z === 'x' ? sx.max - sx.min : sy.max - sy.min)); card.rx.update('none'); return; }   // both axes by the same factor
                 const kx = z === 'x' ? Math.min((v1 - v0) / W, 2 * card.lims()[0] / W) : kx0, ky = z === 'y' ? Math.min((v1 - v0) / H, 2 * card.lims()[1] / H) : ky0;
                 card.aspect = ky / kx; place((sx.min + sx.max) / 2, (sy.min + sy.max) / 2, kx); card.rx.update('none');
             };
             // the plot area changes with the tick labels, so settle the range over a few passes
             for (let pass = 0; pass < 3; pass++) { if (!card.rxUser) setRange(); else if (pass) keepShape(); card.rx.update('none'); }
             if (card.rxUser) keepShape(); else setRange();
-            { const [lx, ly] = card.lims(); card.rx.options.plugins.zoom.limits = { x: { min: -lx, max: lx }, y: { min: -ly, max: ly } }; }
+            { const [lx, ly] = card.lims(); card.rx.options.plugins.zoom.limits = { x: { min: -2 * lx, max: 2 * lx }, y: { min: -2 * ly, max: 2 * ly } }; }
             card.rx.update('none');
             // tables: a C1 table and a C2 table side by side, each with the three loops
+            if (card.paintXY) card.paintXY();
             if (card.tableWrap.style.display !== 'none' || true) {
                 let tables = '';
                 [0, 1].forEach(c => {

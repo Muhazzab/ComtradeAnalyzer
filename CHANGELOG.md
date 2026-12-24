@@ -2,6 +2,60 @@
 
 All notable changes to Comtrade Analyzer. Versions follow `MAJOR.MINOR.PATCH`: a new minor number for new features, a new patch number for fixes only.
 
+## [1.64.3] - 2026-12-23
+
+### Changed
+- Impedance Analysis: the **Zones** (zone builder) button stays in the section header while a RIO file is imported (it was hidden then since 1.53.0, sheet SN 30.25) (MAA).
+
+## [1.64.2] - 2026-12-23
+
+### Changed
+- Impedance Analysis: the side by side button is to the right of the Zones (zone builder) button (MAA).
+
+## [1.64.1] - 2026-12-23
+
+### Changed
+- Impedance Analysis: R, X, Z and θ at the mouse are spaced apart and each has a fixed place, wide enough for the largest value the plot can show, so they no longer move with the mouse (MAA).
+
+## [1.64.0] - 2026-12-23
+
+### Added
+- Impedance Analysis: the values at the mouse also give Z and θ, as R, X, Z, θ separated by commas, with three decimals (MAA).
+
+### Changed
+- Impedance Analysis: on a narrow R-X plot (side by side) the R axis title is at the left end of the axis, clear of the values at the mouse.
+
+## [1.63.1] - 2026-12-23
+
+### Changed
+- Impedance Analysis: the R and X values at the mouse are in the regular text size of the plot (MAA).
+
+## [1.63.0] - 2026-12-23
+
+### Added
+- Impedance Analysis: with the mouse over an R-X plot, the R and X values at the mouse are shown at its bottom right corner, in small figures with three decimals (MAA).
+
+## [1.62.0] - 2026-12-23
+
+### Added
+- Impedance Analysis: a **side by side** button in the section header shows the Phase-Phase and Phase-Ground plots next to each other. The choice is kept with the view (MAA).
+
+## [1.61.0] - 2026-12-23
+
+### Added
+- Impedance Analysis, **keys**: hold **Ctrl** for the hand tool and **Shift** for the aspect lock; both go off when the key is released. They work after a click on an R-X plot, until another chart is clicked (MAA).
+
+### Changed
+- Impedance Analysis: the hand button, when on, looks like the table button (no glow) (MAA).
+
+## [1.60.0] - 2026-12-23
+
+### Added
+- Impedance Analysis: a **hand button** on each R-X plot, left of the padlock. While it is on it glows, the cursor over that plot is a hand, and a left-drag pans the plot. Click it again for the normal cursor and box zoom (MAA).
+
+### Changed
+- Impedance Analysis: an R-X plot that is zoomed right out can now be panned (by the hand, a right-drag or a finger); before, its edges stopped at the zoom-out limit, so with no zones it could not move at all.
+
 ## [1.59.0] - 2026-12-23
 
 ### Changed
